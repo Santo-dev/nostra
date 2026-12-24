@@ -679,6 +679,20 @@ function makeGoat(col, s) {
   g.scale.setScalar(s); scene.add(g); return { g, head, legs, pos: g.position, h: rnd(6), speed: 0, phase: 0, t: rnd(4), graze: 0, r: .5 * s, hop: 0, goat: true };
 }
 
+// Chien errant d'Aragona. +z = avant. body pivote aux hanches pour s'asseoir ; home : zone où il se promène [x0, x1, z0, z1]
+function makeDog(col, col2, s, home, spot) {
+  const g = new THREE.Group(), W = C(col), L2 = C(col2), dk = C('#2a2024'), hip = new V3(0, .44, -.24), body = new THREE.Group(), head = new THREE.Group(), tail = new THREE.Group(), legs = [], B = new Build(), H = new Build(), Q = new Build(); body.position.copy(hip);
+  B.add(caps(.165, .36, 6, 16), M4(0, .02, .2, Math.PI / 2), W, (p, n) => .84 + .18 * n.y); B.add(sph(.185, 18, 12), M4(0, .03, .4, 0, 0, 0, 1, 1.05, 1), W); B.add(sph(.15, 14, 10), M4(0, -.02, .47, 0, 0, 0, .8, 1.05, .8), L2); B.add(sph(.175, 16, 11), M4(0, 0, .02), W); B.add(caps(.11, .18, 5, 12), M4(0, .2, .5, .5), W);
+  if (col !== col2) B.add(sph(.15, 14, 10), M4(.07, .08, .16, 0, 0, 0, .75, .75, 1.1), L2);
+  H.add(sph(.19, 20, 14), M4(0, 0, 0, 0, 0, 0, 1, .95, 1), W); H.add(sph(.1, 16, 11), M4(0, -.06, .19, 0, 0, 0, .95, .8, 1.25), L2); H.add(sph(.036, 12, 8), M4(0, -.015, .315, 0, 0, 0, 1.15, .85, .8), dk); H.add(sph(.045, 10, 8), M4(0, -.125, .22, .25, 0, 0, .8, .35, 1.1), C('#e8808a'));
+  for (const q of [-1, 1]) { H.add(sph(.03, 10, 8), M4(q * .085, .045, .165, 0, 0, 0, 1, 1.25, .7), dk); H.add(sph(.01, 6, 5), M4(q * .078, .062, .188), C('#ffffff')); }
+  H.add(new THREE.ConeGeometry(.075, .2, 12), M4(-.115, .2, -.02, -.1, 0, .2, 1, 1, .5), L2 === W ? W : C(col).multiplyScalar(.78)); H.add(sph(.085, 12, 9), M4(.18, .06, -.01, 0, 0, .35, .42, 1.25, .8), C(col).multiplyScalar(.78)); // une oreille droite, l'autre qui tombe
+  Q.add(caps(.036, .2, 4, 10), M4(0, .11, -.05, -.45), W); Q.add(caps(.03, .1, 4, 10), M4(0, .25, -.07, .3), L2);
+  head.position.set(0, .4, .58); tail.position.set(0, .1, -.12); head.add(H.mesh(MAT.toy)); tail.add(Q.mesh(MAT.toy)); body.add(B.mesh(MAT.toy), head, tail); g.add(body);
+  for (const [x, z] of [[-.1, .2], [.1, .2], [-.1, -.26], [.1, -.26]]) { const K = new Build(); K.add(cyl(.056, .042, .4, 10), M4(0, -.2, 0), W); K.add(sph(.056, 12, 8), M4(0, -.395, .02, 0, 0, 0, 1, .75, 1.3), L2); const l = new THREE.Group(); l.position.set(x, .44, z); l.add(K.mesh(MAT.toy)); g.add(l); legs.push(l); }
+  g.scale.setScalar(s); g.position.set(...spot); scene.add(g); return { g, body, head, tail, legs, hip, home, pos: g.position, h: rnd(6), speed: 0, phase: 0, t: rnd(1, 3), sit: 0, lazy: false, hop: 0, tx: spot[0], tz: spot[2], r: .4 * s, dog: true };
+}
+
 // ───────────────────────── Les gens de la vallée ─────────────────────────
 // Chaque réplique : [sicilien, français]. Parler d'Agrigente ville (giurgintanu) :
 //  · articles u / a / i / l'  (pas lu / la / li)      · négation « un »  (pas nun)
@@ -757,7 +771,7 @@ const regAt = (x, z) => { for (const r of REG) if (inR(r, x, z)) return r.k; ret
 function stayA(p, r) { if (REG.some(q => inR(q, p.x, p.z, r))) return; const q = nearR(p.x, p.z, r); p.x = q.x; p.z = q.z; }
 
 const paneMat = new THREE.MeshStandardMaterial({ color: '#3a4654', emissive: '#ffb45e', emissiveIntensity: 0, roughness: .25 });
-const RA_ = { solids: [], npcs: [], signs: [], seats: [], places: [], hide: null, group: null, pools: null };
+const RA_ = { solids: [], npcs: [], dogs: [], signs: [], seats: [], places: [], hide: null, group: null, pools: null };
 
 function* buildRaona() { // construit par morceaux : chaque « yield » laisse la carte du trajet s'animer
   const had = new Set(scene.children), keep = seed; seed = 4242;
@@ -1115,6 +1129,7 @@ function* buildRaona() { // construit par morceaux : chaque « yield » laisse l
 
   yield; buildChiesa(); yield;
   const tx = makeTaxi(3, 57, Math.PI, groundA(2, 57)); RA_.taxi = tx; for (const s of [-1.5, -.5, .5, 1.5]) circ(3, 57 + s, 1.05);
+  RA_.dogs.push(makeDog('#d9a566', '#f6e6c8', 1.15, [-34, -14, -51.2, -48.8], [-22, 0, -50]), makeDog('#4a3a38', '#f4ece2', 1, [-61.6, -59.2, -38, -14], [-60.3, 0, -27])); // Via Andrea Costa et Via Luciano Manara
   const g = RA_.group = new THREE.Group(); for (const c of [...scene.children]) if (!had.has(c) && c !== RA_.church) g.add(c); scene.add(g); seed = keep;
 }
 
@@ -1301,6 +1316,7 @@ const snd = (() => {
     voice(p) { if (!ac || !on) return; const t = ac.currentTime, f = 250 * p * (1 + (Math.random() - .5) * .3); note(f, t, .07, .09, 'triangle'); note(f * 2, t, .02, .06, 'square'); },
     ui(k = 0) { if (!ac || !on) return; note([660, 880, 520][k], ac.currentTime, .07, .16); note([990, 1320, 390][k], ac.currentTime + .06, .05, .2); },
     motor() { if (!ac || !on) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), F = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(62, t); o.frequency.linearRampToValueAtTime(120, t + 1.1); o.frequency.linearRampToValueAtTime(92, t + 2.6); F.type = 'lowpass'; F.frequency.value = 420; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .25); g.gain.linearRampToValueAtTime(.05, t + 2); g.gain.linearRampToValueAtTime(.0001, t + 3.4); o.connect(F).connect(g).connect(master); o.start(t); o.stop(t + 3.5); },
+    bark() { if (!ac || !on) return; for (const [d, f] of [[0, 330], [.27, 300]]) { const t = ac.currentTime + d, o = ac.createOscillator(), g = ac.createGain(), F = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .7, t); o.frequency.linearRampToValueAtTime(f, t + .03); o.frequency.exponentialRampToValueAtTime(f * .42, t + .16); F.type = 'lowpass'; F.frequency.setValueAtTime(1100, t); F.frequency.linearRampToValueAtTime(350, t + .17); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .2); o.connect(F).connect(g).connect(master); o.start(t); o.stop(t + .22); } },
     bleat() { if (!ac || !on) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), F = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430, t); o.frequency.linearRampToValueAtTime(360, t + .6); l.frequency.value = 13; lg.gain.value = 38; l.connect(lg).connect(o.frequency); F.type = 'bandpass'; F.frequency.value = 1100; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .65); o.connect(F).connect(g).connect(master); o.start(t); l.start(t); o.stop(t + .7); l.stop(t + .7); },
     tick() { if (!ac || ac.state !== 'running') return; const now = ac.currentTime; tick0(now); bus.gain.setTargetAtTime(dialog ? .55 : 1, now, .25);
       if (next < now - 1) next = now + .05; while (next < now + .3) next += beat(next); },
@@ -1332,7 +1348,7 @@ addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; }); addEventList
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const project = (p, y) => { tmpV.set(p.x, p.y + y, p.z).project(cam); return [(tmpV.x + 1) / 2 * W, (1 - tmpV.y) / 2 * H, tmpV.z]; };
 let NP = npcs, GO = goats, SI = signs, taxi = valTaxi, riding = null, sit = null; const here = o => !!o.in === inChurch;
-const things = () => AR ? [...doorThings(), ...NP.filter(n => here(n.d)).map(n => ({ p: n.pos, y: .85, n, w: 'Parler' })), ...SI.filter(here).map(s => ({ p: s.pos || (s.pos = new V3(s.x, terrain(s.x, s.z), s.z)), y: .9, s, w: 'Lire' })), ...RA_.seats.filter(c => here(c) && !sit && !NP.some(n => n.d.sit && Math.hypot(n.pos.x - c.p.x, n.pos.z - c.p.z) < .5)).map(c => ({ p: c.p, y: .5, c, w: 'S’asseoir' })), ...(inChurch ? [] : [{ p: taxi.pos, y: 1.2, x: taxi, w: 'Monter' }])] : [...valVans.map(T => ({ p: T.pos, y: 1.2, x: T, w: 'Monter' })), ...npcs.map(n => ({ p: n.pos, y: .85, n, w: 'Parler' })), ...goats.map(g => ({ p: g.pos, y: .8, g, w: 'Caresser' })), ...signs.map(s => ({ p: s.pos || (s.pos = new V3(s.x, terrain(s.x, s.z), s.z)), y: .9, s, w: 'Lire' }))];
+const things = () => AR ? [...doorThings(), ...NP.filter(n => here(n.d)).map(n => ({ p: n.pos, y: .85, n, w: 'Parler' })), ...SI.filter(here).map(s => ({ p: s.pos || (s.pos = new V3(s.x, terrain(s.x, s.z), s.z)), y: .9, s, w: 'Lire' })), ...RA_.seats.filter(c => here(c) && !sit && !NP.some(n => n.d.sit && Math.hypot(n.pos.x - c.p.x, n.pos.z - c.p.z) < .5)).map(c => ({ p: c.p, y: .5, c, w: 'S’asseoir' })), ...(inChurch ? [] : [...GO.map(g => ({ p: g.pos, y: .5, g, w: 'Parler' })), { p: taxi.pos, y: 1.2, x: taxi, w: 'Monter' }])] : [...valVans.map(T => ({ p: T.pos, y: 1.2, x: T, w: 'Monter' })), ...npcs.map(n => ({ p: n.pos, y: .85, n, w: 'Parler' })), ...goats.map(g => ({ p: g.pos, y: .8, g, w: 'Caresser' })), ...signs.map(s => ({ p: s.pos || (s.pos = new V3(s.x, terrain(s.x, s.z), s.z)), y: .9, s, w: 'Lire' }))];
 function tap(x, y) {
   let best = null, bd = 1e9; for (const o of things()) { const d3 = o.p.distanceTo(cam.position); if (d3 > 42) continue; const [a, b, z] = project(o.p, o.y); if (z > 1) continue; const d = Math.hypot(a - x, b - y), lim = clamp(620 / d3, 30, 78); if (d < lim && d < bd) { bd = d; best = o; } }
   if (best) { goal = { o: best, t: 0 }; snd.ui(0); if (near(best)) act(best); return; }
@@ -1344,7 +1360,7 @@ const reach = o => o.e ? o.e.r : o.x ? 3 : o.c ? 1.15 : o.n ? o.n.d.far || (o.n.
 let target = null;
 function act(o = target) {
   if (!o || dialog) return; showMap(false); goal = null; joy.x = joy.y = 0; hero.want = Math.atan2(o.p.x - hero.pos.x, o.p.z - hero.pos.z);
-  if (o.g) { o.g.hop = 1; o.g.t = 3; o.g.h = Math.atan2(hero.pos.x - o.p.x, hero.pos.z - o.p.z); snd.bleat(); say(o.g, 'Mèèè!'); return; }
+  if (o.g) { o.g.hop = 1; o.g.t = 3; o.g.h = Math.atan2(hero.pos.x - o.p.x, hero.pos.z - o.p.z); if (o.g.dog) { snd.bark(); say(o.g, 'Woif woif!'); return; } snd.bleat(); say(o.g, 'Mèèè!'); return; }
   snd.ui(1); if (o.e) { const [x, z] = o.e.p, [X, Z] = o.e.i; goal = { x, z, t: 0, next: { x: X, z: Z, t: 0 } }; return; } if (o.x) return boardTaxi(o.x); if (o.c) { sit = o.c; sit.t = 0; return; } if (o.s) openSign(o.s); else openTalk(o.n);
 }
 
@@ -1387,10 +1403,10 @@ function iceCream(dt, t) {
 }
 
 // ── Les entrées : une lumière chaude qui déborde de la porte, des paillettes qui montent, un nom et un bouton « Entrer »
-const DOORS = [ // p : devant la porte ; i : juste derrière ; l : milieu du seuil ; o : vers la rue ; w, h : ouverture
+const DOORS = [ // calm : passage à ciel ouvert, sans lumière ni paillettes ; p : devant la porte ; i : juste derrière ; l : milieu du seuil ; o : vers la rue ; w, h : ouverture
   { t: 'U bar Europa', f: 'bar', p: [3.75, 41.8], i: [6.3, 41.8], l: [4.42, 41.85], o: [-1, 0], w: 1.7, h: 2.3, r: 2.3 },
   { t: 'A chiesa', f: 'chiesa', p: [10.6, -87.3], i: [10.6, -89.6], l: [10.6, -88], o: [0, 1], w: 1.5, h: 2.9, r: 2.5, c: .32 },
-  { t: 'A vaneddra', f: 'lane', p: [-24.45, -12], i: [-24.45, -15.4], l: [-24.45, -13.1], o: [0, 1], w: 2.4, h: 0, r: 1.9 },
+  { t: 'A vaneddra', calm: true, f: 'lane', p: [-24.45, -12], i: [-24.45, -15.4], l: [-24.45, -13.1], o: [0, 1], w: 2.4, h: 0, r: 1.9 },
   { t: 'A chiazza', w: 1.3, h: 0, out: true, f: 'in', p: [10.6, -90.9], i: [10.6, -88], l: [10.6, -90.2], o: [0, -1], r: 1.3 }];
 let doorG = null, spark = null; const doorOn = d => d.out ? inChurch : !inChurch && regAt(hero.pos.x, hero.pos.z) !== d.f;
 const doorThings = () => DOORS.filter(doorOn).map(d => ({ p: d.pos || (d.pos = new V3(d.p[0], groundA(...d.p), d.p[1])), y: 1, e: d, w: d.out ? 'Sortir' : 'Entrer' }));
@@ -1406,7 +1422,7 @@ function makeDoors() {
 const sm = new THREE.Matrix4(), sq = new THREE.Quaternion(), sp = new V3(), sS = new V3();
 function doorsStep(dt, t) {
   if (!AR) { if (doorG) doorG.visible = false; return; } if (!doorG) makeDoors(); doorG.visible = true; let best = null, bd = 34;
-  for (const d of DOORS) { const D = Math.hypot(hero.pos.x - d.p[0], hero.pos.z - d.p[1]), on = doorOn(d) && !dialog; d.k = lerp(d.k || 0, on ? 1 : 0, 1 - Math.exp(-dt * 5)); d.g.visible = d.k > .02 && !d.out === !inChurch; const b = d.k * (.86 + Math.sin(t * 1.7) * .14); d.m[0].material.opacity = b * lerp(.66, .5, M.night); if (d.m[1]) d.m[1].material.opacity = b * lerp(.62, .5, M.night); if (d.g.visible && D < bd) { bd = D; best = d; } }
+  for (const d of DOORS) { const D = Math.hypot(hero.pos.x - d.p[0], hero.pos.z - d.p[1]), on = doorOn(d) && !dialog && !d.calm; d.k = lerp(d.k || 0, on ? 1 : 0, 1 - Math.exp(-dt * 5)); d.g.visible = d.k > .02 && !d.out === !inChurch; const b = d.k * (.86 + Math.sin(t * 1.7) * .14); d.m[0].material.opacity = b * lerp(.66, .5, M.night); if (d.m[1]) d.m[1].material.opacity = b * lerp(.62, .5, M.night); if (d.g.visible && D < bd) { bd = D; best = d; } }
   spark.visible = !!best; if (!best) return; const d = best, y = groundA(d.l[0], d.l[1]), far = 1 + ss(7, 24, bd) * 1.1;
   for (let i = 0; i < 26; i++) { const a = h2(i, 3), b = h2(i, 7), c = h2(i, 11), l = (t * (.16 + a * .13) + b) % 1, s = (c - .5) * d.w * 1.35 + Math.sin(t * .8 + i) * .1, f = -.1 + a * 1.25 + Math.sin(t * .6 + i * 2) * .1; sp.set(d.l[0] + d.o[0] * f + d.o[1] * s, y + .08 + l * (1.5 + c), d.l[1] + d.o[1] * f - d.o[0] * s); const q = (.045 + .055 * b) * Math.sin(l * Math.PI) * (.6 + .4 * Math.sin(t * 5 + i * 2.3)) * d.k * far; spark.setMatrixAt(i, sm.compose(sp, sq.copy(cam.quaternion), sS.setScalar(Math.max(q, .0001)))); } spark.instanceMatrix.needsUpdate = true;
 }
@@ -1415,8 +1431,8 @@ function doorsStep(dt, t) {
 const tags = $('tags'), pool = Array.from({ length: 4 }, () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag'; b.hidden = true; b.addEventListener('click', () => { if (b.o) { if (near(b.o)) act(b.o); else goal = { o: b.o, t: 0 }; } }); tags.append(b); return b; });
 let bubble = null; const say = (g, t) => { bubble = { g, t, l: 1.6 }; };
 function labels(dt) {
-  let list = dialog || trip || !started || intro > .4 ? [] : things().filter(o => !o.g && !o.c).map(o => ({ o, d: Math.hypot(o.p.x - hero.pos.x, o.p.z - hero.pos.z) })).filter(q => q.d < (q.o.e ? 16 : 9)).sort((a, b) => a.d - b.d).slice(0, 3); if (bubble) { bubble.l -= dt; if (bubble.l < 0) bubble = null; else list.unshift({ o: { p: bubble.g.pos, y: 1, bub: bubble.t }, d: 0 }); }
-  pool.forEach((b, i) => { const q = list[i]; if (!q) { if (!b.hidden) b.hidden = true; return; } const [x, y, z] = project(q.o.p, q.o.n ? 1.72 * (q.o.n.o.scale || 1) + .1 : q.o.bub ? 2.1 : q.o.e ? 2.55 : q.o.x ? 2.6 : 1.5), back = q.o.e && cam.position.distanceTo(q.o.p) < cam.position.distanceTo(hero.pos) + .6; if (z > 1 || back || x < (q.o.e ? -W * .3 : 10) || x > (q.o.e ? W * 1.3 : W - 10) || (q.o.e ? y < -H * .3 : y < 40)) { b.hidden = true; return; } b.hidden = false; b.o = q.o.bub ? null : q.o; const t = q.o.bub || (q.o.n ? q.o.n.d.name : q.o.e ? q.o.e.t : q.o.x ? 'Taxi' : q.o.s.t); b.classList.toggle('door', !!q.o.e); if (b.textContent !== t) b.textContent = t; b.classList.toggle('far', q.d > 5.5); const hw = b.offsetWidth / 2 + 8, X = clamp(x, hw, W - hw); b.style.transform = `translate(${X.toFixed(1)}px,${(q.o.e ? Math.max(y, 48) : y).toFixed(1)}px) translate(-50%,-100%)`; });
+  let list = dialog || trip || !started || intro > .4 ? [] : things().filter(o => !o.g && !o.c).map(o => ({ o, d: Math.hypot(o.p.x - hero.pos.x, o.p.z - hero.pos.z) })).filter(q => q.d < (q.o.e ? 16 : 9)).sort((a, b) => a.d - b.d).slice(0, 3); if (bubble) { bubble.l -= dt; if (bubble.l < 0) bubble = null; else list.unshift({ o: { p: bubble.g.pos, y: 1, bub: bubble.t, up: bubble.g.dog ? 1.35 : 2.1 }, d: 0 }); }
+  pool.forEach((b, i) => { const q = list[i]; if (!q) { if (!b.hidden) b.hidden = true; return; } const [x, y, z] = project(q.o.p, q.o.n ? 1.72 * (q.o.n.o.scale || 1) + .1 : q.o.bub ? q.o.up : q.o.e ? 2.55 : q.o.x ? 2.6 : 1.5), back = q.o.e && cam.position.distanceTo(q.o.p) < cam.position.distanceTo(hero.pos) + .6; if (z > 1 || back || x < (q.o.e ? -W * .3 : 10) || x > (q.o.e ? W * 1.3 : W - 10) || (q.o.e ? y < -H * .3 : y < 40)) { b.hidden = true; return; } b.hidden = false; b.o = q.o.bub ? null : q.o; const t = q.o.bub || (q.o.n ? q.o.n.d.name : q.o.e ? q.o.e.t : q.o.x ? 'Taxi' : q.o.s.t); b.classList.toggle('door', !!q.o.e); if (b.textContent !== t) b.textContent = t; b.classList.toggle('far', q.d > 5.5); const hw = b.offsetWidth / 2 + 8, X = clamp(x, hw, W - hw); b.style.transform = `translate(${X.toFixed(1)}px,${(q.o.e ? Math.max(y, 48) : y).toFixed(1)}px) translate(-50%,-100%)`; });
 }
 const actB = $('act'); actB.addEventListener('click', () => act());
 
@@ -1605,7 +1621,7 @@ function taxiStep(dt, t) { for (const T of AR ? [RA_.taxi] : valVans) { const me
 function depart() { if (trip) return; const T = taxi, to = T.to; trip = true; closeDialog(); T.go = .001; snd.motor(); rideS.textContent = to === 'raona' ? 'A Raona' : 'A Valli d’i Tempii'; rideF.textContent = to === 'raona' ? 'En route vers Aragona' : 'En route vers la Vallée des Temples'; setTimeout(() => rideOpen(to), 800); }
 function arrive(to) {
   const T = taxi; T.go = 0; T.to = null; T.g.position.set(T.x, T.y, T.z); riding = null; sit = null; goal = null; AR = to === 'raona'; if (AR && !RA_.group) for (const b = buildRaona(); !b.next().done;); if (AR && !layA) { RA_.taxi.d.d = talkGiusy(RA_.taxi, 'valle', 'A Valli d’i Tempii.', 'À la Vallée des Temples.'); mapTown(); }
-  valley.visible = !AR; sea.visible = !AR; if (RA_.group) RA_.group.visible = AR; inChurch = false; if (RA_.church) RA_.church.visible = false; NP = AR ? RA_.npcs : npcs; GO = AR ? [] : goats; SI = AR ? RA_.signs : signs; taxi = AR ? RA_.taxi : valTaxi; if (AR) { hero.pos.set(-.7, 0, 55); yaw = .12; hero.h = Math.PI; } else { const T = valTaxi, st = T === valVans[0]; hero.pos.set(st ? pathX(81) : T.x - 2.6, 0, st ? 81 : T.z + 1.6); yaw = st ? .5 : Math.PI; hero.h = st ? Math.PI : 0; } hy = null; camReady = false; zone = -1; pitchU = 0; useMap(); light(1); if (hero.want != null) hero.want = null; canvas.setAttribute('aria-label', AR ? 'Aragona en 3D' : 'La Vallée des Temples en 3D');
+  valley.visible = !AR; sea.visible = !AR; if (RA_.group) RA_.group.visible = AR; inChurch = false; if (RA_.church) RA_.church.visible = false; NP = AR ? RA_.npcs : npcs; GO = AR ? RA_.dogs : goats; SI = AR ? RA_.signs : signs; taxi = AR ? RA_.taxi : valTaxi; if (AR) { hero.pos.set(-.7, 0, 55); yaw = .12; hero.h = Math.PI; } else { const T = valTaxi, st = T === valVans[0]; hero.pos.set(st ? pathX(81) : T.x - 2.6, 0, st ? 81 : T.z + 1.6); yaw = st ? .5 : Math.PI; hero.h = st ? Math.PI : 0; } hy = null; camReady = false; zone = -1; pitchU = 0; useMap(); light(1); if (hero.want != null) hero.want = null; canvas.setAttribute('aria-label', AR ? 'Aragona en 3D' : 'La Vallée des Temples en 3D');
 }
 const regAt0 = () => AR && (inChurch || regAt(hero.pos.x, hero.pos.z) === 'bar'); // on ne court pas dans l'église ni dans le bar
 let barOpen = null; function insideTown() { const k = regAt(hero.pos.x, hero.pos.z), c = k === 'chiesa' && hero.pos.z < -88.7, o = k === 'bar' && hero.pos.x > 4.4; if (o !== barOpen) { barOpen = o; RA_.hide.visible = !o; } if (c !== inChurch) { inChurch = c; RA_.church.visible = c; RA_.group.visible = !c; camReady = false; yaw = c ? 0 : Math.PI; if (goal) goal = null; if (c && hero.pos.z > -92.5) hero.pos.z = -92.6; if (!c && hero.pos.z < -84.5) hero.pos.z = -84.4; hy = null; light(1); } }
@@ -1636,8 +1652,18 @@ function movers(dt, t) {
     n.speed = lerp(n.speed, v, 1 - Math.exp(-dt * 8)); const gy = ground(n.pos.x, n.pos.z); n.pos.y = n.y0 === undefined ? gy : lerp(n.pos.y, gy, 1 - Math.exp(-dt * 14)); n.y0 = 1; if (n.fixY !== undefined) n.pos.y = n.fixY; n.g.rotation.y = n.h; if (n.g.visible) { animPerson(n, dt, t); if (d.sit) seated(n); }
   }
   if (AR && RA_.ball) { const k = NP.find(n => n.d.id === 'nzulu'), b = RA_.ball, f = .75 + Math.abs(Math.sin(t * 2.3)) * .5; b.position.set(k.pos.x + Math.sin(k.h) * f, k.pos.y + .16 + Math.abs(Math.sin(t * 4.6)) * .1, k.pos.z + Math.cos(k.h) * f); b.rotation.x += k.speed * dt * 4; }
-  for (const g of GO) { g.t -= dt; const ex = g.tx - g.pos.x, ez = g.tz - g.pos.z, q = Math.hypot(ex, ez); let v = 0; if (g.t < 0) { if (q < .4) { g.t = rnd(3, 8); g.tx = g.hx + rnd(-3, 3); g.tz = g.hz + rnd(-2.6, 2.6); } else { v = .75; turn(g, Math.atan2(ex, ez), dt * 2); g.pos.x += Math.sin(g.h) * v * dt; g.pos.z += Math.cos(g.h) * v * dt; const a = g.pos.x, b = g.pos.z; collide(g.pos, g.r); if (Math.hypot(a - g.pos.x, b - g.pos.z) > .002) { g.tx = g.pos.x; g.tz = g.pos.z; } } }
+  for (const g of GO) { if (g.dog) { dogStep(g, dt, t); continue; } g.t -= dt; const ex = g.tx - g.pos.x, ez = g.tz - g.pos.z, q = Math.hypot(ex, ez); let v = 0; if (g.t < 0) { if (q < .4) { g.t = rnd(3, 8); g.tx = g.hx + rnd(-3, 3); g.tz = g.hz + rnd(-2.6, 2.6); } else { v = .75; turn(g, Math.atan2(ex, ez), dt * 2); g.pos.x += Math.sin(g.h) * v * dt; g.pos.z += Math.cos(g.h) * v * dt; const a = g.pos.x, b = g.pos.z; collide(g.pos, g.r); if (Math.hypot(a - g.pos.x, b - g.pos.z) > .002) { g.tx = g.pos.x; g.tz = g.pos.z; } } }
     g.speed = lerp(g.speed, v, dt * 6); g.phase += dt * 9 * g.speed; g.graze = lerp(g.graze, v || g.hop > 0 || Math.sin(t * .4 + g.hx) < -.2 ? 0 : 1, dt * 2.5); g.head.rotation.x = g.graze * 1.05 + Math.sin(t * 5 + g.hx) * .05 * g.graze; g.head.position.set(0, 1.2 - g.graze * .62, .66 + g.graze * .16); g.legs.forEach((l, i) => l.rotation.x = Math.sin(g.phase + (i % 3 ? Math.PI : 0)) * .5 * clamp(g.speed * 1.5)); g.hop = Math.max(0, g.hop - dt * 2.2); g.pos.y = terrain(g.pos.x, g.pos.z) + Math.abs(Math.sin(g.hop * Math.PI * 2)) * .28 * g.hop; g.g.rotation.y = g.h; }
+}
+// Les chiens trottent, s'assoient, et s'arrêtent en remuant la queue quand on approche
+function dogStep(g, dt, t) {
+  const dx = hero.pos.x - g.pos.x, dz = hero.pos.z - g.pos.z, D = Math.hypot(dx, dz), near3 = D < 3.4 && started; g.g.visible = !inChurch && D < 50; g.t -= dt; let v = 0;
+  if (near3) { turn(g, Math.atan2(dx, dz), 1 - Math.exp(-dt * 6)); g.t = Math.max(g.t, 1); }
+  else if (g.t < 0) { const ex = g.tx - g.pos.x, ez = g.tz - g.pos.z; if (Math.hypot(ex, ez) < .35) { const [a, b, c, d] = g.home; g.t = rnd(2.5, 7); g.lazy = rnd() < .6; g.tx = rnd(a, b); g.tz = rnd(c, d); } else { v = 1.5; turn(g, Math.atan2(ex, ez), 1 - Math.exp(-dt * 4)); g.pos.x += Math.sin(g.h) * v * dt; g.pos.z += Math.cos(g.h) * v * dt; const a = g.pos.x, b = g.pos.z; collide(g.pos, g.r); if (Math.hypot(a - g.pos.x, b - g.pos.z) > .002) { g.tx = g.pos.x; g.tz = g.pos.z; } } }
+  g.speed = lerp(g.speed, v, 1 - Math.exp(-dt * 7)); g.phase += dt * 8 * g.speed; g.hop = Math.max(0, g.hop - dt * 1.7); g.sit = lerp(g.sit, g.lazy && !v && !near3 && g.t > .5 ? 1 : 0, 1 - Math.exp(-dt * 6));
+  const k = g.sit, bark = g.hop > 0 ? Math.abs(Math.sin((1 - g.hop) * Math.PI * 2)) * ss(0, .1, g.hop) : 0; g.body.position.set(0, g.hip.y - k * .24, g.hip.z); g.body.rotation.x = -.62 * k - bark * .1; g.head.rotation.set(.62 * k - bark * .45, near3 ? Math.sin(t * 1.1) * .08 : Math.sin(t * .7 + g.home[0]) * .45 * (1 - clamp(g.speed)), near3 ? .16 : 0); g.tail.rotation.set(-.35 * k, 0, Math.sin(t * (near3 ? 17 : 5)) * (near3 ? .7 : .22));
+  g.legs.forEach((l, i) => { l.rotation.x = Math.sin(g.phase + (i === 0 || i === 3 ? 0 : Math.PI)) * .55 * clamp(g.speed) - (i > 1 ? 1.35 * k : 0); l.position.y = .44 - (i > 1 ? .37 * k : 0); l.position.z = i > 1 ? -.26 + .04 * k : .2 - .05 * k; });
+  g.pos.y = ground(g.pos.x, g.pos.z) + bark * .1; g.g.rotation.y = g.h;
 }
 const seated = p => { const P = p.parts; P.lL.rotation.x = P.lR.rotation.x = -1.42; P.lL.rotation.z = .08; P.lR.rotation.z = -.08; };
 // Dans les rues étroites : la caméra se rapproche et monte plutôt que d'entrer dans les maisons

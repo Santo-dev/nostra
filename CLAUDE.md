@@ -11,7 +11,8 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 ## Repères
 - Vallée : -z = ouest, -x = sud (mer). Aragona : -z = nord, +x = est. `AR` = on est à Aragona, `inChurch` = dans l'église.
 - `REG` : rectangles où l'on marche à Aragona, avec leur hauteur ; le premier qui contient le point gagne, et ils doivent se chevaucher.
-- Nouveau lieu où l'on entre : une ligne dans `DOORS`. Nouveau trajet : `ROAD` et `paintRegion`.
+- Nouveau lieu où l'on entre : une ligne dans `DOORS`. `calm: true` pour un passage à ciel ouvert (la ruelle de la maison) : ni lumière ni paillettes. Nouveau trajet : `ROAD` et `paintRegion`.
+- Chiens errants : `makeDog` (couleurs, taille, zone de promenade) et `dogStep`, rangés dans `RA_.dogs`.
 - `window.nostra` sert aux tests (`set`, `step`, `render`, `act`, `go('raona')`). Avec `window.__test = 1`, la boucle ne démarre pas seule.
 
 - Hauteur de l'écran : toujours `var(--H)` (`style.css`), jamais `100%` ni `100dvh`. Sur l'écran d'accueil de l'iPhone, iOS ouvre une fenêtre trop courte de la barre d'état (WebKit 301108) ; `--H` et le petit script de `index.html` lui font prendre tout l'écran.
