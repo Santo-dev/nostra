@@ -13,6 +13,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5aa8e6">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script>
+// Ouvert depuis l'écran d'accueil : la page prend tout l'écran (voir --H dans style.css)
+(() => {
+  const root = document.documentElement;
+  if (!(navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)) return;
+  root.classList.add('app');
+  // Secours sur iPhone : si la page reste plus courte que l'écran sous une barre d'état transparente, on impose la hauteur réelle de l'écran
+  if (navigator.standalone !== true) return;
+  const fit = () => {
+    const stage = document.getElementById('stage'); if (!stage) return;
+    root.style.removeProperty('--H');
+    const p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;height:env(safe-area-inset-top,0px)'; stage.append(p); const top = p.offsetHeight; p.remove();
+    const miss = screen.height - stage.offsetHeight;
+    if (innerWidth === screen.width && top > 0 && miss > 1 && miss <= top + 1) root.style.setProperty('--H', screen.height + 'px');
+    if (scrollY) scrollTo(0, 0);
+  };
+  const soon = () => { fit(); setTimeout(fit, 400); setTimeout(fit, 1200); };
+  for (const e of ['load', 'pageshow', 'resize', 'orientationchange']) addEventListener(e, soon);
+})();
+</script>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>

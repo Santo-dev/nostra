@@ -14,6 +14,8 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Nouveau lieu où l'on entre : une ligne dans `DOORS`. Nouveau trajet : `ROAD` et `paintRegion`.
 - `window.nostra` sert aux tests (`set`, `step`, `render`, `act`, `go('raona')`). Avec `window.__test = 1`, la boucle ne démarre pas seule.
 
+- Hauteur de l'écran : toujours `var(--H)` (`style.css`), jamais `100%` ni `100dvh`. Sur l'écran d'accueil de l'iPhone, iOS ouvre une fenêtre trop courte de la barre d'état (WebKit 301108) ; `--H` et le petit script de `index.html` lui font prendre tout l'écran.
+
 ## Décisions
 - Style 3D doux façon jeu de console, fidèle aux vrais lieux. Trois ambiances, jour à l'ouverture. Plans en pixel art.
 - Pensé d'abord pour la verticale, mais l'horizontale doit marcher aussi. Aucun dialogue ne doit demander de défiler.

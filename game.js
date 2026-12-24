@@ -229,7 +229,7 @@ const tint = (cols = STONE) => pick(cols).clone().multiplyScalar(rnd(.92, 1.06))
 const ao = y0 => (p, n) => (.62 + .38 * ss(0, 1.1, p.y - y0)) * (n.y < -.5 ? .72 : 1);
 function columnGeo(h, rb, o = {}) {
   const fl = 20, seg = fl * 3, dr = o.drums || 5, rows = [], sd = o.sd || 0, rt = rb * .78, cut = o.cut || 0;
-  for (let i = 0; i < dr; i++) { const a = i / dr, b = (i + 1) / dr; rows.push([a + .004, 1], ...(dr < 3 ? [[(a + b) / 2, 1]] : []), [b - .006, 1]); if (i < dr - 1) rows.push([b, .955]); }
+  for (let i = 0; i < dr; i++) { const a = i / dr, b = (i + 1) / dr; rows.push([a + .004, 1], ...(dr < 3 ? [[(a + b) / 2, 1]] : []), [i < dr - 1 ? b - .006 : 1, 1]); if (i < dr - 1) rows.push([b, .955]); }
   const P = [], uv = [], I = [];
   rows.forEach(([t, k], j) => {
     for (let a = 0; a <= seg; a++) {
@@ -247,7 +247,8 @@ function columnGeo(h, rb, o = {}) {
   const N = g.attributes.normal; for (let j = 0; j < rows.length; j++) { const a = j * w, b = a + seg, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); }
   g.keepUV = true; return g;
 }
-const echinus = r => new THREE.LatheGeometry([[r * .77, 0], [r * .8, .06], [r * 1.02, .2], [r * 1.24, .36], [r * 1.26, .42]].map(p => new THREE.Vector2(...p)), 28);
+// Le bas du chapiteau descend de 12 cm autour du fût et se referme dessous : aucun jour possible entre les deux, même si le fût est usé
+const echinus = r => new THREE.LatheGeometry([[r * .45, -.12], [r * .79, -.12], [r * .805, -.1], [r * .805, .06], [r * 1.02, .2], [r * 1.24, .36], [r * 1.26, .42]].map(p => new THREE.Vector2(...p)), 28);
 
 // Une colonne. f = fraction encore debout ; cap = chapiteau
 function column(B, x, y, z, h, r, f = 1, cap = f === 1, worn = 0) {
