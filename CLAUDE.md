@@ -14,6 +14,7 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Nouveau lieu où l'on entre : une ligne dans `DOORS`. `calm: true` pour un passage à ciel ouvert (la ruelle de la maison) : ni lumière ni paillettes. Nouveau trajet : `ROAD` et `paintRegion`.
 - Chiens errants : `makeDog` (couleurs, taille, zone de promenade) et `dogStep`, rangés dans `RA_.dogs`.
 - Mode confort (mal des transports) : `CF`, `comfort`, `calmEdges`, bouton `#cf`, éteint par défaut. Tout nouveau mouvement de caméra doit le respecter : aucune rotation automatique, un fondu (`CF.cut`) à la place des grands mouvements.
+- Carte du trajet : à la verticale, pixels fins (`q = 1`) ; à l'horizontale, dessin deux fois plus fin et lissé (`q = 2`, `hi`), nuages de transition, trajet bleu. Toute ville ou route ajoutée doit être vérifiée dans les deux sens (`CITIES` a deux places pour chaque nom).
 - `window.nostra` sert aux tests (`set`, `step`, `render`, `act`, `go('raona')`). Avec `window.__test = 1`, la boucle ne démarre pas seule.
 
 - Hauteur de l'écran : toujours `var(--H)` (`style.css`), jamais `100%` ni `100dvh`. Sur l'écran d'accueil de l'iPhone, iOS ouvre une fenêtre trop courte de la barre d'état (WebKit 301108) ; `--H` et le petit script de `index.html` lui font prendre tout l'écran.

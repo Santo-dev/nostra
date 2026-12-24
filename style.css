@@ -85,5 +85,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .who{font-size:13px}.who b{font-size:15px}#ds{font-size:19px;margin-top:3px}#df{font-size:14.5px;line-height:1.3;margin-top:4px;min-height:19px}
 #dc{grid-column:2;grid-row:1/-1;margin:0;gap:6px;grid-template-columns:1fr 1fr;align-content:center;min-height:100px}.ch{min-height:46px;padding:5px 13px 6px;border-radius:16px}.ch b{font-size:15.5px;line-height:1.15}.ch span{font-size:13px;line-height:1.2}.ch.bye:nth-child(odd){grid-column:1/-1}
 #map{display:flex;gap:12px;align-items:center;top:10px;bottom:10px;margin:auto;height:fit-content}#screen{width:calc((var(--H) - 52px)*.6349)}.mc{margin:0;width:190px;grid-template-columns:1fr}.mc i{text-align:left}
-#ride>div{margin-top:14px;height:fit-content}}
+#sicilia.fine{image-rendering:auto}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#zone.go{animation-duration:4.2s!important}}
+/* carte du trajet à l'horizontale : le panneau dans le coin, pour ne cacher ni ville ni route */
+@media(orientation:landscape){#ride{justify-content:flex-start}#ride>div{margin:calc(16px + env(safe-area-inset-top)) 0 0 calc(20px + env(safe-area-inset-left));height:fit-content;padding:5px 16px 7px}#ride b{font-size:27px}#ride span{font-size:18px}}
+@media(orientation:landscape) and (max-height:350px){#ride>div{margin-top:12px;padding:3px 11px 5px}#ride b{font-size:21px}#ride span{font-size:15px}}

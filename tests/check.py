@@ -23,6 +23,15 @@ with sync_playwright() as p:
     r = g.evaluate(turn); g.reload(); g.wait_for_selector('#stage.ready', timeout=120000); keep = g.evaluate('nostra.CF.on'); print('mode confort : rotation', round(r, 2), 'retenu', keep)
     if r > .5 or not keep: errors.append('mode confort')
     c.close()
+    # Carte du trajet : dessin fin à l'horizontale, redessinée si on tourne le téléphone, trajet mené jusqu'au bout, avec et sans mode confort
+    for comfort in (False, True):
+        c = b.new_context(viewport={'width': 844, 'height': 390}); g = c.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.__test=1')
+        g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000); size = "(()=>{const c=document.getElementById('sicilia');return [c.width,c.height]})()"
+        g.evaluate(f"nostra.start();nostra.setComfort({str(comfort).lower()});nostra.rideOpen('raona');for(let i=0;i<20;i++)nostra.rideTick(.05)"); wide = g.evaluate(size)
+        g.evaluate("for(let i=0;i<30;i++)nostra.rideTick(.05)"); g.screenshot(path=f'/tmp/nostra-carte{int(comfort)}.png'); g.set_viewport_size({'width': 390, 'height': 844}); g.wait_for_timeout(200); g.evaluate("nostra.rideTick(.05)"); tall = g.evaluate(size)
+        place = g.evaluate("(()=>{for(let i=0;i<4000&&nostra.RIDE.on;i++)nostra.rideTick(.05);return nostra.place})()"); print('carte', wide, tall, place)
+        if wide[0] < 1300 or tall[0] > 400 or place != 'raona': errors.append(f'carte du trajet {wide} {tall} {place}')
+        c.close()
     # Écran d'accueil de l'iPhone : fenêtre (w, h) face à l'écran réel de 402 x 874, encoche de `top` ; la page doit faire `want` de haut
     for app, w, h, top, want in [(True, 402, 812, 62, 874), (True, 402, 874, 62, 874), (True, 874, 402, 0, 402), (True, 402, 812, 0, 812), (False, 402, 740, 0, 740)]:
         c = b.new_context(viewport={'width': w, 'height': h}, screen={'width': 402, 'height': 874}, has_touch=True, is_mobile=True); g = c.new_page()
