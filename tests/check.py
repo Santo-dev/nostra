@@ -16,6 +16,13 @@ with sync_playwright() as p:
     for w, h in [(390, 844), (375, 620), (844, 390), (667, 320)]:
         c = b.new_context(viewport={'width': w, 'height': h}); g = c.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.__test=1')
         g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000); g.add_style_tag(content='*{animation:none!important;transition:none!important}'); r = g.evaluate(DIALOGS); print(w, h, r); errors += r['bad']; assert r['count'] > 60; c.close()
+    # Mode confort : éteint au départ, puis la vue ne doit jamais tourner seule, et le choix est retenu
+    c = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True); g = c.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.__test=1')
+    g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000); assert not g.evaluate('nostra.CF.on'); g.click('#go'); g.click('#cf'); g.wait_for_timeout(700); g.screenshot(path='/tmp/nostra-confort.png')
+    turn = "(()=>{const n=nostra,A=()=>{const e=n.cam.matrixWorld.elements;return Math.atan2(e[8],e[10])};n.set({x:3,z:20,yaw:.5});for(let i=0;i<30;i++)n.step(1/60);const a=A();for(let i=0;i<120;i++){n.joy.x=.8;n.joy.y=-.6;n.step(1/60)}n.joy.x=n.joy.y=0;return Math.abs(A()-a)*57.3})()"
+    r = g.evaluate(turn); g.reload(); g.wait_for_selector('#stage.ready', timeout=120000); keep = g.evaluate('nostra.CF.on'); print('mode confort : rotation', round(r, 2), 'retenu', keep)
+    if r > .5 or not keep: errors.append('mode confort')
+    c.close()
     # Écran d'accueil de l'iPhone : fenêtre (w, h) face à l'écran réel de 402 x 874, encoche de `top` ; la page doit faire `want` de haut
     for app, w, h, top, want in [(True, 402, 812, 62, 874), (True, 402, 874, 62, 874), (True, 874, 402, 0, 402), (True, 402, 812, 0, 812), (False, 402, 740, 0, 740)]:
         c = b.new_context(viewport={'width': w, 'height': h}, screen={'width': 402, 'height': 874}, has_touch=True, is_mobile=True); g = c.new_page()

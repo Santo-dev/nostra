@@ -1244,13 +1244,13 @@ const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene
 const vs = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const blurM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, vertexShader: vs, fragmentShader: `varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=min(texture2D(t,v).rgb,6.)*.227;
   c+=(min(texture2D(t,v+d*1.385).rgb,6.)+min(texture2D(t,v-d*1.385).rgb,6.))*.316;c+=(min(texture2D(t,v+d*3.23).rgb,6.)+min(texture2D(t,v-d*3.23).rgb,6.))*.0703;gl_FragColor=vec4(c,1.);}` });
-const finM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t0: { value: R0.texture }, t1: { value: RB.texture }, t2: { value: RD.texture }, fy: { value: .45 }, amt: { value: 1 }, top: { value: 1 }, ex: { value: 1 }, night: U.uNight }, vertexShader: vs,
-  fragmentShader: `varying vec2 v;uniform sampler2D t0,t1,t2;uniform float fy,amt,top,ex,night;
+const finM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t0: { value: R0.texture }, t1: { value: RB.texture }, t2: { value: RD.texture }, fy: { value: .45 }, amt: { value: 1 }, top: { value: 1 }, ex: { value: 1 }, calm: { value: 0 }, veil: { value: 0 }, night: U.uNight }, vertexShader: vs,
+  fragmentShader: `varying vec2 v;uniform sampler2D t0,t1,t2;uniform float fy,amt,top,ex,calm,veil,night;
   vec3 tm(vec3 x){x*=ex;vec3 a=x*(2.2*x+.12),b=x*(1.95*x+.62)+.1;return clamp(a/b*1.02,0.,1.);}
-  void main(){vec3 a=texture2D(t0,v).rgb,b=texture2D(t1,v).rgb,c=texture2D(t2,v).rgb;float e=v.y-fy;float k=amt*(e>0.?smoothstep(.2,.62,e)*top:smoothstep(.16,.44,-e)*1.15);
+  void main(){vec3 a=texture2D(t0,v).rgb,b=texture2D(t1,v).rgb,c=texture2D(t2,v).rgb;float e=v.y-fy;float k=amt*(e>0.?smoothstep(.2,.62,e)*top:smoothstep(.16,.44,-e)*1.15);float cz=calm*smoothstep(.27,.6,length((v-vec2(.5,fy))*vec2(1.15,1.)));k=max(k,cz*1.1);
     vec3 r=mix(a,b,smoothstep(0.,.5,k));r=mix(r,c,smoothstep(.45,1.1,k));r+=max(c-1.05,0.)*.32+c*night*.12;
     r=tm(r);float l=dot(r,vec3(.3,.59,.11));r=mix(vec3(l),r,1.16);r=mix(r,r*r*(3.-2.*r),.22);
-    vec2 q=v-.5;r*=1.-dot(q,q)*.32;gl_FragColor=vec4(pow(clamp(r,0.,1.),vec3(1./2.2)),1.);}` });
+    vec2 q=v-.5;r*=1.-dot(q,q)*.32;r=mix(r,vec3(.02,.035,.09),max(cz*.72,veil));gl_FragColor=vec4(pow(clamp(r,0.,1.),vec3(1./2.2)),1.);}` });
 let W = 0, H = 0, ratio = Math.min(devicePixelRatio || 1, 2);
 function resize() {
   const w = stage.clientWidth || 390, h = stage.clientHeight || 780; W = w; H = h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); const a = Math.round(w * ratio), b = Math.round(h * ratio);
@@ -1323,6 +1323,11 @@ const snd = (() => {
   };
 })();
 
+// ── Mode confort, contre le mal des transports (éteint au départ, choix gardé sur le téléphone).
+// La vue ne tourne jamais seule, la caméra suit sans balancer, les bords se calment pendant les mouvements, des points fixes servent de repère, et les grands
+// mouvements de caméra deviennent un court fondu. Pas de rotation par crans : ajoutée aux bords calmés, elle peut annuler le bénéfice (Kelly et al., 2025).
+const CF = { on: false, move: 0, veil: 0, cut: false, key: null, y: null, px: 0, pz: 0, a: 0 };
+
 // ── Commandes : glisser en bas à gauche = marcher, glisser ailleurs = tourner la caméra, toucher = aller / parler
 const joy = { x: 0, y: 0, run: 0, id: null, ox: 0, oy: 0 }, look = { id: null }, keys = {}; let yaw = .5, pitchU = 0, zoom = 1, started = false, dialog = null, goal = null, manual = 0, intro = 0;
 const joyEl = $('joy'), knob = $('knob'), RJ = 46, touches = new Map(); let pinch = 0;
@@ -1334,7 +1339,7 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   const q = touches.get(e.pointerId); if (!q) return; const [x, y] = pos(e), dx = x - q.x, dy = y - q.y; q.x = x; q.y = y;
   if (joy.id === e.pointerId) { let a = x - joy.ox, b = y - joy.oy; const l = Math.hypot(a, b); if (l > 9) { goal = null; joyEl.style.transform = `translate(${joy.ox - 62}px,${joy.oy - 62}px)`; joyEl.classList.add('on'); } if (l > RJ) { a *= RJ / l; b *= RJ / l; } joy.run = ss(RJ * 1.45, RJ * 2.3, l); joyEl.classList.toggle('run', joy.run > .5); joy.x = l > 9 ? a / RJ : 0; joy.y = l > 9 ? b / RJ : 0; { const e = 1 + joy.run * .42; knob.style.transform = `translate(${a * e}px,${b * e}px)`; } }
-  else if (look.id === e.pointerId && Math.hypot(x - q.x0, y - q.y0) > 8) { yaw -= dx * .0062; pitchU = clamp(pitchU + dy * .0042, -.32, .75); manual = 2.2; }
+  else if (look.id === e.pointerId && Math.hypot(x - q.x0, y - q.y0) > 8) { yaw -= dx * (CF.on ? .0046 : .0062); pitchU = clamp(pitchU + dy * (CF.on ? .0026 : .0042), -.32, .75); manual = 2.2; }
   if (touches.size === 2 && joy.id === null) { const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) zoom = clamp(zoom * pinch / d, .6, 1.6); pinch = d; }
 });
 const up = e => {
@@ -1533,8 +1538,13 @@ let layA = null; function useMap() { [layer, wins] = AR ? layA : layV; mx = AR ?
 const showMap = v => { mapEl.hidden = !v; stage.classList.toggle('mapo', v); mapB.setAttribute('aria-expanded', String(v)); if (v) { picked = null; mapT = -1; caption(); drawMap(); $('hint').classList.remove('in'); } };
 mapB.addEventListener('click', () => { showMap(mapEl.hidden); snd.ui(0); }); mapEl.addEventListener('click', () => showMap(false));
 const setTime = () => { $('time').dataset.m = MOODS[mood].n; $('time').setAttribute('aria-label', ['Il fait jour. Passer au coucher du soleil', 'Coucher du soleil. Passer à la nuit', 'Il fait nuit. Revenir au jour'][mood]); }; setTime();
+let noteT = 0; function setComfort(v, tell) {
+  CF.on = v; stage.classList.toggle('calm', v); $('cf').setAttribute('aria-pressed', String(v)); try { localStorage.setItem('nostra-confort', v ? '1' : '0'); } catch {}
+  if (!tell) return; showMap(false); snd.ui(v ? 1 : 2); $('hint').classList.remove('in'); $('nt').textContent = nb(v ? 'Mode confort activé' : 'Mode confort désactivé'); $('nd').textContent = nb(v ? 'La vue ne tourne plus toute seule : glisse à droite pour la tourner. Au moindre malaise, fais une pause.' : 'La vue suit de nouveau tes pas.'); $('note').classList.add('in'); clearTimeout(noteT); noteT = setTimeout(() => $('note').classList.remove('in'), v ? 6000 : 2600);
+}
+$('cf').addEventListener('click', () => setComfort(!CF.on, true)); { let v = false; try { v = localStorage.getItem('nostra-confort') === '1'; } catch {} if (v) setComfort(true); }
 $('snd').addEventListener('click', () => { $('snd').dataset.on = snd.toggle() ? 1 : 0; $('snd').setAttribute('aria-label', snd.on ? 'Couper le son' : 'Activer le son'); });
-function start() { if (started) return; started = true; if (document.fonts) document.fonts.load('16px VT323').catch(() => {}); intro = 1; snd.init(); snd.resume(); snd.ui(1); stage.classList.add('play'); setTimeout(() => $('hint').classList.add('in'), 1800); setTimeout(() => $('hint').classList.remove('in'), 9500); }
+function start() { if (started) return; started = true; if (document.fonts) document.fonts.load('16px VT323').catch(() => {}); intro = 1; snd.init(); snd.resume(); snd.ui(1); stage.classList.add('play'); setTimeout(() => { if (!$('note').classList.contains('in')) $('hint').classList.add('in'); }, 1800); setTimeout(() => $('hint').classList.remove('in'), 9500); }
 $('go').addEventListener('click', start); addEventListener('pointerdown', () => snd.resume());
 
 // ───────── Voyager : monter dans le taxi, choisir, rouler, arriver
@@ -1631,8 +1641,8 @@ const turn = (p, h, k) => { p.h += wrap(h - p.h) * k; }, look3 = new V3(), camP 
 function moveHero(dt) {
   if (riding) { hero.speed = 0; return; } let x = 0, z = 0, m = 0; if (!dialog && !trip && started && intro < .5) {
     let jx = joy.x + ((keys.d || keys.arrowright) ? 1 : 0) - ((keys.q || keys.a || keys.arrowleft) ? 1 : 0), jy = joy.y + ((keys.s || keys.arrowdown) ? 1 : 0) - ((keys.z || keys.w || keys.arrowup) ? 1 : 0); const l = Math.hypot(jx, jy);
-    if (l > .12) { goal = null; m = Math.min(1, l); jx /= l; jy /= l; x = jx * Math.cos(yaw) + jy * Math.sin(yaw); z = -jx * Math.sin(yaw) + jy * Math.cos(yaw); if (!manual) yaw += -jx * dt * .95 * m; if (keys.shift) joy.run = 1; else if (joy.id === null) joy.run = 0; }
-    else if (goal) { const gx = goal.o ? goal.o.p.x : goal.x, gz = goal.o ? goal.o.p.z : goal.z, dx = gx - hero.pos.x, dz = gz - hero.pos.z, d = Math.hypot(dx, dz); goal.t += dt; if (goal.o ? d < reach(goal.o) - .15 : d < .2) { const o = goal.o; goal = goal.next || null; if (o) act(o); } else if (goal.t > 14 || stuck > .7) goal = null; else { m = goal.o && d < 3 ? .6 : clamp(d / 1.2, .3, 1) * .95; x = dx / d; z = dz / d; if (!manual) yaw += wrap(Math.atan2(x, z) + Math.PI - yaw) * dt * .5; } } }
+    if (l > .12) { goal = null; m = Math.min(1, l); jx /= l; jy /= l; x = jx * Math.cos(yaw) + jy * Math.sin(yaw); z = -jx * Math.sin(yaw) + jy * Math.cos(yaw); if (!manual && !CF.on) yaw += -jx * dt * .95 * m; if (keys.shift) joy.run = 1; else if (joy.id === null) joy.run = 0; }
+    else if (goal) { const gx = goal.o ? goal.o.p.x : goal.x, gz = goal.o ? goal.o.p.z : goal.z, dx = gx - hero.pos.x, dz = gz - hero.pos.z, d = Math.hypot(dx, dz); goal.t += dt; if (goal.o ? d < reach(goal.o) - .15 : d < .2) { const o = goal.o; goal = goal.next || null; if (o) act(o); } else if (goal.t > 14 || stuck > .7) goal = null; else { m = goal.o && d < 3 ? .6 : clamp(d / 1.2, .3, 1) * .95; x = dx / d; z = dz / d; if (!manual && !CF.on) yaw += wrap(Math.atan2(x, z) + Math.PI - yaw) * dt * .5; } } }
   if (sit) { sit.t += dt; if (m > .12 && sit.t > .35) { hero.pos.x += Math.sin(sit.h) * .55; hero.pos.z += Math.cos(sit.h) * .55; sit = null; } else { const k = 1 - Math.exp(-dt * 10); hero.pos.x = lerp(hero.pos.x, sit.p.x, k); hero.pos.z = lerp(hero.pos.z, sit.p.z, k); hero.speed = 0; if (!dialog) turn(hero, sit.h, k); return; } }
   const v = m > .12 ? lerp(1.4, AR ? 5 : 5.6, ss(.2, .95, m)) + (regAt0() ? 0 : joy.run * 3.2 * ss(.6, .95, m)) : 0; hero.speed = lerp(hero.speed, v, 1 - Math.exp(-dt * 11)); const ox = hero.pos.x, oz = hero.pos.z;
   if (v) { turn(hero, Math.atan2(x, z), 1 - Math.exp(-dt * 13)); hero.want = null; } else if (hero.want != null) turn(hero, hero.want, 1 - Math.exp(-dt * 9));
@@ -1670,22 +1680,32 @@ const seated = p => { const P = p.parts; P.lL.rotation.x = P.lR.rotation.x = -1.
 let camK = 1; function camTown(p, d, y, dt) {
   const k = regAt(hero.pos.x, hero.pos.z); if (k === 'bar') { look3.x += 1; look3.y += .1; return [.4 + pitchU * .5, 8.2 * zoom, -Math.PI / 2 + clamp(wrap(yaw + Math.PI / 2), -1.05, 1.05)]; }
   if (inChurch) { look3.y += .5; return [clamp(.2 + pitchU, -.12, .8), 8.4 * zoom, y]; }
-  d *= .92; const sx = Math.sin(y), sz = Math.cos(y); let free = d; for (let q = 1; q < d; q += .5) { const X = hero.pos.x + sx * q, Z = hero.pos.z + sz * q; if (nearR(X, Z).d > .5) { free = q; break; } } const w = clamp(free / d); camK = lerp(camK, w, 1 - Math.exp(-dt * 4)); return [clamp(p + .1 + (1 - camK) * .42, .05, 1.15), d * lerp(.72, 1, camK), y];
+  d *= .92; const sx = Math.sin(y), sz = Math.cos(y); let free = d; for (let q = 1; q < d; q += .5) { const X = hero.pos.x + sx * q, Z = hero.pos.z + sz * q; if (nearR(X, Z).d > .5) { free = q; break; } } const w = clamp(free / d); camK = lerp(camK, w, camReady ? 1 - Math.exp(-dt * (CF.on ? 1.2 : 4)) : 1); return [clamp(p + .1 + (1 - camK) * .42, .05, 1.15), d * lerp(.72, 1, camK), y];
 }
 // À l'horizontale, l'image glisse vers le haut pour que les personnages restent visibles au-dessus du dialogue
 let shift = 0, shiftKey = ''; function viewShift(dt, port) { const to = dialog && !port ? Math.min(dlg.offsetHeight + 12, H * .62) / 2 : 0; shift = Math.abs(to - shift) < .5 ? to : lerp(shift, to, 1 - Math.exp(-dt * 6)); const k = [W, H, shift.toFixed(1)].join(); if (k === shiftKey) return; shiftKey = k; if (shift) cam.setViewOffset(W, H, 0, shift, W, H); else cam.clearViewOffset(); }
+// Mode confort : renvoie vrai tant que l'image s'éteint avant un changement de plan (la caméra ne bouge pas pendant ce temps)
+function comfort(dt) {
+  const key = !started ? 'titre' : dialog ? dialog.n || dialog.s : 'jeu', u = finM.uniforms; if (CF.on && CF.key !== null && key !== CF.key) CF.cut = true; CF.key = key; if (!CF.on) CF.cut = false;
+  if (CF.cut) { CF.veil = Math.min(1, CF.veil + dt * 7); if (CF.veil === 1) { CF.cut = false; camReady = false; if (started) intro = 0; } } else CF.veil = Math.max(0, CF.veil - dt * 3.6);
+  u.veil.value = ss(0, 1, CF.veil); return CF.cut;
+}
+function calmEdges(dt) { // vitesse de la caméra (déplacement et rotation) : plus elle bouge, plus les bords se calment
+  const a = Math.atan2(cam.position.x - focus.x, cam.position.z - focus.z), v = Math.hypot(focus.x - CF.px, focus.z - CF.pz) / dt, w = Math.abs(wrap(a - CF.a)) / dt; CF.px = focus.x; CF.pz = focus.z; CF.a = a;
+  const to = CF.on && started && !dialog && v < 30 ? clamp(v / 6.5 + w / 1.1) : 0; CF.move = lerp(CF.move, to, 1 - Math.exp(-dt * (to > CF.move ? 7 : 2.2))); finM.uniforms.calm.value = CF.move * .9; const o = (.5 + CF.move * .5).toFixed(2); if (CF.on && o !== CF.o) $('dots').style.opacity = CF.o = o;
+}
 function camera(dt, t) {
-  const k = camReady ? 1 - Math.exp(-dt * (dialog ? 5 : 6.5)) : 1; manual = Math.max(0, manual - dt); if (started) intro = Math.max(0, intro - dt * .55); const port = W < H; viewShift(dt, port);
-  let near2 = 0, side = 0; for (const o of AR ? [] : Object.values(temples)) { const q = ss(24, 6, Math.max(Math.abs(hero.pos.x - o.x) - o.hw, Math.abs(hero.pos.z - o.z) - o.hd)); if (q > near2) { near2 = q; side = o.x - hero.pos.x; } }
-  const inside = !AR && Object.values(temples).some(o => Math.abs(hero.pos.x - o.x) < o.hw && Math.abs(hero.pos.z - o.z) < o.hd);
-  let p = clamp(lerp(.36, .27, near2) + pitchU, .05, 1.15), d = (port ? lerp(10.4, 12, near2) : 11.5) * zoom, y = yaw; look3.set(hero.pos.x, (hy ?? hero.pos.y) + lerp(1.3, 2.1, near2), hero.pos.z); if (inside) d *= .82; if (AR) [p, d, y] = camTown(p, d, y, dt); if (!port && !inside && !(AR && regAt0())) { p = Math.max(.05, p * .8); look3.y += .7; } // à l'horizontale : on regarde plus loin devant
+  if (comfort(dt)) return; const cutNow = CF.on && !camReady; const k = camReady ? 1 - Math.exp(-dt * (CF.on ? 9 : dialog ? 5 : 6.5)) : 1; manual = Math.max(0, manual - dt); if (started) intro = Math.max(0, intro - dt * .55); const port = W < H; viewShift(cutNow ? 9 : dt, port); { const gy = hy ?? hero.pos.y; CF.y = CF.y === null || !camReady ? gy : lerp(CF.y, gy, 1 - Math.exp(-dt * 3.5)); }
+  let near2 = 0, side = 0; for (const o of AR ? [] : Object.values(temples)) { const q = ss(24, 6, Math.max(Math.abs(hero.pos.x - o.x) - o.hw, Math.abs(hero.pos.z - o.z) - o.hd)); if (q > near2) { near2 = q; side = o.x - hero.pos.x; } } if (CF.on) near2 = .5;
+  const inside = !AR && !CF.on && Object.values(temples).some(o => Math.abs(hero.pos.x - o.x) < o.hw && Math.abs(hero.pos.z - o.z) < o.hd);
+  let p = clamp(lerp(.36, .27, near2) + pitchU, .05, 1.15), d = (port ? lerp(10.4, 12, near2) : 11.5) * zoom, y = yaw; look3.set(hero.pos.x, (CF.on ? CF.y : hy ?? hero.pos.y) + lerp(1.3, 2.1, near2), hero.pos.z); if (inside) d *= .82; if (AR) [p, d, y] = camTown(p, d, y, dt); if (!port && !inside && !(AR && regAt0())) { p = Math.max(.05, p * .8); look3.y += .7; } // à l'horizontale : on regarde plus loin devant
   if (dialog) { const o = dialog.n ? dialog.n.pos : dialog.s.pos, a = Math.atan2(o.x - hero.pos.x, o.z - hero.pos.z), s1 = a + Math.PI + .95, s2 = a + Math.PI - .95; y = (dialog.n && (dialog.n.d.id === 'pippinu' || dialog.n.d.give)) || Math.abs(wrap(s1 - yaw)) < Math.abs(wrap(s2 - yaw)) ? s1 : s2; /* côté main droite, pour voir la glace */ look3.set(lerp(hero.pos.x, o.x, .56), lerp(hero.pos.y, o.y, .6) + (port ? -.02 : .75), lerp(hero.pos.z, o.z, .56)); d = port ? 6 : 4.9; p = .17; if (dialog.n && dialog.n.d.balc) { d = port ? 7.5 : 6; p = -.02; look3.y += .5; } if (AR && regAt(hero.pos.x, hero.pos.z) === 'bar') { const n = dialog.n; y = n && n.d.give ? Math.PI + .5 : 2.5; if (n && !n.d.give) d = port ? 4.6 : 4.2; p = .27; if (n && n.d.give) { look3.x += .15; look3.y += .12; } } if (dialog.n && dialog.n.car) { const T = taxi; look3.set(T.pos.x + Math.sin(T.h) * .7, T.y + (port ? .95 : 1.45), T.pos.z + Math.cos(T.h) * .7); y = T.h + (AR ? .5 : -.5); d = port ? 7 : 6; p = .13; }
     if (dialog.s && dialog.s.cam) { const [c, l] = dialog.s.cam; look3.set(...l); camP.set(...c).sub(look3); d = camP.length(); y = Math.atan2(camP.x, camP.z); p = Math.asin(camP.y / d); }
     if (dialog.s && dialog.s.view) { const w = dialog.s.view; look3.set(w.x + .4, terrain(w.x, w.z) + (port ? .9 : 1.9), w.z); y = .42; d = port ? 10.5 : 9; p = .13; } }
   if (dialog && !port && !(dialog.s && (dialog.s.cam || dialog.s.view))) { d *= 1.24; look3.y += dialog.n && dialog.n.d.balc ? .5 : .2; } if (dialog && !port && dialog.s && dialog.s.view) { d *= 1.45; look3.y += .55; }
-  if (!started || intro > 0) { const e = started ? ss(0, 1, intro) : 1, a = -.42 + Math.sin(t * .05) * .16; const T = temples.concordia; look3.lerp(tmpV.set(T.x + 1.5, port ? 4.3 : 4, T.z + 8), e); d = lerp(d, port ? 33 : 26, e); p = lerp(p, .15, e); y = lerp(y, y + wrap(a * -1 - y), e); }
+  if (!started || intro > 0) { const e = started ? ss(0, 1, intro) : 1, a = -.42 + (CF.on ? 0 : Math.sin(t * .05) * .16); const T = temples.concordia; look3.lerp(tmpV.set(T.x + 1.5, port ? 4.3 : 4, T.z + 8), e); d = lerp(d, port ? 33 : 26, e); p = lerp(p, .15, e); y = lerp(y, y + wrap(a * -1 - y), e); }
   camP.set(look3.x + Math.sin(y) * Math.cos(p) * d, look3.y + Math.sin(p) * d, look3.z + Math.cos(y) * Math.cos(p) * d); camP.y = Math.max(camP.y, ground(camP.x, camP.z) + .7); if (riding && riding.go > 0) camP.copy(cam.position);
-  cam.position.lerp(camP, k); focus.lerp(look3, camReady ? 1 - Math.exp(-dt * 9) : 1); cam.lookAt(focus); cam.updateMatrixWorld(); camReady = true;
+  cam.position.lerp(camP, k); focus.lerp(look3, camReady ? 1 - Math.exp(-dt * 9) : 1); cam.lookAt(focus); cam.updateMatrixWorld(); camReady = true; calmEdges(dt);
   U.uFocus.value.copy(started && intro < .3 ? hero.pos : tmpV.set(0, -99, 0)); U.uFade.value = started && intro < .3 ? 1 : 0;
   const f = project(dialog ? look3 : hero.pos, .9); finM.uniforms.fy.value = started ? clamp(1 - f[1] / H, .25, .75) : .46; finM.uniforms.amt.value = lerp(finM.uniforms.amt.value, dialog ? 1.05 : 1, .1); finM.uniforms.top.value = dialog ? 1.5 : started ? lerp(.45, .95, ss(.25, .6, p)) : .25;
 }
@@ -1706,6 +1726,6 @@ let last = 0, fr = 0, frT = 0; const loop = now => { const ms = now - last; last
 // Reprise exacte après une mise à jour de la page
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) try { hot.snapshot(() => ({ x: hero.pos.x, z: hero.pos.z, yaw, mood, started, place: AR ? 'raona' : 'valle' })); } catch {}
 const boot = d => { if (d && d.started) { if (d.place === 'raona') arrive('raona'); hero.pos.set(d.x, 0, d.z); yaw = d.yaw || 0; mood = d.mood || 0; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); start(); intro = 0; } step(.016); render(); stage.classList.add('ready'); $('go').disabled = false; $('go').focus({ preventScroll: true }); if (!window.__test) renderer.setAnimationLoop(loop); };
-window.nostra = { cam, U, RIDE, rideTick, rideOpen, rideDraw, get riding() { return riding; }, close: closeDialog, go: p => { closeDialog(); arrive(p); }, RA_, regAt, get trip() { return trip; }, get place() { return AR ? 'raona' : 'valle'; }, get target() { return target; }, board: () => boardTaxi(taxi), scene, ICE, snd, step, render, start, hero, npcs, goats, get dialog() { return dialog; }, set(o) { sit = null; if (o.x !== undefined) hero.pos.set(o.x, 0, o.z); if (o.yaw !== undefined) yaw = o.yaw; if (o.mood !== undefined) { mood = o.mood; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); } if (o.pitch !== undefined) pitchU = o.pitch; intro = 0; hy = null; camReady = false; }, act, joy, renderer, things };
+window.nostra = { cam, U, CF, setComfort, RIDE, rideTick, rideOpen, rideDraw, get riding() { return riding; }, close: closeDialog, go: p => { closeDialog(); arrive(p); }, RA_, regAt, get trip() { return trip; }, get place() { return AR ? 'raona' : 'valle'; }, get target() { return target; }, board: () => boardTaxi(taxi), scene, ICE, snd, step, render, start, hero, npcs, goats, get dialog() { return dialog; }, set(o) { sit = null; if (o.x !== undefined) hero.pos.set(o.x, 0, o.z); if (o.yaw !== undefined) yaw = o.yaw; if (o.mood !== undefined) { mood = o.mood; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); } if (o.pitch !== undefined) pitchU = o.pitch; intro = 0; hy = null; camReady = false; }, act, joy, renderer, things };
 boot(hot && hot.data);
 
