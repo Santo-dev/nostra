@@ -1,5 +1,7 @@
 const fail = m => { const d = document.createElement('div'); d.id = 'err'; d.className = 'gl'; d.textContent = m; document.getElementById('stage').append(d); };
 let THREE; try { THREE = await import('./vendor/three.module.min.js'); } catch { fail('Le moteur 3D n’a pas pu se charger. Vérifie ta connexion, puis rouvre la page.'); throw 0; }
+const { default: personnages } = await import('./personnages.js'), GENS = personnages(THREE), { makePerson: newPerson, animPerson, setFace, seated, detail } = GENS;
+const ready = window.__bake ? Promise.resolve() : GENS.load('personnages/vallee.bin'), readyA = window.__bake ? Promise.resolve() : ready.then(() => GENS.load('personnages/aragona.bin')); let aReady = false; readyA.then(() => { aReady = true; }); await ready; // formes des personnages préparées à l'avance ; celles d'Aragona arrivent pendant qu'on joue
 await new Promise(r => setTimeout(r, 60)); // laisse l'écran titre s'afficher avant de construire la vallée
 // ───────────────────────── 1. Outils : hasard, bruit, géométrie, matières ─────────────────────────
 const V3 = THREE.Vector3, C = h => new THREE.Color(h);
@@ -603,68 +605,8 @@ const cloudMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })
 for (let i = 0; i < 13; i++) { const B = new Build(), n = 7; for (let k = 0; k < n; k++) { const r = rnd(14, 26) * (1 - Math.abs(k - n / 2 + .5) / n); B.add(sph(r, 14, 10), M4((k - n / 2) * 15, r * .35, rnd(-8, 8), 0, 0, 0, 1, .72, 1), C('#ffffff'), (p, q) => lerp(.8, 1, ss(-.7, .5, q.y))); } const m = B.mesh(cloudMat, false, false), a = i / 13 * 6.28 + rnd(.3); m.position.set(Math.cos(a) * 950, rnd(120, 300), Math.sin(a) * 950); m.rotation.y = -a + Math.PI / 2; m.scale.setScalar(rnd(.8, 1.5)); clouds.add(m); } scene.add(clouds);
 
 // ───────────────────────── 3. Personnages et chèvres girgentanes ─────────────────────────
-const eyeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .18 });
-// o : skin, hair, top, legs, shoes, et des options (dress, hat, beard, tash, bun, scarf, pack, apron, stripes, glasses, stick, scale)
-function makePerson(o) {
-  const g = new THREE.Group(), body = new THREE.Group(), S = C(o.skin || '#f2c49b'), H = C(o.hair || '#33262a'), T = C(o.top), L = C(o.legs || '#4a5a86'), SO = C(o.shoes || '#6b4432'), parts = {};
-  const under = (p, n) => n.y < -.3 ? .8 : 1;
-  // Tête
-  { const B = new Build();
-    B.add(sph(.36, 28, 20), M4(0, .33, 0, 0, 0, 0, 1.04, .97, .98), S, under); for (const s of [-1, 1]) { B.add(sph(.085, 12, 8), M4(s * .37, .3, 0, 0, 0, 0, .6, 1, .9), S); B.add(sph(.07, 12, 8), M4(s * .225, .215, .285, 0, s * .6, 0, 1, .7, .3), C('#ee8f7d')); }
-    B.add(sph(.05, 12, 8), M4(0, .27, .36, 0, 0, 0, 1, .9, 1), S.clone().multiply(C('#ffd9c4')));
-    B.add(new THREE.TorusGeometry(.065, .013, 6, 14, Math.PI), M4(0, .2, .333, -.25, 0, Math.PI), C('#8c3b36'));
-    const brow = o.hat === 'scarf' || o.old ? C('#cfc8c4') : H; for (const s of [-1, 1]) B.add(caps(.015, .07, 3, 6), M4(s * .135, .475, .325, .3, 0, Math.PI / 2 + s * -.16), brow);
-    const hair = (y, k = 1.07, tilt = -.42, th = 1.75) => B.add(sph(.36 * k, 26, 16, 0, 6.2832, 0, th), M4(0, y, -.02, tilt, 0, 0, 1.03, 1, 1), H, (p, n) => .85 + .25 * Math.max(0, n.y));
-    if (o.hat !== 'scarf') { if (!o.bald) { hair(.34); if (o.style === 'messy') for (const [x, y, z, rz, rx] of [[-.17, .59, .2, -.5, .55], [.03, .62, .23, -.2, .6], [.2, .58, .18, .5, .5], [.12, .74, 0, .5, -.4], [-.06, .76, -.04, -.35, -.5], [.02, .7, -.2, .2, -1.1], [.2, .2, -.3, .5, -2.5], [0, .16, -.35, 0, -2.6], [-.2, .2, -.3, -.5, -2.5]]) B.add(new THREE.ConeGeometry(.13, .27, 12), M4(x, y, z, rx > 0 ? rx + 1.1 : rx, 0, -rz, 1, 1, .8), H); else if (o.style === 'long') { B.add(sph(.33, 18, 12), M4(0, .16, -.15, 0, 0, 0, 1.12, 1.25, .72), H); if (!o.hat) B.add(sph(.2, 14, 10), M4(-.13, .6, .17, .3, 0, .5, 1.2, .6, .8), H); } else if (o.style === 'bun') { B.add(sph(.15, 14, 10), M4(0, .64, -.3), H); B.add(sph(.16, 14, 9), M4(.1, .61, .19, .2, 0, -.5, 1.4, .5, .8), H); } else if (o.style === 'curly') for (let i = 0; i < 18; i++) { const a = i * 2.4, u = 1 - i / 18 * 1.05, s = Math.sqrt(1 - u * u); B.add(sph(.12, 10, 8), M4(Math.cos(a) * s * .36, .4 + u * .33, Math.sin(a) * s * .36 - .06), H); } else if (!o.hat) B.add(sph(.18, 14, 9), M4(.06, .61, .2, .2, 0, -.35, 1.35, .5, .8), H); } else hair(.31, 1.04, -.95, 1.35); }
-    if (o.tash) for (const s of [-1, 1]) B.add(caps(.036, .08, 4, 8), M4(s * .065, .205, .35, .2, 0, Math.PI / 2 - s * .3), H);
-    if (o.beard) B.add(sph(.29, 18, 12, 0, 6.283, 1.7, 1.4), M4(0, .28, .055, -.2, 0, 0, 1.05, 1.15, 1.02), H);
-    const hc = C(o.hatCol || '#5a5148');
-    if (o.hat === 'coppola') { B.add(sph(.39, 24, 14, 0, 6.283, 0, 1.55), M4(0, .47, -.03, .12, 0, 0, 1.05, .6, 1.07), hc); B.add(sph(.2, 18, 8), M4(0, .5, .34, .28, 0, 0, 1.35, .22, .85), hc.clone().multiplyScalar(.85)); }
-    if (o.hat === 'straw') { B.add(cyl(.6, .64, .04, 30), M4(0, .53, -.02, -.08), hc); B.add(sph(.34, 22, 12, 0, 6.283, 0, 1.5), M4(0, .53, -.03, -.08, 0, 0, 1.02, .8, 1.02), hc); B.add(cyl(.352, .362, .09, 26, true), M4(0, .6, -.03, -.08), C(o.band || '#d8432f')); }
-    if (o.hat === 'cap') { B.add(sph(.385, 24, 14, 0, 6.283, 0, 1.5), M4(0, .42, -.02, -.12, 0, 0, 1.03, .86, 1.03), hc); B.add(sph(.2, 18, 8), M4(0, .5, .38, .1, 0, 0, 1.2, .16, 1), hc.clone().multiplyScalar(.8)); }
-    if (o.hat === 'scarf') { B.add(sph(.4, 26, 18, 0, 6.283, 0, 2.05), M4(0, .33, -.045, -.5, 0, 0, 1.03, 1.02, 1), hc); B.add(sph(.18, 16, 10), M4(0, .55, .23, .5, 0, 0, 1.5, .5, .6), C('#d8d4d2')); B.add(new THREE.ConeGeometry(.2, .3, 12), M4(0, -.03, -.27, .5, 0, 0, 1, 1, .5), hc); B.add(sph(.07, 10, 8), M4(0, -.02, .2, 0, 0, 0, 1.3, .8, .8), hc); }
-    if (o.glasses) for (const s of [-1, 1]) B.add(new THREE.TorusGeometry(.085, .013, 6, 20), M4(s * .135, .33, .365, 0, s * .2, 0), C('#3a3f5c'));
-    const h = new THREE.Group(); h.position.y = .78; h.add(B.mesh(MAT.toy)); body.add(h); parts.head = h;
-    const E = new Build(); for (const s of [-1, 1]) { E.add(sph(.056, 14, 10), M4(s * .135, 0, .332, 0, s * .32, 0, .82, 1.4, .45), C('#231c26')); E.add(sph(.019, 8, 6), M4(s * .135 + .016, .034, .36), C('#ffffff')); }
-    const e = E.mesh(eyeMat, false); e.position.y = .335; h.add(e); parts.eyes = e; }
-  // Buste
-  { const B = new Build(), prof = o.dress ? [[.0, .16], [.37, .17], [.38, .22], [.3, .45], [.235, .6], [.2, .74], [.12, .83], [0, .84]] : [[0, .3], [.2, .3], [.245, .36], [.25, .48], [.225, .64], [.19, .75], [.11, .82], [0, .83]];
-    const W = o.fat ? 1.22 : 1; B.add(new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 28), M4(0, 0, 0, 0, 0, 0, W, 1, W * .86), T, p => (o.stripes && Math.sin(p.y * 62) > 0 ? 0 : 1) || 1);
-    if (o.stripes) for (let i = 0; i < 4; i++) { const y = .43 + i * .092, r = [.256, .243, .222, .196][i]; B.add(cyl(r - .006, r + .002, .042, 28, true), M4(0, y, 0, 0, 0, 0, W, 1, W * .87), C(o.stripes)); }
-    if (!o.dress) { B.add(sph(.235, 22, 12), M4(0, .33, 0, 0, 0, 0, W, .55, W * .88), L); B.add(cyl(.247, .247, .045, 26, true), M4(0, .4, 0, 0, 0, 0, W, 1, W * .87), C('#7a4b33')); }
-    if (o.apron) { B.add(sph(.25, 20, 14, .35, 2.45, .7, 1.7), M4(0, .47, .015, 0, 0, 0, W * 1.04, 1.25, W), C(o.apron)); }
-    if (o.vest) { for (const s of [-1, 1]) B.add(sph(.24, 18, 14, s > 0 ? 1.95 : -.75, 1.95, .55, 1.6), M4(0, .53, 0, 0, 0, 0, W * 1.08, 1.2, W * .97), C(o.vest)); }
-    if (o.scarf) B.add(new THREE.TorusGeometry(.13, .055, 10, 22), M4(0, .78, .01, Math.PI / 2), C(o.scarf));
-    if (o.pack) { const p = C(o.pack); B.add(rbox(.36, .4, .2, .09), M4(0, .57, -.3), p); B.add(rbox(.27, .17, .09, .04), M4(0, .5, -.42), p.clone().multiplyScalar(.85)); B.add(rbox(.38, .13, .22, .06), M4(0, .74, -.3), p.clone().multiplyScalar(.85)); B.add(sph(.022, 8, 6), M4(0, .53, -.475), C('#fff3dc')); for (const s of [-1, 1]) B.add(new THREE.TorusGeometry(.15, .025, 6, 16, Math.PI), M4(s * .135, .61, -.03, 0, Math.PI / 2, Math.PI / 2 * 0, 1, 1.2, 1), p.clone().multiplyScalar(.85)); }
-    if (o.camera) { B.add(rbox(.16, .11, .08, .02), M4(0, .53, .26), C('#2f3444')); B.add(cyl(.035, .04, .06, 12), M4(0, .53, .32, Math.PI / 2), C('#7f8db0')); }
-    const m = B.mesh(MAT.toy); body.add(m); parts.torso = m; }
-  for (const s of [-1, 1]) {
-    { const B = new Build(), long = o.sleeve !== 'short'; B.add(caps(.075, .12, 5, 14), M4(0, -.07, 0), T); B.add(caps(.058, .13, 5, 12), M4(0, -.2, 0), long ? T : S); B.add(sph(.078, 14, 10), M4(0, -.325, 0), S); if (o.stick && s === 1) { B.add(cyl(.022, .026, 1.25, 8), M4(.02, -.2, .07), C('#9a6b43')); B.add(new THREE.TorusGeometry(.08, .022, 8, 14, Math.PI), M4(-.06, .42, .07), C('#9a6b43')); } if (o.brush && s === 1) { B.add(cyl(.012, .016, .32, 6), M4(0, -.36, .12, 1.2), C('#c98f5a')); B.add(sph(.03, 8, 6), M4(0, -.3, .28, 1.2, 0, 0, 1, 1.6, 1), C('#e2703a')); }
-      const a = new THREE.Group(); a.position.set(s * (o.fat ? .27 : .235), .7, 0); a.rotation.z = s * .24; a.add(B.mesh(MAT.toy)); body.add(a); parts[s < 0 ? 'aR' : 'aL'] = a; }
-    { const B = new Build(), sh = o.shorts || o.dress; B.add(caps(.088, .08, 5, 14), M4(0, -.05, 0), o.dress ? S : L); B.add(caps(.07, .1, 5, 12), M4(0, -.17, 0), sh ? S : L); B.add(sph(.1, 14, 10), M4(0, -.285, .045, 0, 0, 0, .92, .62, 1.45), SO); B.add(sph(.1, 14, 6), M4(0, -.315, .045, 0, 0, 0, .96, .3, 1.5), C('#f3e6d0'));
-      const l = new THREE.Group(); l.position.set(s * .115, .335, 0); l.add(B.mesh(MAT.toy)); body.add(l); parts[s < 0 ? 'lR' : 'lL'] = l; }
-  }
-  g.add(body); body.scale.setScalar(1.18 * (o.scale || 1)); g.traverse(m => { if (m.isMesh) m.receiveShadow = true; }); scene.add(g);
-  return { g, body, parts, o, phase: rnd(9), blink: rnd(4), speed: 0, h: 0, pos: g.position, talk: 0, r: .32 };
-}
-function animPerson(p, dt, t) {
-  const P = p.parts, sp = p.speed, run = ss(3.4, 5.4, sp), w = clamp(sp / 2); p.phase += dt * (sp > .1 ? 5.5 + sp * 1.55 : 0);
-  const s = Math.sin(p.phase), c = Math.cos(p.phase), A = w * lerp(.62, .98, run), br = Math.sin(t * 2 + p.blink * 3);
-  P.lL.rotation.x = s * A; P.lR.rotation.x = -s * A;
-  P.aL.rotation.x = -s * A * .95 - run * .25; P.aR.rotation.x = s * A * .95 - run * .25;
-  P.aL.rotation.z = .24 + run * .16 + br * .02; P.aR.rotation.z = -.24 - run * .16 - br * .02;
-  p.body.position.y = Math.abs(c) * w * lerp(.045, .1, run); p.body.rotation.x = run * .16 + w * .03; p.body.rotation.z = s * w * .035;
-  P.torso.scale.set(1 + br * .008, 1 + br * .012, 1 + br * .008); P.head.position.y = .78 + br * .006 * (1 - w);
-  p.talk = Math.max(0, p.talk - dt);
-  const k = p.gest = lerp(p.gest || 0, p.talk > 0 ? 1 : 0, 1 - Math.exp(-dt * 9));
-  if (k > .01 && !p.o.hero) { // le geste de la main, bien sûr
-    P.aR.rotation.x = lerp(P.aR.rotation.x, -1.55 + Math.sin(t * 9) * .28, k); P.aR.rotation.z = lerp(P.aR.rotation.z, .25, k); P.head.rotation.x = Math.sin(t * 8) * .06 * k;
-    if (!p.o.stick) { P.aL.rotation.x = lerp(P.aL.rotation.x, -.75 + Math.sin(t * 5) * .25, k); }
-  } else P.head.rotation.x = 0;
-  if (p.o.stick && k < .5) P.aL.rotation.x = -.35 + s * A * .3;
-  P.head.rotation.z = Math.sin(t * .7 + p.blink) * .03; P.head.rotation.y = lerp(P.head.rotation.y, p.look || 0, 1 - Math.exp(-dt * 6));
-  p.blink -= dt; if (p.blink < 0) p.blink = rnd(1.8, 5); P.eyes.scale.y = p.blink < .12 ? .1 : 1;
-}
+// Fabrique, animation et expressions : personnages.js. Ici, on ajoute seulement le personnage à la scène.
+const makePerson = o => { const p = newPerson(o); scene.add(p.g); return p; };
 
 function makeGoat(col, s) {
   const g = new THREE.Group(), W = C(col), D = C('#c9a784'), B = new Build(), hB = new Build(), legs = [];
@@ -705,39 +647,39 @@ const PEOPLE = [
     open: ['Bongiornu, picciottu! Unni vai?', 'Bonjour, mon garçon ! Où vas-tu ?'],
     ask: [['Vaiu a caminari.', 'Je vais me promener.', 'Vai, vai! Ma cu stu suli, vivi assà!', 'Va, va ! Mais avec ce soleil, bois beaucoup !'], ['Cu è vossìa?', 'Qui êtes-vous ?', 'Sugnu Rosa. Vegnu ccà ogni matina.', 'Je suis Rosa. Je viens ici chaque matin.']] },
   { id: 'carmela', name: 'Carmela', role: 'En promenade', walk: [[2, 58], [5.5, 30], [5, 14], [2.5, 0], [3.5, 26]], pitch: 1.05, v: 1.25,
-    look: { skin: '#e8b48c', hair: '#4a2f2a', style: 'bun', top: '#d9566a', dress: true, sleeve: 'short', shoes: '#f3e6d0', scarf: '#fff1dc' },
+    look: { skin: '#e8b48c', hair: '#4a2f2a', style: 'bun', top: '#d9566a', dress: true, sleeve: 'short', shoes: '#f3e6d0', scarf: '#fff1dc', cut: 'chignon', earring: true },
     open: ['Salutamu! Talìa chi beddri hiuri!', 'Salut ! Regarde ces belles fleurs !'],
     ask: [['Sì, beddri assà!', 'Oui, très belles !', 'A Valli è cchiù beddra quannu scura.', 'La Vallée est plus belle quand le soir tombe.'], ['Comu si chiama?', 'Comment vous appelez-vous ?', 'Mi chiamu Carmela. Piaciri!', 'Je m’appelle Carmela. Enchantée !']] },
   { id: 'calo', name: 'Calò', role: 'Chevrier', at: [11.5, 17.5], face: -1.2, pitch: .78,
-    look: { skin: '#d99f73', hair: '#5a4636', top: '#efe2c8', vest: '#8a6a48', legs: '#6f6a4d', hat: 'coppola', hatCol: '#6d6250', beard: true, stick: true },
+    look: { skin: '#d99f73', hair: '#5a4636', top: '#efe2c8', vest: '#8a6a48', legs: '#6f6a4d', hat: 'coppola', hatCol: '#6d6250', beard: true, stick: true, cut: 'court' },
     open: ['Sti crapi sunnu giurgintani. Talìa i corna!', 'Ces chèvres sont des girgentanes. Regarde les cornes !'],
     ask: [['Sunnu beddri!', 'Elles sont belles !', 'Beddri e tosti! E u latti è bonu assà.', 'Belles et têtues ! Et leur lait est très bon.'], ['Comu ti chiami?', 'Comment tu t’appelles ?', 'Mi chiamu Calò, comu u santu.', 'Je m’appelle Calò, comme le saint.']] },
   { id: 'tanu', name: 'Don Tanu', role: 'Pêcheur', at: [-22.4, -1.2], face: -1.7, pitch: .68,
-    look: { skin: '#d79a6c', hair: '#e7e3df', top: '#fff8ea', stripes: '#1f6f8b', legs: '#31507d', hat: 'cap', hatCol: '#25405f', tash: true, fat: true, old: true, sleeve: 'short' },
+    look: { skin: '#d79a6c', hair: '#e7e3df', top: '#fff8ea', stripes: '#1f6f8b', legs: '#31507d', hat: 'cap', hatCol: '#25405f', fat: true, old: true, sleeve: 'short', tash: true },
     open: ['Talìa u mari! Cchiù ddrà c’è l’Àfrica.', 'Regarde la mer ! Plus loin, il y a l’Afrique.'],
     ask: [['È luntana?', 'Elle est loin ?', 'Un tantu. Quannu tira sciroccu, a senti.', 'Pas tant que ça. Quand souffle le sirocco, tu la sens.'], ['Vossìa è piscaturi?', 'Vous êtes pêcheur ?', 'Sì, di quarant’anni. Ma oggi m’arriposu.', 'Oui, depuis quarante ans. Mais aujourd’hui je me repose.']] },
   { id: 'ciccina', name: 'Ciccina', role: 'Guide', at: [-3.2, -14.6], face: 1.1, pitch: 1.12,
-    look: { skin: '#f0c09a', hair: '#7a3f2a', style: 'long', top: '#2f62d9', legs: '#e6d6b4', glasses: true, scarf: '#ffffff', shoes: '#c06f4a' },
+    look: { skin: '#f0c09a', hair: '#7a3f2a', style: 'long', top: '#2f62d9', legs: '#e6d6b4', glasses: true, scarf: '#ffffff', shoes: '#c06f4a', cut: 'queue' },
     open: ['Chistu è u tempiu d’a Cuncordia. Havi trentaquattru culonni.', 'Voici le temple de la Concorde. Il a trente-quatre colonnes.'],
     ask: [['Quant’anni havi?', 'Quel âge a-t-il ?', 'Cchiù di dumila e quattrucentu anni!', 'Plus de deux mille quatre cents ans !'], ['Pozzu tràsiri?', 'Je peux entrer ?', 'Trasi, trasi! Ma cu rispettu.', 'Entre, entre ! Mais avec respect.'], ['Cu è ddru carusu cu l’ali?', 'Qui est ce garçon avec des ailes ?', 'È Ìcaru! Vulau troppu vicinu o suli e cadìu.', 'C’est Icare ! Il a volé trop près du soleil et il est tombé.']] },
   { id: 'pippinu', name: 'Pippinu', role: 'Marchand de glaces', at: [7.6, -14.7], face: -1.2, pitch: .9,
-    look: { skin: '#e6ae82', hair: '#2f2422', top: '#ffffff', apron: '#d8432f', legs: '#4a5a86', hat: 'straw', hatCol: '#ecd296', tash: true, fat: true, sleeve: 'short' },
+    look: { skin: '#e6ae82', hair: '#2f2422', top: '#ffffff', apron: '#d8432f', legs: '#4a5a86', hat: 'straw', hatCol: '#ecd296', fat: true, sleeve: 'short', tash: 'fine', cut: 'court' },
     open: ['Ggilatu friscu! Limuni o mènnula?', 'Glace bien fraîche ! Citron ou amande ?'],
     ask: [['Limuni!', 'Citron !', 'Tè ccà! Manciatìllu prima ca squaglia!', 'Tiens ! Mange-la avant qu’elle fonde !', '#ffe98a'], ['Mènnula!', 'Amande !', 'Tè ccà! I mènnuli sunnu di ccà.', 'Tiens ! Les amandes sont d’ici.', '#f7e6cf']] },
   { id: 'turiddu', name: 'Turiddu', role: 'Il ne tient pas en place', walk: [[5, -36], [-1, -40], [3.5, -52], [7, -46], [1, -58], [6, -62]], pitch: 1.7, v: 3.4,
-    look: { skin: '#e9b288', hair: '#241b1d', style: 'curly', top: '#f08a3c', legs: '#3f7f9a', shorts: true, sleeve: 'short', scale: .78, shoes: '#ffffff' },
+    look: { skin: '#e9b288', hair: '#241b1d', style: 'curly', top: '#f08a3c', legs: '#3f7f9a', shorts: true, sleeve: 'short', scale: .78, shoes: '#ffffff', cut: 'boucles' },
     open: ['Jucamu ad ammucciareddru?', 'On joue à cache-cache ?'],
     ask: [['Amunì!', 'Allez, on y va !', 'Allura cunta finu a deci!', 'Alors compte jusqu’à dix !'], ['Cchiù tardu.', 'Plus tard.', 'Va beni. Ni videmu!', 'D’accord. À bientôt !']] },
   { id: 'rusidda', name: 'Rusiddra', role: 'Peintre', at: [-2.2, -78.4], face: -1.5, pitch: 1.2,
-    look: { skin: '#f3c8a6', hair: '#c8743e', style: 'long', top: '#f7efe0', apron: '#3f7f9a', legs: '#4c4a66', hat: 'straw', hatCol: '#e2c07c', band: '#2f62d9', brush: true },
+    look: { skin: '#f3c8a6', hair: '#c8743e', style: 'long', top: '#f7efe0', apron: '#3f7f9a', legs: '#4c4a66', hat: 'straw', hatCol: '#e2c07c', band: '#2f62d9', brush: true, cut: 'long' },
     open: ['Pittu sti culonni, ma a luci cancia sempri.', 'Je peins ces colonnes, mais la lumière change toujours.'],
     ask: [['È beddru!', 'C’est beau !', 'Grazzi! Si’ gintili.', 'Merci ! Tu es gentil.'], ['Chi culuri ti piaci?', 'Quelle couleur te plaît ?', 'U culuri d’a petra quannu scura.', 'La couleur de la pierre quand le soir tombe.']] },
   { id: 'lucas', name: 'Lucas', role: 'Voyageur', walk: [[2, -92], [4, -104], [6.5, -114], [4, -126], [5, -138], [3, -112]], pitch: 1, v: 1.5,
-    look: { skin: '#f6d0b0', hair: '#c79a55', style: 'messy', top: '#7fb7d9', legs: '#d9c08c', shorts: true, camera: true, sleeve: 'short', pack: '#4c6a4e', shoes: '#8a5a3c' },
+    look: { skin: '#f6d0b0', hair: '#c79a55', style: 'messy', top: '#7fb7d9', legs: '#d9c08c', shorts: true, camera: true, sleeve: 'short', pack: '#4c6a4e', shoes: '#8a5a3c', cut: 'banane' },
     open: ['Comu si dici « merci » in sicilianu?', 'Comment dit-on « merci » en sicilien ?'],
     ask: [['Si dici « grazzi ».', 'On dit « grazzi ».', 'Grazzi assà! Parri bonu!', 'Merci beaucoup ! Tu parles bien !'], ['Un lu sacciu.', 'Je ne sais pas.', 'Allura spiamu a na nonna!', 'Alors demandons à une grand-mère !']] },
   { id: 'ninu', name: 'Zu Ninu', role: 'Gardien des oliviers', at: [6.2, -146.6], face: -.6, pitch: .72,
-    look: { skin: '#d49a6e', hair: '#ece8e4', top: '#7f9a5a', legs: '#6b5a48', hat: 'coppola', hatCol: '#4d5a4a', tash: true, stick: true, old: true },
+    look: { skin: '#d49a6e', hair: '#ece8e4', top: '#7f9a5a', legs: '#6b5a48', hat: 'coppola', hatCol: '#4d5a4a', stick: true, old: true, tash: 'tombante', cut: 'court' },
     open: ['St’àrvulu d’alivu è vecchiu assà.', 'Cet olivier est très vieux.'],
     ask: [['Cu u chiantau?', 'Qui l’a planté ?', 'Cu u sapi! Ma l’ogliu u fazzu iu.', 'Qui sait ! Mais l’huile, c’est moi qui la fais.'], ['È beddra l’umbra.', 'L’ombre est agréable.', 'Assèttati e arripòsati. Un c’è prescia.', 'Assieds-toi et repose-toi. Rien ne presse.']] },
 ];
@@ -774,6 +716,7 @@ const paneMat = new THREE.MeshStandardMaterial({ color: '#3a4654', emissive: '#f
 const RA_ = { solids: [], npcs: [], dogs: [], signs: [], seats: [], places: [], hide: null, group: null, pools: null };
 
 function* buildRaona() { // construit par morceaux : chaque « yield » laisse la carte du trajet s'animer
+  while (RIDE.on && !aReady) yield; // les personnages d'Aragona finissent d'arriver
   const had = new Set(scene.children), keep = seed; seed = 4242;
   const { solids: S, seats, signs: SG } = RA_, circ = (x, z, r) => S.push({ x, z, r }), rec = (x, z, w, d) => S.push({ x, z, w: w / 2, d: d / 2 });
   const lc = c => typeof c === 'string' ? C(c) : c;
@@ -1088,38 +1031,38 @@ function* buildRaona() { // construit par morceaux : chaque « yield » laisse l
   // ───────── Les gens d'Aragona. Même parler que la province d'Agrigente (articles u / a / i, « un », ddr, gli) : à faire relire par quelqu'un d'Aragona
   const PEOPLE_A = [
     { id: 'calorio', name: 'Caloriu', role: 'Au comptoir du bar Europa', at: [7.9, 44.75], face: Math.PI, pitch: .9, far: 2.75, give: true,
-      look: { skin: '#e6ae82', hair: '#2f2422', top: '#ffffff', apron: '#26252b', legs: '#33323a', style: 'curly', beard: true },
+      look: { skin: '#e6ae82', hair: '#2f2422', top: '#ffffff', apron: '#26252b', legs: '#33323a', style: 'curly', beard: true, cut: 'boucles' },
       open: ['Trasi, trasi! Chi ti dugnu?', 'Entre, entre ! Qu’est-ce que je te sers ?'],
       ask: [['Un cafè!', 'Un café !', 'Tè ccà! Caudu e forti.', 'Tiens ! Chaud et fort.', '#3b1f14', 'cafe'], ['Na granita di limuni!', 'Un granité au citron !', 'Tè ccà! Frisca, pi livari a siti.', 'Tiens ! Bien frais, pour couper la soif.', '#fff3b8', 'granita'], ['Un ggilatu di fastuca!', 'Une glace à la pistache !', 'Tè ccà! A fastuca è di Raffadali.', 'Tiens ! La pistache est de Raffadali.', '#a9bf6a'], ['Un cannulicchiu di mènnula!', 'Un petit cannolo aux amandes !', 'Tè ccà! E assèttati, un c’è prescia.', 'Tiens ! Et assieds-toi, rien ne presse.', '#a9bf6a', 'dolce']] },
     { id: 'tanina', name: 'Tanina', role: 'Elle prend son café', at: [11.2, 39], face: Math.PI, pitch: 1.14, sit: true, far: 2.2,
-      look: { skin: '#efc09a', hair: '#5a3422', style: 'curly', top: '#c8566a', dress: true, sleeve: 'short', shoes: '#f3e6d0' },
+      look: { skin: '#efc09a', hair: '#5a3422', style: 'curly', top: '#c8566a', dress: true, sleeve: 'short', shoes: '#f3e6d0', cut: 'frisee' },
       open: ['Assèttati! Ccà u cafè è bonu assà.', 'Assieds-toi ! Ici, le café est très bon.'],
       ask: [['Chi mi cunsigli?', 'Qu’est-ce que tu me conseilles ?', 'I cannulicchi di mènnula. Unu tira a l’àutru!', 'Les petits cannoli aux amandes. On n’en mange jamais un seul !'], ['Veni ogni jornu?', 'Tu viens chaque jour ?', 'Ogni matina, prima di travagliari.', 'Chaque matin, avant de travailler.']] },
     { id: 'vicenza', name: 'Donna Vicenza', role: 'Voisine de Via Vittoria Colonna', at: [-27.4, -6.5], face: 2.6, pitch: 1.12, sit: true,
-      look: { skin: '#eebd96', hair: '#d8d4d2', top: '#3f4a5e', dress: true, style: 'bun', apron: '#f6efe3', fat: true, scale: .95, old: true, glasses: true, shoes: '#3f3440' },
+      look: { skin: '#eebd96', hair: '#d8d4d2', top: '#3f4a5e', dress: true, style: 'bun', apron: '#f6efe3', fat: true, scale: .95, old: true, glasses: true, shoes: '#3f3440', cut: 'chignonBas', frame: '#6a4a3c' },
       open: ['Talìa cu c’è! Tu si’ di sta strata!', 'Regarde qui voilà ! Toi, tu es de cette rue !'],
       ask: [['Cu ci stava ccà?', 'Qui habitait ici ?', 'I to catananni! Chista era a so casa.', 'Tes arrière-grands-parents ! C’était leur maison.'], ['Quant’erba!', 'Que d’herbes !', 'L’erba crisci, ma i mura sunnu ancora ddrà.', 'L’herbe pousse, mais les murs sont toujours là.'], ['Pozzu taliari?', 'Je peux regarder ?', 'Certu! Trasi ni sta vaneddra.', 'Bien sûr ! Entre dans la ruelle.']] },
     { id: 'pippina', name: 'Pippina', role: 'À son balcon', at: [-2.35, -31.7], up: 0, face: 1.4, pitch: 1.2, balc: true,
-      look: { skin: '#f0c09a', hair: '#4a2f2a', style: 'bun', top: '#d9566a', dress: true, sleeve: 'short' },
+      look: { skin: '#f0c09a', style: 'bun', dress: true, sleeve: 'short', cut: 'carre', hair: '#33232a', top: '#e08a4a' },
       open: ['O carusu! Acchiana, ca fazzu u cafè!', 'Eh, garçon ! Monte, je fais du café !'],
       ask: [['Grazzi, cchiù tardu!', 'Merci, plus tard !', 'Va beni. A porta è aperta.', 'D’accord. La porte est ouverte.'], ['Unni è a chiazza?', 'Où est la place ?', 'Sempri drittu, e si’ arrivatu.', 'Toujours tout droit, et tu y es.']] },
     { id: 'pe', name: 'Zu Pè', role: 'Sur son banc, comme tous les jours', at: [6.58, -58.6], face: 0, pitch: .7, sit: true, bench: true,
-      look: { skin: '#d49a6e', hair: '#ece8e4', top: '#7a8a9a', legs: '#4a4640', hat: 'coppola', hatCol: '#5a5148', tash: true, old: true },
+      look: { skin: '#d49a6e', hair: '#ece8e4', top: '#7a8a9a', legs: '#4a4640', hat: 'coppola', hatCol: '#5a5148', old: true, tash: 'brosse', cut: 'court' },
       open: ['Assèttati ccà, all’umbra.', 'Assieds-toi ici, à l’ombre.'],
       ask: [['Chi fa ccà?', 'Que faites-vous ici ?', 'Talìu cu passa. È megliu d’a televisioni.', 'Je regarde qui passe. C’est mieux que la télévision.'], ['Vossìa è di Raona?', 'Vous êtes d’Aragona ?', 'Di Raona, e mi nni vantu!', 'D’Aragona, et j’en suis fier !']] },
     { id: 'cicciu', name: 'Don Cicciu', role: 'Ancien mineur de soufre', at: [7.42, -58.6], face: 0, pitch: .62, sit: true, bench: true,
-      look: { skin: '#cf9468', hair: '#d8d4d2', top: '#efe2c8', vest: '#5b4a3c', legs: '#3f3a36', bald: true, tash: true, old: true, fat: true },
+      look: { skin: '#cf9468', hair: '#d8d4d2', top: '#efe2c8', vest: '#5b4a3c', legs: '#3f3a36', bald: true, old: true, fat: true, tash: 'guidon' },
       open: ['Iu travagliava a pirrera, sutta terra.', 'Moi, je travaillais à la mine, sous terre.'],
       ask: [['Era duru?', 'C’était dur ?', 'Duru assà. Ma cantàvamu.', 'Très dur. Mais on chantait.'], ['Chi si scavava?', 'Qu’est-ce qu’on y creusait ?', 'U sùrfaru, a petra gialla.', 'Le soufre, la pierre jaune.']] },
     { id: 'nzulu', name: 'Nzulu', role: 'Il court après son ballon', walk: [[4, -64], [9, -62], [21, -63], [23, -70], [22, -81], [10, -82], [4, -74]], pitch: 1.75, v: 3.2,
-      look: { skin: '#e9b288', hair: '#241b1d', style: 'messy', top: '#e8503c', legs: '#f4f8ff', shorts: true, sleeve: 'short', scale: .78, shoes: '#ffffff' },
+      look: { skin: '#e9b288', hair: '#241b1d', style: 'messy', top: '#e8503c', legs: '#f4f8ff', shorts: true, sleeve: 'short', scale: .78, shoes: '#ffffff', cut: 'banane' },
       open: ['Iòchi cu mia?', 'Tu joues avec moi ?'], ask: [['Amunì!', 'Allez !', 'A porta è a chiesa! Tira forti!', 'Le but, c’est l’église ! Tire fort !'], ['Cchiù tardu.', 'Plus tard.', 'Sempri « cchiù tardu » dìciti!', 'Vous dites toujours « plus tard » !']] },
     { id: 'rusalia', name: 'Rusalia', role: 'Elle dessine les maisons vides', at: [1.2, -102.4], face: -1.4, pitch: 1.1,
-      look: { skin: '#f3c8a6', hair: '#7a3f2a', style: 'long', top: '#6f9a7a', legs: '#e6d6b4', glasses: true, scarf: '#ffffff', brush: true, shoes: '#c06f4a' },
+      look: { skin: '#f3c8a6', hair: '#7a3f2a', style: 'long', top: '#6f9a7a', legs: '#e6d6b4', glasses: true, scarf: '#ffffff', brush: true, shoes: '#c06f4a', cut: 'carre', frame: '#8a4a34' },
       open: ['Sti casi sunnu vacanti. A genti partìu.', 'Ces maisons sont vides. Les gens sont partis.'],
       ask: [['Unni jeru?', 'Où sont-ils allés ?', 'In Belgiu, in Germania, in Mèrica.', 'En Belgique, en Allemagne, en Amérique.'], ['E l’erba?', 'Et l’herbe ?', 'L’erba trasi unni a genti nesci.', 'L’herbe entre là où les gens sortent.']] },
     { id: 'carmelina', name: 'Carmilina', role: 'Elle revient des courses', walk: [[3.7, 30], [3.6, 18], [3.6, 4], [1.6, -8], [1.5, -24], [1.6, -8], [3.6, 4], [3.6, 18]], pitch: 1.05, v: 1.3,
-      look: { skin: '#e8b48c', hair: '#5a3a2a', style: 'long', top: '#4f7fd0', dress: true, sleeve: 'short', shoes: '#f3e6d0', pack: '#d9b27c' },
+      look: { skin: '#e8b48c', hair: '#5a3a2a', style: 'long', top: '#4f7fd0', dress: true, sleeve: 'short', shoes: '#f3e6d0', pack: '#d9b27c', cut: 'long' },
       open: ['Accattavu a sasizza. A megliu è chista!', 'J’ai acheté de la saucisse. La meilleure, c’est celle-ci !'],
       ask: [['A sasizza di Raona?', 'La saucisse d’Aragona ?', 'Certu! Ci facemu macari a festa.', 'Bien sûr ! On lui fait même une fête.'], ['Unni è u bar?', 'Où est le bar ?', 'U bar Europa? Ddrà sutta, a manu manca.', 'Le bar Europa ? Là en bas, à gauche.']] },
   ];
@@ -1158,7 +1101,7 @@ function makeTaxi(x, z, h, y) {
   const mk = MAT.van || (MAT.van = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .24, metalness: .25, envMapIntensity: 2.2 })); g.add(K.mesh(mk), D.mesh(MAT.toy)); const gl = G.mesh(MAT.carGlass || (MAT.carGlass = new THREE.MeshStandardMaterial({ color: '#bfe0ee', transparent: true, opacity: .09, roughness: .05, depthWrite: false })), false, false); gl.renderOrder = 3; g.add(gl);
   const s = new THREE.Mesh(new THREE.BoxGeometry(.66, .22, .18), new THREE.MeshStandardMaterial({ roughness: .4, emissive: '#ffffff', emissiveIntensity: .25, map: canvasTex(256, 84, (c, W, H) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H); c.fillStyle = '#14161c'; c.font = '800 66px Gantari,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TAXI', W / 2, H / 2 + 4); }) })); s.material.emissiveMap = s.material.map; s.position.set(0, 2.25, .3); s.castShadow = true; g.add(s);
   g.position.set(x, y, z); g.rotation.y = h; scene.add(g);
-  const d = makePerson({ skin: '#f6cfae', hair: '#c4481f', style: 'long', top: '#3f8f7c', legs: '#2f3444', sleeve: 'short', scarf: '#f3e6d0', scale: .9 }); g.add(d.g); d.g.position.set(...VD); d.asked = new Set(); d.car = true;
+  const d = makePerson({ skin: '#f6cfae', hair: '#c4481f', style: 'long', top: '#3f8f7c', legs: '#2f3444', sleeve: 'short', scarf: '#f3e6d0', scale: .9, cut: 'long' }); g.add(d.g); d.g.position.set(...VD); d.asked = new Set(); d.car = true;
   return { g, d, x, y, z, h, pos: new V3(x, y, z), go: 0, side: 1 };
 }
 
@@ -1197,7 +1140,7 @@ function buildChiesa() {
   for (const s of [-1, 1]) { B.add(cyl(.32, .16, .3, 18), at(s * 2.4, 1, Z0 - 1.3), C('#e9e2d2')); B.add(cyl(.08, .2, .85, 14), at(s * 2.4, .43, Z0 - 1.3), C('#d9cfba')); S.push({ x: X + s * 2.4, z: Z0 - 1.3, r: .35 }); }
   { const p = { x: X - 4.1, z: -105.4, t: 'U tettu', f: 'Le plafond peint', d: 'La patronne d’Aragona est la Madonna del Rosario. Pendant une restauration, on a retrouvé les peintures anciennes du plafond de bois : elles sont exposées dans la crypte.', in: true, cam: [[X, Y + 1.1, -93.5], [X, Y + 8, -100.5]] }; RA_.signs.push(p); b(-4.1, .55, -105.4, .1, 1.1, .1, '#654330'); b(-4.1, 1.15, -105.35, .8, .55, .06, wd, .02, -.35); b(-4.1, 1.17, -105.31, .68, .44, .02, '#fff4dd', .01, -.35); S.push({ x: X - 4.1, z: -105.4, r: .35 }); }
   scene.add(B.mesh(mat)); scene.add(Mt.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .4 }))); const gm = lampGlobe.clone(); gm.emissiveIntensity = 2.4; RA_.churchGlow = gm; scene.add(G.mesh(gm, false, false));
-  const d = { id: 'angilu', name: 'Patri Àngilu', role: 'Curé du Rosario', at: [X + 1.9, -104.9], face: 0, pitch: .74, in: true, look: { skin: '#e2ac80', hair: '#cfc8c4', top: '#2b2a30', dress: true, glasses: true, old: true, scarf: '#ffffff', shoes: '#1f1d20' }, open: ['Trasi, trasi. Talìa u tettu: è tuttu di lignu.', 'Entre, entre. Regarde le plafond : il est tout en bois.'],
+  const d = { id: 'angilu', name: 'Patri Àngilu', role: 'Curé du Rosario', at: [X + 1.9, -104.9], face: 0, pitch: .74, in: true, look: { skin: '#e2ac80', hair: '#cfc8c4', top: '#2b2a30', dress: true, glasses: true, old: true, scarf: '#ffffff', shoes: '#1f1d20', robe: true, cut: 'court', frame: '#2a2a30' }, open: ['Trasi, trasi. Talìa u tettu: è tuttu di lignu.', 'Entre, entre. Regarde le plafond : il est tout en bois.'],
     ask: [['Quant’anni havi sta chiesa?', 'Quel âge a cette église ?', 'È d’u milli e sicentu ottantanovi.', 'Elle est de 1689.'], ['Cu è ddra Madonna?', 'Qui est cette Madone ?', 'A Madonna d’u Rusariu, a patrona di Raona.', 'La Madone du Rosaire, la patronne d’Aragona.'], ['Pozzu addrumari na cannila?', 'Je peux allumer un cierge ?', 'Certu! Addrumala pi cu voi beni.', 'Bien sûr ! Allume-le pour ceux que tu aimes.', null, null, () => { RA_.mine.visible = true; snd.ui(1); }]] };
   const p = makePerson(d.look); p.d = d; p.pos.set(d.at[0], 0, d.at[1]); p.h = p.home = 0; p.wp = 1; p.wait = 0; p.asked = new Set(); RA_.npcs.push(p);
   for (const c of [...scene.children]) if (!had.has(c)) g.add(c); g.visible = false; scene.add(g); RA_.church = g;
@@ -1207,7 +1150,7 @@ function buildChiesa() {
 const talkGiusy = (T, to, sc, fr) => ({ car: true, name: 'Giusy', role: 'Elle conduit le van', pitch: 1.18, open: ['Salutamu! Unni ti portu?', 'Salut ! Où est-ce que je t’emmène ?'], ask: [[sc, fr, 'Amunì! Tèniti forti.', 'C’est parti ! Accroche-toi.', null, null, () => { T.to = to; }], ['Comu ti chiami?', 'Comment tu t’appelles ?', 'Giusy! E canusciu tutti i strati.', 'Giusy ! Et je connais toutes les routes.']], bye: ['Scinnu ccà.', 'Je descends ici.'] });
 const valVans = [[0.1, 88.2, 3.35], [3.2, -181.5, 2.6]].map(([x, z, h]) => { const T = makeTaxi(x, z, h, terrain(x, z)); for (const q of [-1.5, -.5, .5, 1.5]) circle(x + Math.sin(h) * q, z + Math.cos(h) * q, 1.05); T.d.d = talkGiusy(T, 'raona', 'Vogliu turnari a la casa.', 'Retourner à la maison.'); return T; }); let valTaxi = valVans[1]; // un van au départ, un au bout de la vallée
 const valley = new THREE.Group(); for (const c of [...scene.children]) if (c !== sea && c !== sky && c !== clouds) valley.add(c); scene.add(valley);
-const hero = makePerson({ hero: true, skin: '#f2c49b', hair: '#3a2723', style: 'messy', top: '#2f7fd1', stripes: '#f4f8ff', legs: '#e7d2a4', shorts: true, sleeve: 'short', pack: '#e0563c', scarf: '#e0563c', shoes: '#ffffff' });
+const hero = makePerson({ hero: true, skin: '#f2c49b', hair: '#3a2723', style: 'messy', top: '#2f7fd1', stripes: '#f4f8ff', legs: '#e7d2a4', shorts: true, sleeve: 'short', pack: '#e0563c', scarf: '#e0563c', shoes: '#ffffff', cut: 'bataille' });
 hero.pos.set(pathX(81), 0, 81); hero.h = Math.PI + .5; // regard vers Junon, premier temple du parcours
 
 // ───────────────────────── 4. Lumière, rendu façon maquette, caméra, commandes, dialogues ─────────────────────────
@@ -1376,7 +1319,7 @@ function line(sc, fr, pitch, who, then) {
   fr = nb(fr);
   dC.replaceChildren(); dF.textContent = ''; dS.textContent = ''; dF.classList.remove('in'); const chars = [...sc]; dS.setAttribute('aria-label', sc);
   const ghost = document.createElement('span'), shown = document.createElement('span'); ghost.className = 'gh'; ghost.textContent = sc; dS.append(shown, ghost);
-  typing = { i: 0, t: 0, chars, shown, ghost, done() { shown.textContent = sc; ghost.textContent = ''; dF.textContent = fr; dF.classList.add('in'); typing = null; if (who) who.talk = .25; then && then(); }, step(dt) { this.t += dt; if (who) who.talk = .2; while (this.t > .034 && this.i < chars.length) { this.t -= .034; const c = chars[this.i++]; if (pitch && /[aeiouàèìòù]/i.test(c)) snd.voice(pitch); } shown.textContent = chars.slice(0, this.i).join(''); ghost.textContent = chars.slice(this.i).join(''); if (this.i >= chars.length) this.done(); } };
+  typing = { i: 0, t: 0, chars, shown, ghost, done() { shown.textContent = sc; ghost.textContent = ''; dF.textContent = fr; dF.classList.add('in'); typing = null; if (who) { who.talk = .25; who.smile = 1.5; } then && then(); }, step(dt) { this.t += dt; if (who) who.talk = .2; while (this.t > .034 && this.i < chars.length) { this.t -= .034; const c = chars[this.i++]; if (pitch && /[aeiouàèìòù]/i.test(c)) snd.voice(pitch); } shown.textContent = chars.slice(0, this.i).join(''); ghost.textContent = chars.slice(this.i).join(''); if (this.i >= chars.length) this.done(); } };
 }
 const advance = () => { if (typing) typing.done(); }; dlg.addEventListener('click', e => { if (!e.target.closest('button')) advance(); });
 const btn = (sc, fr, fn, cls = '') => { const b = document.createElement('button'), s = document.createElement('b'), f = document.createElement('span'); b.type = 'button'; b.className = 'ch ' + cls; s.textContent = sc; f.textContent = nb(fr); b.append(s, f); b.addEventListener('click', fn); dC.append(b); return b; };
@@ -1689,7 +1632,7 @@ function movers(dt, t) {
     else if (dist < 6 && started && !d.walk) { const a = wrap(toHero - n.h); if (Math.abs(a) < 1.2) n.look = clamp(a, -.8, .8); }
     else if (d.walk && n.wait < 0) { const [wx, wz] = d.walk[n.wp], ex = wx - n.pos.x, ez = wz - n.pos.z, q = Math.hypot(ex, ez); if (q < .5 || n.st > 1.2) { n.wp = (n.wp + 1) % d.walk.length; n.wait = rnd(.4, 2.6); n.st = 0; } else { v = d.v; turn(n, Math.atan2(ex, ez), 1 - Math.exp(-dt * 4)); const ax = n.pos.x, az = n.pos.z; n.pos.x += Math.sin(n.h) * v * dt; n.pos.z += Math.cos(n.h) * v * dt; collide(n.pos, .32); n.st = Math.hypot(n.pos.x - ax, n.pos.z - az) < v * dt * .3 ? (n.st || 0) + dt : 0; } }
     else if (!d.walk) turn(n, n.home, 1 - Math.exp(-dt * 2));
-    n.speed = lerp(n.speed, v, 1 - Math.exp(-dt * 8)); const gy = ground(n.pos.x, n.pos.z); n.pos.y = n.y0 === undefined ? gy : lerp(n.pos.y, gy, 1 - Math.exp(-dt * 14)); n.y0 = 1; if (n.fixY !== undefined) n.pos.y = n.fixY; n.g.rotation.y = n.h; if (n.g.visible) { animPerson(n, dt, t); if (d.sit) seated(n); }
+    n.speed = lerp(n.speed, v, 1 - Math.exp(-dt * 8)); const gy = ground(n.pos.x, n.pos.z); n.pos.y = n.y0 === undefined ? gy : lerp(n.pos.y, gy, 1 - Math.exp(-dt * 14)); n.y0 = 1; if (n.fixY !== undefined) n.pos.y = n.fixY; n.g.rotation.y = n.h; if (n.g.visible) { detail(n, dist > (n.far ? 13 : 15)); animPerson(n, dt, t); if (d.sit) seated(n); }
   }
   if (AR && RA_.ball) { const k = NP.find(n => n.d.id === 'nzulu'), b = RA_.ball, f = .75 + Math.abs(Math.sin(t * 2.3)) * .5; b.position.set(k.pos.x + Math.sin(k.h) * f, k.pos.y + .16 + Math.abs(Math.sin(t * 4.6)) * .1, k.pos.z + Math.cos(k.h) * f); b.rotation.x += k.speed * dt * 4; }
   for (const g of GO) { if (g.dog) { dogStep(g, dt, t); continue; } g.t -= dt; const ex = g.tx - g.pos.x, ez = g.tz - g.pos.z, q = Math.hypot(ex, ez); let v = 0; if (g.t < 0) { if (q < .4) { g.t = rnd(3, 8); g.tx = g.hx + rnd(-3, 3); g.tz = g.hz + rnd(-2.6, 2.6); } else { v = .75; turn(g, Math.atan2(ex, ez), dt * 2); g.pos.x += Math.sin(g.h) * v * dt; g.pos.z += Math.cos(g.h) * v * dt; const a = g.pos.x, b = g.pos.z; collide(g.pos, g.r); if (Math.hypot(a - g.pos.x, b - g.pos.z) > .002) { g.tx = g.pos.x; g.tz = g.pos.z; } } }
@@ -1705,7 +1648,6 @@ function dogStep(g, dt, t) {
   g.legs.forEach((l, i) => { l.rotation.x = Math.sin(g.phase + (i === 0 || i === 3 ? 0 : Math.PI)) * .55 * clamp(g.speed) - (i > 1 ? 1.35 * k : 0); l.position.y = .44 - (i > 1 ? .37 * k : 0); l.position.z = i > 1 ? -.26 + .04 * k : .2 - .05 * k; });
   g.pos.y = ground(g.pos.x, g.pos.z) + bark * .1; g.g.rotation.y = g.h;
 }
-const seated = p => { const P = p.parts; P.lL.rotation.x = P.lR.rotation.x = -1.42; P.lL.rotation.z = .08; P.lR.rotation.z = -.08; };
 // Dans les rues étroites : la caméra se rapproche et monte plutôt que d'entrer dans les maisons
 let camK = 1; function camTown(p, d, y, dt) {
   const k = regAt(hero.pos.x, hero.pos.z); if (k === 'bar') { look3.x += 1; look3.y += .1; return [.4 + pitchU * .5, 8.2 * zoom, -Math.PI / 2 + clamp(wrap(yaw + Math.PI / 2), -1.05, 1.05)]; }
@@ -1756,6 +1698,6 @@ let last = 0, fr = 0, frT = 0; const loop = now => { const ms = now - last; last
 // Reprise exacte après une mise à jour de la page
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) try { hot.snapshot(() => ({ x: hero.pos.x, z: hero.pos.z, yaw, mood, started, place: AR ? 'raona' : 'valle' })); } catch {}
 const boot = d => { if (d && d.started) { if (d.place === 'raona') arrive('raona'); hero.pos.set(d.x, 0, d.z); yaw = d.yaw || 0; mood = d.mood || 0; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); start(); intro = 0; } step(.016); render(); stage.classList.add('ready'); $('go').disabled = false; $('go').focus({ preventScroll: true }); if (!window.__test) renderer.setAnimationLoop(loop); };
-window.nostra = { cam, U, CF, setComfort, RIDE, rideTick, rideOpen, rideDraw, get riding() { return riding; }, close: closeDialog, go: p => { closeDialog(); arrive(p); }, RA_, regAt, get trip() { return trip; }, get place() { return AR ? 'raona' : 'valle'; }, get target() { return target; }, board: () => boardTaxi(taxi), scene, ICE, snd, step, render, start, hero, npcs, goats, get dialog() { return dialog; }, set(o) { sit = null; if (o.x !== undefined) hero.pos.set(o.x, 0, o.z); if (o.yaw !== undefined) yaw = o.yaw; if (o.mood !== undefined) { mood = o.mood; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); } if (o.pitch !== undefined) pitchU = o.pitch; intro = 0; hy = null; camReady = false; }, act, joy, renderer, things };
-boot(hot && hot.data);
+window.nostra = { GENS, readyA, cam, U, CF, setComfort, RIDE, rideTick, rideOpen, rideDraw, get riding() { return riding; }, close: closeDialog, go: p => { closeDialog(); arrive(p); }, RA_, regAt, get trip() { return trip; }, get place() { return AR ? 'raona' : 'valle'; }, get target() { return target; }, board: () => boardTaxi(taxi), scene, ICE, snd, step, render, start, hero, npcs, goats, get dialog() { return dialog; }, set(o) { sit = null; if (o.x !== undefined) hero.pos.set(o.x, 0, o.z); if (o.yaw !== undefined) yaw = o.yaw; if (o.mood !== undefined) { mood = o.mood; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); } if (o.pitch !== undefined) pitchU = o.pitch; intro = 0; hy = null; camReady = false; }, act, joy, renderer, things };
+if (hot && hot.data && hot.data.place === 'raona') await readyA; boot(hot && hot.data);
 

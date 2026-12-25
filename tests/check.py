@@ -16,6 +16,11 @@ with sync_playwright() as p:
     for w, h in [(390, 844), (375, 620), (844, 390), (667, 320)]:
         c = b.new_context(viewport={'width': w, 'height': h}); g = c.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.__test=1')
         g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000); g.add_style_tag(content='*{animation:none!important;transition:none!important}'); r = g.evaluate(DIALOGS); print(w, h, r); errors += r['bad']; assert r['count'] > 60; c.close()
+    # Personnages : toutes les formes doivent venir de personnages/*.bin (sinon relancer tools/personnages.py), et rester légères
+    c = b.new_context(viewport={'width': 390, 'height': 844}); g = c.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.__test=1'); g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000)
+    r = g.evaluate("nostra.readyA.then(()=>{nostra.start();nostra.go('raona');const q=[nostra.hero,...nostra.npcs,...nostra.RA_.npcs];return {gens:q.length,live:nostra.GENS.live,max:Math.max(...q.map(p=>p.tris))}})"); print('personnages', r['gens'], 'triangles au plus', r['max'], 'calculés sur place', len(r['live']))
+    if r['live'] or r['max'] > 12000: errors.append(f'personnages {r}')
+    c.close()
     # Mode confort : éteint au départ, puis la vue ne doit jamais tourner seule, et le choix est retenu
     c = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True); g = c.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.__test=1')
     g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000); assert not g.evaluate('nostra.CF.on'); g.click('#go'); g.click('#cf'); g.wait_for_timeout(700); g.screenshot(path='/tmp/nostra-confort.png')
