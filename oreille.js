@@ -8,9 +8,12 @@ let S;
 const charger = async () => {
   const b = new Uint8Array(TOTAL); let o = 0, ca = null; try { ca = await caches.open('nostra-oreille-2'); } catch (e) {} // gardé pour la prochaine fois, si le navigateur le permet
   // Chaque morceau est un petit module WebAssembly dont la mémoire « m » contient 27 Mo du modèle
-  for (let i = 0; i < PARTS; i++) { const u = new URL(`./voix/m0${i}.wasm`, import.meta.url).href; let r = await ca?.match(u).catch(() => null); if (!r) { r = await fetch(u); if (!r.ok) throw Error('fichier ' + i + ' : ' + r.status); if (ca) ca.put(u, r.clone()).catch(() => {}); }
+  // Un morceau raté est redemandé trois fois ; ceux déjà reçus restent en cache et ne sont pas retéléchargés
+  for (let i = 0; i < PARTS; i++) for (let essai = 0; ; essai++) { const u = new URL(`./voix/m0${i}.wasm`, import.meta.url).href; try {
+    let r = essai ? null : await ca?.match(u).catch(() => null); const neuf = !r; if (neuf) { r = await fetch(u, essai ? { cache: 'reload' } : {}); if (!r.ok) throw Error('fichier ' + i + ' : ' + r.status); }
     const l = r.body.getReader(), c = []; let k = 0; for (;;) { const { done, value } = await l.read(); if (done) break; c.push(value); k += value.length; postMessage({ av: Math.min(1, (o + k) / TOTAL) }); }
-    const { instance } = await WebAssembly.instantiate(await new Blob(c).arrayBuffer()), n = Math.min(TAILLE, TOTAL - o); b.set(new Uint8Array(instance.exports.m.buffer, 0, n), o); o += n; }
+    const f = await new Blob(c).arrayBuffer(); c.length = 0; const { instance } = await WebAssembly.instantiate(f), n = Math.min(TAILLE, TOTAL - o); b.set(new Uint8Array(instance.exports.m.buffer, 0, n), o); if (neuf && ca) await ca.put(u, new Response(f, { headers: { 'Content-Type': 'application/wasm' } })).catch(() => {}); o += n; break;
+  } catch (e) { await ca?.delete(u).catch(() => {}); if (essai > 2) throw e; postMessage({ av: o / TOTAL, reprise: essai + 1 }); await new Promise(ok => setTimeout(ok, 1200 * (essai + 1))); } }
   if (o !== TOTAL) throw Error('fichier incomplet'); postMessage({ av: 1, prep: true });
   S = await ort.InferenceSession.create(b, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
   await S.run({ x: new ort.Tensor('float32', new Float32Array(16000).map(() => Math.random() * .01), [1, 16000]) }); };

@@ -64,3 +64,7 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - `regler` (duel.js) : explication, test de niveau en trois phrases, résultat modifiable, puis la station.
 - Étapes `visite` (Donna Vicenza, mot « matri ») et `place` (Zu Pè et Don Cicciu, mot « pensu ») entre la radio et le départ.
 - Bar : la vue y est bornée, donc `yaw` l'est aussi. Garder 60 cm de passage entre les meubles. `tests/bar.py` vérifie qu'on ressort de partout.
+- Zio Gino en route (`guider`) : il ouvre la marche, attend si le joueur s'arrête, et suit sa trace dès qu'il est dépassé ou semé. `tests/gino.py`.
+- Voix : un morceau raté est redemandé, les morceaux reçus restent en cache, et un échec laisse le joueur dans la leçon avec « Réessayer ». `nostra-voix` (localStorage) signale un chargement coupé par la mort de la page.
+- Cahier : vieux cuir, pages jaunies. Icônes d'objets : `python3 tools/icone.py livre`.
+- Musique : seulement les airs d'`airs.js` ; `leggera` ne se joue plus.

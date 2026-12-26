@@ -1,15 +1,15 @@
 // Les musiques du jeu : les airs siciliens d'airs.js, joués par moteur.js, et le choix de l'air selon le lieu et le moment.
-// Décisions de Santo : « Mi votu e mi rivotu » seulement pour les moments émouvants ; les tarentelles aussi en promenade, de temps en temps ; jamais strident ; garder `leggera`.
+// Décisions de Santo : « Mi votu e mi rivotu » seulement pour les moments émouvants ; les tarentelles aussi en promenade, de temps en temps ; jamais strident. `leggera` (l'air d'origine, dans game.js) ne se joue plus : pas cohérent avec le reste (Santo, 26 décembre 2026, 23 h 46).
 import { MUS } from './moteur.js';
 import { AIRS } from './airs.js';
 const TARENTELLES = ['danza', 'napoletana', 'siciliana', 'calabria'], FRAPPE = new Set(['boom', 'tap', 'shk', 'hoof']);
-// Programme de chaque lieu : [air, tours ou secondes]. « T » : une tarentelle légère, jamais deux fois de suite la même. « leggera » : l'air d'origine, dans game.js
+// Programme de chaque lieu : [air, tours ou secondes]. « T » : une tarentelle légère, jamais deux fois de suite la même.
 const LIEUX = {
-  vallee: [['leggera', 64], ['carritteri', 1], ['leggera', 50], ['T', 1], ['leggera', 64], ['massaru', 1], ['leggera', 50], ['T', 1]],
-  rues: [['maritau', 1], ['leggera', 50], ['T', 1], ['leggera', 40], ['viale', 1], ['massaru', 1], ['leggera', 50], ['T', 1]],
-  place: [['fontana', 2], ['leggera', 40], ['T', 1]], bar: [['massaru', 1], ['leggera', 40]], casa: [['leggera', 90]], eglise: [['marinai', 2]], fete: [['fasola', 2], ['leggera', 30]], voyage: [['ciuri', 9]],
+  vallee: [['T', 1], ['carritteri', 1], ['T', 1], ['massaru', 1], ['T', 1], ['viale', 1]],
+  rues: [['maritau', 1], ['T', 1], ['viale', 1], ['massaru', 1], ['T', 1]],
+  place: [['fontana', 2], ['T', 1]], bar: [['massaru', 1], ['viale', 1]], casa: [['viale', 1]], eglise: [['marinai', 2]], fete: [['fasola', 2], ['T', 1]], voyage: [['ciuri', 9]],
 };
-const PAUSE = 4;
+const PAUSE = 7; // entre deux airs, on entend la nature
 // Force de chaque air, mesurée en dB : elle sert à les jouer tous au même niveau, sans saut quand on passe de l'un à l'autre
 const DB = { 'abballati-connue': -28.7, 'abballati-maitre': -26.9, danza: -27, napoletana: -29.1, siciliana: -26.4, calabria: -26.1, fasola: -25.8, viale: -32.1, maritau: -27.5, massaru: -26.8, fontana: -24.5, cummari: -27, tuppiti: -27.4, ciuri: -24.8, carritteri: -26.2, mivotu: -25.1, marinai: -30.4 }, FOND = -33.5, SCENE = -29;
 export default function orchestre() {
@@ -20,7 +20,7 @@ export default function orchestre() {
   const jouer = (id, { leger = false, vol = 1, fond = false, fois = 1e9, fondu = 1.4 } = {}) => { if (!R) return; for (const a of airs) if (!a.fini) lacher(a, fondu); const S = partition(id, leger), bus = ac.createGain(), t = ac.currentTime; bus.connect(R.inp); bus.gain.setValueAtTime(0, t); bus.gain.linearRampToValueAtTime(vol * 10 ** (((fond ? FOND : SCENE) - (leger ? 1.5 : 0) - DB[id]) / 20), t + (fondu > 1 ? .9 : .05)); airs.push({ id, S, bus, t0: t + .12, i: 0, tour: 0, fois }); };
   const taire = (f = 1.4) => { for (const a of airs) if (!a.fini) lacher(a, f); };
   const suite = now => { const [q, n] = prog[pos++ % prog.length]; if (q === 'leggera') { taire(); O.leggera = true; fin = now + n; return; } O.leggera = false; let id = q; const T = q === 'T'; if (T) { tarent = (tarent + 1 + (Math.random() * 3 | 0)) % 4; id = TARENTELLES[tarent]; } jouer(id, { leger: T, fois: n, fond: true }); fin = now + partition(id, T).dur * n + PAUSE; };
-  const O = { leggera: true, get air() { const a = airs.find(b => !b.fini); return a ? a.id : O.leggera ? 'leggera' : null; },
+  const O = { leggera: false, get air() { const a = airs.find(b => !b.fini); return a ? a.id : O.leggera ? 'leggera' : null; },
     init: (ctx, dest) => { if (R) return; ac = ctx; const g = ac.createGain(); g.gain.value = 1; g.connect(dest); R = MUS.rack(ac, g); R.vol.gain.value = .95; if (force && force.id) jouer(force.id, force.o); },
     // un moment de l'histoire impose son air, ou le silence (id = null), jusqu'à liberer()
     imposer: (id, o = {}) => { force = { id, o }; O.leggera = false; if (!R) return; id ? jouer(id, o) : taire(o.fondu); }, liberer: () => { force = null; lieu = null; }, get impose() { return !!force; },

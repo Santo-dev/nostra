@@ -5,11 +5,16 @@ export const POIDS = 223, DOUTE = .7; // zone de doute du son, de -0,7 à 0,7 : 
 const OUI = -1, NET = 5; // OUI : le mot attendu peut être battu d'un point ; NET : écart à partir duquel un autre mot est sûr
 export default function voix(contexte) { // contexte() : l'AudioContext du jeu
   const att = {}; let w = null, st = null, n = 0, sons = null, arret = null;
+  const temoin = v => { try { v ? localStorage.setItem('nostra-voix', '1') : localStorage.removeItem('nostra-voix'); } catch {} };
   const V = { pret: false, ecoute: false,
     possible: () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Worker),
     // déjà téléchargé lors d'une partie précédente ?
     enCache: async () => { try { const c = await caches.open('nostra-oreille-2'); return (await c.keys()).length >= 9; } catch { return false; } },
-    charger: av => V.pret ? Promise.resolve() : new Promise((ok, non) => { w = new Worker(new URL('./oreille.js', import.meta.url), { type: 'module' }); w.onerror = e => non(Error(e.message || 'worker')); w.onmessage = ({ data: d }) => { if ('av' in d) return av(d.av, d.prep); if (d.pret) return fetch(new URL('./sons.json', import.meta.url)).then(r => r.json()).then(s => { sons = s; V.pret = true; ok(); }, non); if (att[d.id]) { att[d.id](d); delete att[d.id]; } else if (d.err) non(Error(d.err)); }; w.postMessage({ charger: true }); }),
+    // Un seul nouvel essai automatique si le modèle ne démarre pas (mémoire du téléphone). Le témoin reste si la page meurt en route : on ne relance alors plus tout seul.
+    charger: async av => { if (V.pret) return; temoin(1); try { try { await V.lancer(av); } catch (e) { console.warn(e); V.abandonner(); await new Promise(r => setTimeout(r, 900)); await V.lancer(av); } } finally { temoin(0); } },
+    interrompu: () => { try { return !!localStorage.getItem('nostra-voix'); } catch { return false; } }, oublier: () => temoin(0),
+    lancer: av => new Promise((ok, non) => { let garde = 0; const veille = s => { clearTimeout(garde); garde = setTimeout(() => non(Error('plus de nouvelles')), s * 1000); }, bon = () => { clearTimeout(garde); ok(); }, mal = e => { clearTimeout(garde); non(e); }; veille(45);
+      w = new Worker(new URL('./oreille.js', import.meta.url), { type: 'module' }); w.onerror = e => mal(Error(e.message || 'worker')); w.onmessage = ({ data: d }) => { if ('av' in d) { veille(d.prep ? 120 : 45); return av(d.av, d.prep, d.reprise); } if (d.pret) return fetch(new URL('./sons.json', import.meta.url)).then(r => r.json()).then(s => { sons = s; V.pret = true; bon(); }, mal); if (att[d.id]) { att[d.id](d); delete att[d.id]; } else if (d.err) mal(Error(d.err)); }; w.postMessage({ charger: true }); }),
     abandonner: () => { if (w) w.terminate(); w = null; V.pret = false; },
     ouvrir: async () => { if (!st || st.getAudioTracks()[0].readyState !== 'live') st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } }); return st; },
     fermer: () => { if (st) st.getTracks().forEach(t => t.stop()); st = null; },

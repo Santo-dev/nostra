@@ -1084,7 +1084,7 @@ function* buildRaona() { // construit par morceaux : chaque « yield » laisse l
       look: { skin: '#f3c8a6', hair: '#7a3f2a', style: 'long', top: '#6f9a7a', legs: '#e6d6b4', glasses: true, scarf: '#ffffff', brush: true, shoes: '#c06f4a', cut: 'carre', frame: '#8a4a34' },
       open: ['Sti casi sunnu vacanti. A genti partìu.', 'Ces maisons sont vides. Les gens sont partis.'],
       ask: [['Unni jeru?', 'Où sont-ils allés ?', 'In Belgiu, in Germania, in Mèrica.', 'En Belgique, en Allemagne, en Amérique.'], ['E l’erba?', 'Et l’herbe ?', 'L’erba trasi unni a genti nesci.', 'L’herbe entre là où les gens sortent.']] },
-    { id: 'carmelina', name: 'Carmilina', role: 'Elle revient des courses', walk: [[3.7, 30], [3.6, 18], [3.6, 4], [1.6, -8], [1.5, -24], [1.6, -8], [3.6, 4], [3.6, 18]], pitch: 1.05, v: 1.3,
+    { id: 'carmelina', name: 'Carmilina', role: 'Elle revient des courses', walk: [[1.8, 30], [1.4, 18], [1.4, 4], [1, -8], [.9, -24], [1, -8], [1.4, 4], [1.4, 18]], pitch: 1.05, v: 1.3,
       look: { skin: '#e8b48c', hair: '#5a3a2a', style: 'long', top: '#4f7fd0', dress: true, sleeve: 'short', shoes: '#f3e6d0', pack: '#d9b27c', cut: 'long' },
       open: ['Accattavu a sasizza. A megliu è chista!', 'J’ai acheté de la saucisse. La meilleure, c’est celle-ci !'],
       ask: [['A sasizza di Raona?', 'La saucisse d’Aragona ?', 'Certu! Ci facemu macari a festa.', 'Bien sûr ! On lui fait même une fête.'], ['Unni è u bar?', 'Où est le bar ?', 'U bar Europa? Ddrà sutta, a manu manca.', 'Le bar Europa ? Là en bas, à gauche.']] },
