@@ -1,7 +1,7 @@
 // Permet de jouer hors connexion. En ligne, les fichiers du jeu sont toujours revérifiés : une mise à jour apparaît à l'ouverture suivante.
 // Les fichiers lourds qui ne bougent pas (moteur 3D, polices, icônes, formes des personnages) sont servis depuis le téléphone. Changer CACHE si l'un d'eux change.
-const CACHE = 'nostra-2';
-const FILES = ['./', 'index.html', 'style.css', 'fonts.css', 'game.js', 'personnages.js', 'personnages/vallee.bin', 'personnages/aragona.bin', 'manifest.webmanifest', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/vt323-latin-400-normal.woff2', ...[500, 600, 700, 800].flatMap(w => ['latin', 'latin-ext'].map(s => `fonts/gantari-${s}-${w}-normal.woff2`))];
+const CACHE = 'nostra-5';
+const FILES = ['./', 'index.html', 'style.css', 'fonts.css', 'game.js', 'personnages.js', 'crispi.js', 'casa.js', 'campagna.js', 'entrata.js', 'personnages/vallee.bin', 'personnages/aragona.bin', 'manifest.webmanifest', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/vt323-latin-400-normal.woff2', ...[500, 600, 700, 800].flatMap(w => ['latin', 'latin-ext'].map(s => `fonts/gantari-${s}-${w}-normal.woff2`))];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('nostra-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

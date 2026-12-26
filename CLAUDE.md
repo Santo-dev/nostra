@@ -6,6 +6,10 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - `index.html` : structure de la page. `style.css` : interface. `fonts.css` et `fonts/` : polices locales.
 - `game.js` : tout le jeu, dans l'ordre : outils (`Build`, `patch`), vallée, habitants de la vallée (`PEOPLE`), Aragona (`buildRaona`, `buildChiesa`, `PEOPLE_A`, `REG`), jeu (ambiances `MOODS`, rendu, musique, commandes, dialogues, entrées `DOORS`, plan, carte du trajet `RIDE`, caméra, boucle).
 - `personnages.js` : fabrique des personnages (`makePerson`, `animPerson`, `setFace`, `seated`, version légère `detail`). `personnages/*.bin` : leurs formes calculées à l'avance par ce même code (`python3 tools/personnages.py`), pour que le jeu s'ouvre vite. Aucun modèle 3D extérieur.
+- `crispi.js` : Via Francesco Crispi (`buildCrispi`, `slopeCrispi`) ; Via Vittoria Colonna, côté sud en ruine d'après les vidéos de Santo (`buildCrollo`) et maison ocre du côté nord (`buildOcra`). Reçoit les outils de `buildRaona` dans `KIT`.
+- `casa.js` : rez-de-chaussée de la maison des arrière-grands-parents, d'après les souvenirs de Santo. Pièces dans `ROOMS`, zones dans `CASA_REG`, objets à regarder dans `RA_.signs` (`in: 'casa'`, `room`, `cam`).
+- `campagna.js` : campagne autour d'Aragona (`buildCampagna` : relief, parcelles peintes, crêtes, arbres et fermes) et belvédère à droite de l'église (`buildBelvedere`, zone `BELV`). Maisons détaillées en contrebas de la place, derrière la rambarde est (`buildVicini`) : tout bâtiment vu de près doit avoir de vraies façades, les blocs simples (`cityMat`) ne servent qu'au loin. `VUES` = endroits où la caméra se redresse un peu (`vue`) et où le lointain devient net.
+- `entrata.js` : bas de Via Roma (`buildEntrata` : palmiers, place du jumelage avec La Louvière `GEMMA`, rue fermée à `FINE` par la préparation de la fête de la saucisse) et placette à l'entrée de Via Francesco Crispi (`buildSlargo`, `SLARGO` : pavé clair, bougainvilliers, fontaine, panneaux, ampoules).
 - `sw.js` : jeu hors connexion. Changer `CACHE` quand un fichier de `vendor/`, `fonts/`, `icons/` ou `personnages/` change. Tout nouveau fichier doit être ajouté à `FILES`.
 - `tests/check.py` : à lancer avant chaque envoi (`pip install playwright && playwright install chromium`, puis `python3 tests/check.py`).
 
@@ -18,6 +22,15 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Chiens errants : `makeDog` (couleurs, taille, zone de promenade) et `dogStep`, rangés dans `RA_.dogs`.
 - Mode confort (mal des transports) : `CF`, `comfort`, `calmEdges`, bouton `#cf`, éteint par défaut. Tout nouveau mouvement de caméra doit le respecter : aucune rotation automatique, un fondu (`CF.cut`) à la place des grands mouvements.
 - Carte du trajet : à la verticale, pixels fins (`q = 1`) ; à l'horizontale, dessin deux fois plus fin et lissé (`q = 2`, `hi`), nuages de transition, trajet bleu. Toute ville ou route ajoutée doit être vérifiée dans les deux sens (`CITIES` a deux places pour chaque nom).
+- Maison : `inCasa` = pièce où l'on est (`inChurch` est vrai aussi). Une seule pièce affichée ; ce qui est accroché à un mur passe par `onWall`, pour disparaître quand la caméra est derrière. `yawC` garde le sens de la manette quand la vue change de pièce.
+- **Caméra des rues (`streetCam`) : simple, calme, toujours à la même distance. Jamais de zoom, jamais de rapprochement près d'un mur** (essayé le 26 décembre 2026, violent, refusé par Santo). Dans le sens de la rue, elle reste entre les façades ; en travers, la partie de maison située **entre la caméra et le joueur** s'efface (`uCut`). **Rien de ce qui est devant le joueur ou à côté de lui ne disparaît jamais.** Le mur à effacer est celui où la ligne joueur → caméra sort des rues (`sight`), jamais le bord du rectangle où se trouve le joueur. Si seul un coin de maison s'interpose, la maison reste debout : petit rond autour du joueur (`uHole`) et la vue contourne le coin. Ce qui dépasse dans la rue (balcon, fil) s'efface sur la ligne de vue (`uRue`). Contrôle : comparer des vues au coin de la ruelle de la maison. Face à un mur, la vue tourne doucement vers le côté libre (`bump`). Les murs de `buildRaona` portent `wall: true`.
+- Deux sols ne doivent jamais être à la même hauteur au même endroit : ils clignotent sur le téléphone. Utiliser `UNDER` pour celui du dessous, ou les arrêter bord à bord.
+- Mauvaises herbes : fournies près de la maison des arrière-grands-parents, rares ailleurs (`garder`). La rue doit rester agréable.
+- Maison des arrière-grands-parents : un joueur qui ne connaît pas la rue doit comprendre où entrer. Étiquette « A casa d’i catananni » avec une icône de maison, visible de toute la rue (`home`, `loin` dans `DOORS`), géraniums rouges et carreaux peints (`buildSegni`). Pas de paillettes dans la rue.
+- Une étiquette de porte ne s'affiche que si la porte se voit depuis la rue (`seen`).
+- On entre et on sort en marchant vers la porte (`pushDoor`). On ne court jamais à l'intérieur, et on y marche plus lentement (`regAt0`, `moveHero`). Dans la maison, les passages restent discrets : lueur au sol, petit chevron et nom de près seulement.
+- L'intérieur doit correspondre à la façade : une seule porte-fenêtre côté rue.
+- Après chaque ajout de maison dans `buildRaona`, remettre `seed` à sa valeur d'avant, sinon toutes les maisons suivantes changent d'allure.
 - `window.nostra` sert aux tests (`set`, `step`, `render`, `act`, `go('raona')`). Avec `window.__test = 1`, la boucle ne démarre pas seule.
 
 - Hauteur de l'écran : toujours `var(--H)` (`style.css`), jamais `100%` ni `100dvh`. Sur l'écran d'accueil de l'iPhone, iOS ouvre une fenêtre trop courte de la barre d'état (WebKit 301108) ; `--H` et le petit script de `index.html` lui font prendre tout l'écran.
@@ -32,5 +45,5 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 
 ## Limites
 - Environ 1 million de triangles affichés au maximum, ombres comprises (téléphone).
-- Ne pas reproduire la statue « Icaro caduto » d'Igor Mitoraj, ni celle de la place d'Aragona, ni les vrais tableaux de l'église : le jeu a ses propres créations. Pas de logo de marque sur le van.
+- Ne pas reproduire la statue « Icaro caduto » d'Igor Mitoraj, ni celle de la place d'Aragona, ni les vrais tableaux de l'église, ni le vrai mineur de la place du jumelage (œuvre d'un sculpteur ; le cadre, lui, est fidèle) : le jeu a ses propres créations. Pas de logo de marque sur le van.
 - Dépôt public : ne pas y mettre de photos personnelles, d'adresse précise ni de coordonnées GPS.
