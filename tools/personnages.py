@@ -11,7 +11,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 PACK = """([a,b])=>{const u=new Uint8Array(nostra.GENS.pack(nostra.GENS.wanted.slice(a,b)));let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)}"""
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    g = b.new_page(viewport={'width': 390, 'height': 844}); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1;window.__bake=1')
+    g = b.new_page(viewport={'width': 390, 'height': 844}); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1;window.__direct=1;window.__bake=1')
     g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=300000)
     # Les doublons (Giusy est dans chaque van) ne sont rangés qu'une fois
     uniq = "(()=>{const w=nostra.GENS.wanted,s=new Set();for(let i=0;i<w.length;){const k=JSON.stringify(w[i]);s.has(k)?w.splice(i,1):(s.add(k),i++)}return w.length})()"

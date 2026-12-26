@@ -85,10 +85,10 @@ function ring(f, y0, hh, t, n, { cz = 0, m = 5, deep = t * .8, wave = null } = {
 }
 
 // ───────── Matière : rugosité et douceur par sommet (peau mate, tissu mat, cheveux satinés, cuir un peu brillant)
-const SKIN = [.62, 1], CLOTH = [.88, .75], HAIR = [.62, .5], LEATHER = [.38, .1], METAL = [.25, 0];
+const SKIN = [.62, 1], CLOTH = [.88, .75], HAIR = [.62, .5], LEATHER = [.38, .1], METAL = [.25, 0], PLAID = [.88, .75, 2]; // PLAID : chemise à carreaux, dessinée par le shader
 const matter = map => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map }); m.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 mt;varying vec3 vMt,vPo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMt=mt;vPo=position;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMt,vPo;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor*=vMt.x;')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMt,vPo;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor*=vMt.x;').replace('#include <color_fragment>', '#include <color_fragment>\nif(vMt.z>1.5){float R=length(vPo.xz),nb=R>.13?34.:15.;vec2 q=vec2(atan(vPo.x,vPo.z)/6.2832*nb+.5,vPo.y/.039),w=fwidth(q);w.x=min(w.x,.3);vec2 d=abs(fract(q)-.5),b=smoothstep(vec2(.17)+w,vec2(.17)-w,d);float k=(b.x+b.y)*.5;diffuseColor.rgb*=mix(vec3(1.),vec3(.05,.065,.12),clamp(k*1.5,0.,1.)*(.8+.2*k));}')
     .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*);/, 'directLight.color*=mix($1,1.,vMt.z<-.5?.8:0.);'))
     .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{float fr=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse*=1.+vMt.y*(.9*fr*fr*fr+.12);}'); };
   m.customProgramCacheKey = () => 'perso'; return m; };
@@ -114,13 +114,15 @@ if (e === 'decu') { g.fillStyle = o.skin; g.beginPath(); g.moveTo(X(x - w * 1.75
   if (k.lash && !shut && e !== 'content') for (const s of [-1, 1]) { const x = s * ex, h = k.eh * (e === 'surpris' ? 1.16 : e === 'decu' ? .6 : 1), w = k.ew; line([x + s * w * .55, ey + h * .82, x + s * w * 1.35, ey + h * .86, x + s * w * 1.85, ey + h * 1.12], .013, dark); line([x + s * w * .85, ey + h * .5, x + s * w * 1.5, ey + h * .5, x + s * w * 1.95, ey + h * .62], .011, dark); }
   // Sourcils
   const b = { neutre: [0, .006], content: [.018, .012], surpris: [.045, .016], decu: [.008, -.004] }[e], inn = e === 'decu' ? .034 : e === 'surpris' ? 0 : k.bi || 0;
-  for (const s of [-1, 1]) line([s * (ex - k.bw), k.by + b[0] + inn - (e === 'decu' ? .004 : .004), s * ex, k.by + b[0] + b[1] + .012 + inn * .4, s * (ex + k.bw), k.by + b[0] - .01 - (e === 'decu' ? .012 : 0)], k.bt, k.brow);
+  if (!k.bushy) for (const s of [-1, 1]) line([s * (ex - k.bw), k.by + b[0] + inn - (e === 'decu' ? .004 : .004), s * ex, k.by + b[0] + b[1] + .012 + inn * .4, s * (ex + k.bw), k.by + b[0] - .01 - (e === 'decu' ? .012 : 0)], k.bt, k.brow);
+  if (k.bushy) for (const s of [-1, 1]) { const dy = k.by + b[0] + inn, X0 = s * (ex - k.bw * .95), X2 = s * (ex + k.bw * 1.12); line([X0, dy - .002, s * (ex - k.bw * .1), dy + b[1] + .013, X2, dy - .026], k.bt * .86, k.brow); line([s * (ex - k.bw * .7), dy + .008, s * ex, dy + b[1] + .015, s * (ex + k.bw * .75), dy - .006], k.bt * .8, k.brow); }
   // Bouche
   const m = k.my, mw = k.mw, mouth = (w, h, y, flat) => { g.save(); g.beginPath(); if (flat) { g.moveTo(X(-w), Y(y)); g.quadraticCurveTo(X(0), Y(y - h * .16), X(w), Y(y)); g.bezierCurveTo(X(w * .92), Y(y - h * 1.25), X(-w * .92), Y(y - h * 1.25), X(-w), Y(y)); } else g.ellipse(X(0), Y(y - h / 2), L(w), L(h / 2), 0, 0, 7); g.fillStyle = '#7b2a2c'; g.fill(); g.clip(); oval(0, y - h * 1.02, w * .72, h * .42, '#e98276'); if (flat) { g.fillStyle = '#fffaf3'; g.fillRect(X(-w * .8), Y(y + .01), L(w * 1.6), L(.01 + h * .24)); } g.restore(); g.strokeStyle = lip; g.lineWidth = L(.012); if (flat) { g.beginPath(); g.moveTo(X(-w), Y(y)); g.quadraticCurveTo(X(0), Y(y - h * .16), X(w), Y(y)); g.stroke(); } };
   if (open > .15) mouth(mw * (e === 'surpris' ? .62 : lerp(1.02, .8, open)), lerp(.028, .078, open), m + .016, e !== 'surpris');
   else if (e === 'content') mouth(mw * 1.12, .07, m + .018, true);
   else if (e === 'surpris') mouth(mw * .5, .06, m + .02, false);
   else if (e === 'decu') line([-mw * .8, m - .014, 0, m + .02, mw * .8, m - .014], .015, lip);
+  else if (k.smirk) line([-mw, m - .002, mw * .15, m - .026, mw, m + .022], .016, lip);
   else line([-mw, m + .01, 0, m - .026, mw, m + .01], .015, lip);
   // Rayures du vêtement : lues le long d'une colonne, donc toujours nettes
   g.fillStyle = '#fff'; g.fillRect(424, 0, 88, TX); if (k.bands) for (const [a, z, c] of k.bands) { g.fillStyle = c; g.fillRect(432, TX * (1 - z), 48, TX * (z - a)); }
@@ -142,6 +144,10 @@ const mane = (head, low, wide = 1) => cut(.02, melt(.1, (x, y, z) => head(x, y, 
 const sweep = on => melt(.016, lock([.1, .62, .08], on(-.05, .56, .06), on(-.225, .37, .02), .085, .022), lock([.12, .61, .06], on(.21, .54, .05), on(.25, .36, .02), .075, .022)); // frange séparée en deux
 const HAIRCUTS = {
   court: head => { const on = onto(head); return melt(.03, crop(head, .5), ell(0, .55, -.03, .25, .12, .24), lock([.15, .58, .1], on(.0, .59, .06), on(-.19, .535, .045), .085, .026)); }, // raie sage
+  degarni: head => { // front très haut, tempes dégarnies, cheveux courts et plats, peignés vers l'arrière
+    const edge = (x, y, z) => { const ax = abs(x), line = z - lerp(lerp(.188, -.015, ss(.015, .185, abs(x + .015))), .098, ss(.53, .43, y)), side = smax(line, .372 - y, .03), back = smax((z + .1) * .76 - (y - .27) * .65, (.1 + .9 * x * x - y) * .9, .06);
+      return smax(smin(side, back, .05), .094 - hypot(z - EAR[0], (y - EAR[1]) * .88), .03); };
+    const on = onto(head); return cut(.016, melt(.03, melt(.07, (x, y, z) => head(x, y, z) - .017 - .006 * ss(.5, .62, y) * ss(-.25, .05, z) - .0045 * cos(x * 58 + z * 14) * ss(.46, .56, y), ell(0, .2, -.2, .158, .12, .07)), melt(.012, lock([.075, .59, .15], [.01, .64, .17], [-.1, .6, .13], .06, .014), lock([.085, .605, .09], [.0, .655, .1], [-.11, .615, .05], .06, .012), lock([.09, .61, .02], [.0, .665, .02], [-.12, .62, -.04], .06, .012))), edge); },
   brosse: head => melt(.035, crop(head, .5), cut(.05, ell(0, .53, -.01, .27, .22, .26), (x, y, z) => y - .715 - z * .12), lock([.05, .66, .1], [.02, .72, .2], [-.05, .755, .24], .06, .024)),
   couronne: head => cut(.03, crop(head, .5, .026, 0), (x, y, z) => y - .415 + z * .25, (x, y, z) => z - .035), // chauve sur le dessus
   long: head => melt(.03, mane(head, -.06), sweep(onto(head))),
@@ -167,15 +173,15 @@ const LIMBS = ['head', 'torso', 'aL', 'aR', 'lL', 'lR'], keyOf = (o, lod) => JSO
 function makePerson(o, opt = {}) {
   const lod = opt.lod || 0, pieces = [], fat = !!o.fat, old = !!o.old, dress = !!o.dress, scarfed = o.hat === 'scarf', capped = o.hat === 'cap', robe = !!o.robe, slim = dress && !fat, cut0 = o.cut || (o.bald ? 'couronne' : { messy: 'bataille', long: 'long', bun: 'chignon', curly: dress ? 'frisee' : 'boucles' }[o.style] || 'court'), woman = !robe && (dress || /long|carre|queue|chignon|frisee/.test(cut0));
   const S = C(o.skin || '#f2c49b'), T = C(o.top), LG = C(o.legs || '#4a5a86'), H = C(o.hair || '#33262a'), SO = C(o.shoes || '#6b4432'), W = C('#ffffff'), CR = C('#fff3df'), LE = C('#8a5232'), dk = (c, k) => c.clone().multiplyScalar(k);
-  const hipY = slim ? .34 : dress ? .3 : .37, shY = slim ? .705 : dress ? .685 : fat ? .715 : .705, shX = fat ? dress ? .205 : .235 : robe ? .172 : slim ? .15 : .165, nY = slim ? .8 : dress ? .775 : .8, nZ = slim ? 0 : dress ? .085 : fat ? .02 : 0;
+  const hipY = slim ? .34 : dress ? .3 : .37, shY = slim ? .705 : dress ? .685 : fat ? .715 : .705, shX = o.fort ? .205 : fat ? dress ? .205 : .235 : robe ? .172 : slim ? .15 : .165, nY = slim ? .8 : dress ? .775 : .8, nZ = slim ? 0 : dress ? .085 : fat ? .02 : 0;
   const hoop = (part, f, y, hh, t, n, col, mt, x = {}) => pieces.push({ part, f: (X, Y, Z) => max(f(X, Y, Z) - t, abs(Y - y) - hh), b: [-.4, y - hh - .02, -.4, .4, y + hh + .02, .4], hoop: [f, y, hh, t, lod ? n >> 1 : n, { m: lod ? 3 : 5, ...x }], col, mt, fine: true, ...x, base: null });
   const rope = (part, pts, r, n, col, mt) => { const S = pts.slice(1).map((q, i) => cone(pts[i], q, r, r)), v = k => pts.map(p => p[k]); pieces.push({ part, f: (x, y, z) => min(...S.map(q => q(x, y, z))), b: [min(...v(0)) - r, min(...v(1)) - r, min(...v(2)) - r, max(...v(0)) + r, max(...v(1)) + r, max(...v(2)) + r], tube: [pts, r, lod ? n >> 1 : n], col, mt, fine: true, soft: true }); };
   const add = (part, f, b, h, col, mt, x = {}) => pieces.push({ part, f, b, h: h * (lod ? 1.15 : h < .018 ? .8 : .66), col, mt, ...x }); // x : face, stripe, fine (retiré de la version légère)
 
   // ── Tête : crâne, mâchoire, joues, nez, oreilles fondus ensemble. Chacun a son propre visage
-  const softy = scarfed || fat && dress, cheek = fat || scarfed ? .15 : .12, jaw = softy ? [.215, .16, .2] : fat ? [.225, .17, .2] : [.19, .165, .19], nose = softy ? [.215, .044, .036] : fat ? [.225, .058, .05] : old ? [.228, .05, .046] : woman ? [.232, .026, .022] : [.232, .03, .026];
-  const bareF = melt(.12, skull, ell(0, .17, .035, ...jaw), mirror(ell(cheek, .185, .12, .13, .115, .13))), earF = mirror(turn(cut(.012, ell(0, 0, 0, .036, .076, .06), (x, y, z) => -ell(.046, .004, .006, .028, .048, .034)(x, y, z)), .306, .285, -.012, 0, .28, -.1)), headF = scarfed ? bareF : bareF;
-  const noseF = ell(0, nose[0], softy ? .288 : fat ? .3 : .283, nose[1], nose[2], nose[1] * .95), faceF = melt(.035, headF, noseF);
+  const softy = scarfed || fat && dress, cheek = o.fort ? .112 : fat || scarfed ? .15 : .12, jaw = o.fort ? [.212, .205, .2] : softy ? [.215, .16, .2] : fat ? [.225, .17, .2] : [.19, .165, .19], nose = o.fort ? [.216, .05, .048] : softy ? [.215, .044, .036] : fat ? [.225, .058, .05] : old ? [.228, .05, .046] : woman ? [.232, .026, .022] : [.232, .03, .026];
+  const bel = o.traits === 'bel'; const bareF = bel ? melt(.078, turn(ell(0, 0, 0, .29, .3, .285), 0, .36, -.015, 0), box(0, .135, .035, .212, .125, .165, .085), ell(0, .045, .135, .1, .062, .085), mirror(ell(.118, .205, .125, .118, .09, .118)), mirror(ell(.132, .138, .095, .113, .105, .13))) : melt(.12, skull, ell(0, .17, .035, ...jaw), mirror(ell(cheek, .185, .12, .13, .115, .13))), earF = mirror(turn(cut(.012, ell(0, 0, 0, .036, .076, .06), (x, y, z) => -ell(.046, .004, .006, .028, .048, .034)(x, y, z)), o.fort ? .294 : .306, .285, -.012, 0, o.fort ? .08 : .28, -.1)), headF = scarfed ? bareF : bareF;
+  const noseF = bel ? melt(.03, cone([0, .315, .255], [0, .225, .305], .02, .034), ell(0, .212, .305, .042, .034, .042), mirror(ell(.03, .207, .287, .022, .02, .026))) : ell(0, nose[0], softy ? .288 : fat ? .3 : .283, nose[1], nose[2], nose[1] * .95), faceF = melt(.035, headF, noseF);
   add('head', faceF, [-.37, -.01, -.33, .37, .68, .37], .0315, W, SKIN, { face: true });
   if (!scarfed && !/long|carre|frisee/.test(cut0)) add('head', earF, [-.38, .18, -.11, .38, .39, .1], .017, S, SKIN, { calm: true, neat: .1 });
   add('torso', cone([0, nY - .1, nZ * .6], [0, nY + .1, nZ], .085, .08), [-.1, nY - .19, -.1, .1, nY + .18, .15], .04, S, SKIN);
@@ -199,7 +205,7 @@ function makePerson(o, opt = {}) {
 look = {}; Object.assign(look, { ex: .115, ey: .315, ew: .031, eh: .048, squint: .88, by: .402, bw: .055, bt: .034, brow: '#f1ece6', bi: -.008, cx: .19, cy: .215, cr: .09, blush: '#c95f45', ba: .5, ny: .225, my: .076, mw: .055, lip: '#7d3a30', iris: '#4e6f80', old: true, stubble: true });
   } else {
     const hatted = o.hat === 'coppola' || o.hat === 'straw', hf = HAIRCUTS[cut0](bareF), hb = [-.46, -.12, -.58, .46, .9, .44], top = o.hat === 'coppola' ? .5 : .485;
-    add('head', hatted ? cut(.03, hf, (x, y, z) => y - top) : hf, hb, /long|carre|frisee|boucles/.test(cut0) ? .031 : .027, H, HAIR, { neat: /frisee|boucles/.test(cut0) ? 1.1 : /long|carre/.test(cut0) ? .5 : .4 });
+    add('head', hatted ? cut(.03, hf, (x, y, z) => y - top) : hf, hb, /long|carre|frisee|boucles/.test(cut0) ? .031 : .027, H, HAIR, { neat: /frisee|boucles/.test(cut0) ? 1.1 : /long|carre/.test(cut0) ? .5 : cut0 === 'degarni' ? .2 : .4 });
     if (o.hat === 'coppola') { const hc = C(o.hatCol); // casquette plate : un galet incliné vers l'avant, une petite visière
       add('head', cut(.03, melt(.05, turn(ell(0, 0, 0, .35, .145, .36), 0, .555, -.015, .13), ell(0, .5, -.02, .33, .1, .325)), (x, y, z) => .468 - z * .06 - y), [-.4, .4, -.42, .4, .76, .4], .04, hc, CLOTH, { neat: .6 });
       add('head', turn((x, y, z) => { const k = hypot(x / .225, z / .125), e = z < -.05 ? -.05 - z : (k - 1) * .125, r = .02; return hypot(max(e + r, 0), (y + x * x * 1.2) * .95) - r; }, 0, .482, .262, .2), [-.27, .34, .16, .27, .57, .45], .0235, dk(hc, .8), CLOTH);
@@ -212,6 +218,8 @@ look = {}; Object.assign(look, { ex: .115, ey: .315, ew: .031, eh: .048, squint:
     if (woman) Object.assign(look, { bt: .017, bw: .04, lash: true, lip: '#b0453f', ba: .68, cr: .078, eh: .06 });
     if (old) Object.assign(look, { old: true, squint: .86, eh: .05, ew: .031, lash: false, brow: softy ? '#a0928f' : '#e3dcd6', bt: softy ? .02 : .031, bw: .05, ey: .28, by: hatted ? .372 : .383, blush: softy ? '#ec7f70' : '#cf6a4f' });
     if (softy) Object.assign(look, { ex: .11, my: .128, mw: .056, cx: .17, cr: .095 }); else if (fat) Object.assign(look, { ey: .3, my: .1, cx: .19, cy: .21, cr: .09 });
+    if (o.fort) Object.assign(look, { ew: .027, eh: .043, mw: .058, my: .088, bt: .024, bw: .046, by: .386, cr: .08, ba: .42 });
+    if (bel) Object.assign(look, { ew: .026, eh: .034, ey: .3, by: .377, bt: .038, bw: .058, bi: .002, bushy: true, mw: .07, my: .098, smirk: true, lip: '#85402e', blush: '#b8553a', stubble: true, cr: .07, ba: .3, cy: .2 });
     if (o.brow) look.brow = o.brow; if (o.iris) look.iris = o.iris;
     if (o.eyes === 'big') Object.assign(look, { big: true, ew: .055, eh: .072, ex: .122, by: .398, my: .122, iris: '#8a4f2b' });
   }
@@ -221,8 +229,8 @@ look = {}; Object.assign(look, { ex: .115, ey: .315, ew: .031, eh: .048, squint:
       : [lock([q * .015, .188, .312], [q * .11, .2, .35], [q * .235, .135, .215], .046, .021), lock([q * .012, .166, .312], [q * .085, .14, .34], [q * .16, .082, .25], .04, .021)]);
       add('head', melt(.014, ...L), [-.28, .02, .12, .28, .32, .39], k < 1 ? .02 : .024, H, HAIR, { neat: .6 }); if (!capped) { look.my = o.tash === 'fine' ? y - .055 : y - .075; look.mw = .046; } }
     if (o.beard) { const my = look.my; add('head', cut(.02, (x, y, z) => faceF(x, y, z) - .03, (x, y, z) => y - lerp(.34, .165, ss(.08, .24, z)) - .02 * ss(.16, .02, abs(x)) * ss(.2, .26, z), (x, y, z) => .03 - z, (x, y, z) => z < .15 ? -1 : (1 - hypot(x / .082, (y - my + .002) / .046)) * .05), [-.36, -.08, -.02, .36, .4, .4], .029, H, HAIR, { neat: .4 }); }
-    if (o.glasses) { const G = C(o.frame || '#3a3f5c'), r = .076, ring = q => Array.from({ length: 17 }, (_, i) => { const a = i / 16 * PI * 2, x = q * look.ex + cos(a) * r, y = look.ey + sin(a) * r * .98; return [x, y, on(q * look.ex, look.ey, .03)[2] - .02 * (cos(a) * q)]; });
-      for (const q of [-1, 1]) { rope('head', ring(q), .0095, 22, G, LEATHER); rope('head', [on(q * (look.ex + r), look.ey + .01, .02), [q * .285, look.ey + .025, .12], [q * .308, look.ey + .03, .0]], .009, 6, G, LEATHER); } const z = on(0, look.ey, .022)[2]; rope('head', [[-look.ex + r, look.ey + .012, z + .004], [0, look.ey + .026, z + .014], [look.ex - r, look.ey + .012, z + .004]], .009, 5, G, LEATHER); }
+    if (o.glasses) { const G = C(o.frame || '#3a3f5c'), r = .076, rc = o.glasses === 'rect' || o.glasses === 'soleil', so = o.glasses === 'soleil', e4 = v => Math.sign(v) * abs(v) ** .5, ring = q => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * PI * 2, x = q * look.ex + (rc ? e4(cos(a)) * r * 1.06 : cos(a) * r), y = look.ey + (rc ? e4(sin(a)) * r * (so ? .66 : .74) : sin(a) * r * .98); return [x, y, on(q * look.ex, look.ey, .03)[2] - .02 * (cos(a) * q)]; });
+      for (const q of [-1, 1]) { rope('head', ring(q), so ? .013 : rc ? .0075 : .0095, rc ? 32 : 22, G, rc && !so ? METAL : LEATHER); if (so) { const c = q * look.ex, zz = on(c, look.ey, .03)[2]; add('head', (x, y, z) => { const k = (abs((x - c) / (r * 1.08)) ** 4 + abs((y - look.ey) / (r * .68)) ** 4) ** .25, m = zz - .26 * (x - c) * q - 0; return max((k - 1) * r * .62, abs(z - m) - .012) * .9; }, [c - .1, look.ey - .07, zz - .06, c + .1, look.ey + .07, zz + .05], .016, C('#2a211f'), [.3, 0], { neat: .6 }); } rope('head', [on(q * (look.ex + r), look.ey + .01, .02), [q * .285, look.ey + .025, .12], [q * .308, look.ey + .03, .0]], .009, 6, G, LEATHER); } const z = on(0, look.ey, .022)[2]; rope('head', [[-look.ex + r, look.ey + .012, z + .004], [0, look.ey + .026, z + .014], [look.ex - r, look.ey + .012, z + .004]], .009, 5, G, LEATHER); }
     if (o.earring) add('head', mirror(ell(.33, .185, -.005, .018, .022, .018)), [-.36, .15, -.04, .36, .22, .03], .013, C('#e6b45a'), METAL, { fine: true }); }
 
   // ── Buste
@@ -239,17 +247,19 @@ look = {}; Object.assign(look, { ex: .115, ey: .315, ew: .031, eh: .048, squint:
       add('torso', melt(.012, mirror(turn(ell(0, 0, 0, .072, .046, .03), .066, .515, -.19, 0, .3, .3)), ell(0, .497, -.198, .028, .03, .028), lock([.015, .49, -.198], [.05, .4, -.25], [.07, .3, -.28], .02, .024), lock([-.015, .49, -.198], [-.04, .4, -.25], [-.06, .33, -.28], .02, .024)), [-.16, .26, -.34, .16, .58, -.17], .0245, dk(A, .97), CLOTH); }
     if (!robe) add('torso', cut(.022, layer(D0, .022), (x, y, z) => (slim ? .715 : .675) + (z > .05 ? .05 * ss(.045, 0, abs(x)) : 0) - y, below(.79)), [-.25, .63, -.2, .25, .81, .3], .0265, C(slim ? '#fff3df' : '#f6efe3'), CLOTH, { fine: true });
   } else {
-    const B0 = fat ? lathe([[.36, .235], [.44, .262], [.52, .272], [.6, .258], [.68, .218], [.74, .165], [.8, .1], [.85, .07]], .9, lean) : lathe([[.36, .186], [.44, .19], [.54, .184], [.63, .172], [.7, .145], [.75, .105], [.8, .075]], .82, lean, (a, y) => .004 * sin(a * 5 + 1) * ss(.55, .42, y));
+    const chk = !!o.check, B0 = o.fort ? lathe([[.36, .192], [.44, .2], [.52, .204], [.6, .207], [.68, .197], [.74, .156], [.8, .098], [.85, .07]], .86, lean) : fat ? lathe([[.36, .235], [.44, .262], [.52, .272], [.6, .258], [.68, .218], [.74, .165], [.8, .1], [.85, .07]], .9, lean) : lathe([[.36, .186], [.44, .19], [.54, .184], [.63, .172], [.7, .145], [.75, .105], [.8, .075]], .82, lean, (a, y) => .004 * sin(a * 5 + 1) * ss(.55, .42, y));
     BV = B0; const y0 = fat ? .44 : .405, top = fat ? .8 : .775, B = cut(.03, B0, above(y0), below(top)); look.y0 = .4; look.yh = .4;
-    add('torso', B, fat ? [-.3, .42, -.27, .3, .81, .32] : [-.22, .38, -.2, .22, .79, .2], fat ? .034 : .033, o.stripes ? W : T, CLOTH, { stripe: !!o.stripes });
+    add('torso', B, fat ? [-.3, .42, -.27, .3, .81, .32] : [-.22, .38, -.2, .22, .79, .2], fat ? .034 : .033, o.stripes ? W : T, chk ? PLAID : CLOTH, { stripe: !!o.stripes });
     if (o.stripes) { const a = '#' + T.getHexString(), s = o.stripes; look.bands = fat ? [[0, 1, a], ...[.44, .53, .62, .71].map(y => [(y - .4) / .4, (y + .042 - .4) / .4, s])] : [[0, 1, a], [(.545 - .4) / .4, (.585 - .4) / .4, s], [(.625 - .4) / .4, (.645 - .4) / .4, s]]; }
     if (!fat) hoop('torso', B0, .417, .018, .011, 32, dk(T, .82), CLOTH);
-    const P0 = fat ? ell(0, .4, .02, .243, .115, .222) : ell(0, .385, 0, .184, .1, .155); add('torso', P0, fat ? [-.27, .26, -.24, .27, .53, .27] : [-.2, .27, -.18, .2, .5, .18], .036, LG, CLOTH);
-    if (fat) { hoop('torso', B0, .432, .023, .009, 40, LE, LEATHER, { cz: .03 }); add('torso', box(0, .43, .272, .03, .026, .014, .009), [-.05, .39, .24, .05, .47, .31], .015, C('#d9b36a'), METAL, { fine: true }); }
+    const P0 = fat ? ell(0, .4, o.fort ? .008 : .02, o.fort ? .19 : .243, o.fort ? .1 : .115, o.fort ? .152 : .222) : ell(0, .385, 0, .184, .1, .155); add('torso', P0, fat ? [-.27, .26, -.24, .27, .53, .27] : [-.2, .27, -.18, .2, .5, .18], .036, LG, CLOTH);
+    if (fat) { hoop('torso', B0, .432, .023, .009, 40, LE, LEATHER, { cz: .03 }); add('torso', box(0, .43, o.fort ? .204 : .272, .03, .026, .014, .009), [-.05, .39, .17, .05, .47, .31], .015, C('#d9b36a'), METAL, { fine: true }); }
     if (fat) { // Col de polo ouvert, patte et deux boutons
-      const col = o.stripes ? C(o.stripes) : dk(T, .9), N0 = lathe([[.7, .2], [.76, .148], [.82, .108], [.87, .1]], .95, y => .02); add('torso', cut(.022, layer(N0, .028), (x, y, z) => .745 + (z > 0 ? -.075 * ss(.02, .17, z) : 0) - y, (x, y, z) => y - .835 + .02 * ss(0, .1, z), (x, y, z) => (z > 0 ? .028 + (.8 - y) * -.1 + max(0, y - .74) * .75 - abs(x) : -1) * .8), [-.25, .64, -.21, .25, .87, .28], .0255, col, CLOTH);
-      add('torso', cut(.012, layer(B0, .013), (x, y, z) => abs(x) - .034, above(.585), below(.78), (x, y, z) => -z), [-.05, .57, .08, .05, .79, .3], .0205, T, CLOTH, { fine: true });
-      if (!o.apron) add('torso', melt(.001, ell(0, .69, .226, .0165, .0165, .012), ell(0, .627, .257, .0165, .0165, .012)), [-.025, .6, .19, .025, .72, .28], .0115, col, LEATHER, { fine: true }); }
+      const col = o.stripes ? C(o.stripes) : dk(T, .9), N0 = lathe([[.7, .2], [.76, .148], [.82, .108], [.87, .1]], .95, y => .02); add('torso', cut(.022, layer(N0, .028), (x, y, z) => (chk ? min(.765, z > 0 ? .688 + .62 * abs(abs(x) - .085) : 1) : .745 + (z > 0 ? -.075 * ss(.02, .17, z) : 0)) - y, (x, y, z) => y - .835 + .02 * ss(0, .1, z), (x, y, z) => (z > 0 ? .028 + (.8 - y) * -.1 + max(0, y - .74) * .75 - abs(x) : -1) * .8), [-.25, .64, -.21, .25, .87, .28], .0255, chk ? T : col, chk ? PLAID : CLOTH);
+      add('torso', cut(.012, layer(B0, .013), (x, y, z) => abs(x) - .034, above(chk ? .455 : .585), below(.78), (x, y, z) => -z), [-.05, chk ? .44 : .57, .08, .05, .79, .3], .0205, T, chk ? PLAID : CLOTH, { fine: true });
+      if (chk) { for (const y of [.69, .625, .56, .495]) { const q = spot(B0, 0, y, .014); add('torso', ell(q[0], q[1], q[2], .0145, .0145, .01), [-.025, y - .025, q[2] - .02, .025, y + .025, q[2] + .02], .0115, C('#f3f1ec'), LEATHER, { fine: true }); }
+        add('torso', cut(.01, layer(B0, .014), (x, y, z) => abs(x - .118) - .05, above(.565), below(.655), (x, y, z) => -z), [.04, .55, .05, .2, .68, .3], .0205, T, PLAID, { fine: true }); } // patte, boutons et poche de poitrine
+      if (!o.apron && !chk) add('torso', melt(.001, ell(0, .69, .226, .0165, .0165, .012), ell(0, .627, .257, .0165, .0165, .012)), [-.025, .6, .19, .025, .72, .28], .0115, col, LEATHER, { fine: true }); }
     if (!fat && !o.scarf) { const N1 = lathe([[.7, .15], [.755, .118], [.81, .096], [.86, .092]], .92); add('torso', cut(.018, layer(N1, .02), (x, y, z) => .728 + (z > 0 ? -.05 * ss(.02, .12, z) : 0) - y, below(.825), (x, y, z) => (z > 0 ? .02 + max(0, y - .73) * .7 - abs(x) : -1) * .8), [-.18, .64, -.17, .18, .85, .2], .0225, o.vest || o.apron ? dk(T, .96) : dk(T, 1.12), CLOTH); }
     if (o.vest) { const v = C(o.vest), t = .024, z1 = fat ? .3 : .22; add('torso', cut(.018, layer(B0, t), above(fat ? .445 : .42), (x, y, z) => y - .765 + abs(x) * .1, (x, y, z) => (z > 0 ? (y > .56 ? .022 + (y - .56) * .42 : .022 + (.56 - y) * .12) - abs(x) : -1) * .9), fat ? [-.32, .42, -.3, .32, .8, .34] : [-.24, .39, -.21, .24, .8, .22], .029, v, CLOTH, { neat: .6 });
       for (const y of [.47, .53]) { const q = spot(B0, .17, y, t); add('torso', ell(q[0], q[1], q[2], .014, .014, .01), [q[0] - .025, y - .025, q[2] - .02, q[0] + .025, y + .025, q[2] + .02], .012, C('#e2c48e'), LEATHER, { fine: true }); } }
@@ -274,30 +284,35 @@ look = {}; Object.assign(look, { ex: .115, ey: .315, ew: .031, eh: .048, squint:
   }
 
   // ── Bras et mains : moufle à pouce, plis des doigts légers ; manche avec revers
-  const long = o.sleeve !== 'short', thin = slim && !robe ? .88 : 1, aw = fat && !dress ? 1.28 : 1, hs = (fat && !dress ? 1.2 : 1.06), hy = -.325;
+  const long = o.sleeve !== 'short', thin = slim && !robe ? .88 : 1, aw = o.fort ? 1.14 : fat && !dress ? 1.28 : 1, hs = (fat && !dress ? 1.2 : 1.06), hy = -.325;
   for (const s of [-1, 1]) { const A = s < 0 ? 'aR' : 'aL', bend = .02, hand = melt(.03, ell(0, hy, .018, .04 * hs, .054 * hs, .05 * hs), ell(-s * .004, hy - .034, .024, .034 * hs, .036 * hs, .046 * hs), cone([-s * .008, hy + .012, .04], [-s * .02, hy - .02, .078 * hs], .021 * hs, .018 * hs));
     const grooves = (x, y, z) => hand(x, y, z) + .0045 * max(0, cos((z - .024) * 175)) * ss(hy - .02, hy - .05, y);
-    const arm = fat && !dress ? melt(.05, cone([0, -.05, 0], [0, -.13, 0], .06, .058), ell(0, -.2, .006, .066, .085, .064), cone([0, -.24, .01], [0, -.3, .015], .05, .042)) : cone([0, -.04, 0], [0, -.3, .014], .05 * thin, .037 * thin);
+    const arm = fat && !dress ? melt(.05, cone([0, -.05, 0], [0, -.13, 0], .06, .058), ell(0, -.2, .006, o.fort ? .057 : .066, .085, o.fort ? .056 : .064), cone([0, -.24, .01], [0, -.3, .015], .05, .042)) : cone([0, -.04, 0], [0, -.3, .014], .05 * thin, .037 * thin);
     add(A, melt(.028, arm, grooves), [-.12, -.45, -.1, .12, .06, .15], .0245, S, SKIN);
     if (long) { const sl = cut(.02, melt(.05, cone([0, 0, 0], [0, -.13, 0], .082, .075), cone([0, -.13, 0], [0, -.262, .012], .075, .066)), above(-.262)); add(A, sl, [-.11, -.28, -.1, .11, .1, .1], .031, T, CLOTH); hoop(A, sl, -.246, .02, .009, 22, dk(T, 1.35), CLOTH, { cz: .01 }); }
-    else { const L = fat ? -.115 : -.118, r = .062 * aw * thin, sl = cone([0, 0, 0], [0, -.13, 0], r, r * 1.1); add(A, cut(.02, sl, above(L)), [-.13, -.14, -.12, .13, .11, .12], .029, o.stripes && fat ? C(o.top) : T, CLOTH); hoop(A, sl, L + .008, .015, .008, 24, o.stripes ? C(o.stripes) : dk(T, .85), CLOTH); }
+    else { const L = fat ? -.115 : -.118, r = .062 * aw * thin, sl = cone([0, 0, 0], [0, -.13, 0], r, r * 1.1); add(A, cut(.02, sl, above(L)), [-.13, -.14, -.12, .13, .11, .12], .029, o.stripes && fat ? C(o.top) : T, o.check ? PLAID : CLOTH); hoop(A, sl, L + .008, .015, .008, 24, o.stripes ? C(o.stripes) : dk(T, .85), o.check ? PLAID : CLOTH); }
     if (o.brush && s === 1) { add(A, cone([0, -.35, -.05], [0, -.31, .2], .011, .013), [-.03, -.38, -.08, .03, -.28, .23], .015, C('#c98f5a'), LEATHER); add(A, lock([0, -.312, .195], [0, -.307, .24], [0, -.3, .275], .021, .01), [-.04, -.35, .17, .04, -.26, .31], .015, C('#e2703a'), HAIR); }
+    if (o.bag && s === 1) { const bg = C(o.bag), F = C('#f0803c'); // sac de figues de Barbarie
+      const pan = (x, y, z) => { const t = ss(-.42, -.6, y), w = lerp(.05, .102, t), d = lerp(.034, .066, t); return (hypot((x - .03) / w, (z - .03) / d) - 1) * d + .005 * sin(Math.atan2(x - .03, z - .03) * 7 + y * 14); };
+      add(A, cut(.03, pan, (x, y, z) => -.655 - y, (x, y, z) => y + .44 + .9 * (.03 - abs(x - .03)) * .6), [-.1, -.68, -.07, .16, -.4, .13], .024, bg, [.42, .5]);
+      for (const k of [-1, 1]) rope(A, [[.03 + k * .044, -.46, .03], [.02 + k * .03, -.4, .03], [-.002 + k * .006, -.345, .03]], .015, 7, bg, [.42, .5]);
+      add(A, melt(.004, ell(.016, -.445, .04, .03, .036, .03), ell(.05, -.45, .022, .028, .034, .028)), [-.05, -.49, -.06, .11, -.37, .1], .02, F, HAIR); }
     if (o.stick && s === 1) add(A, melt(.02, cone([0, -.27, .05], [0, -.72, .05], .019, .021), ell(0, -.262, .05, .032, .026, .036)), [-.05, -.77, -.01, .05, -.21, .11], .02, C('#9a6b43'), LEATHER);
   }
 
   // ── Jambes et chaussures. y = 0 au sol
-  for (const s of [-1, 1]) { const A = s < 0 ? 'lR' : 'lL', f0 = -hipY, w = fat ? 1.12 : 1, bare = o.shorts || dress && !robe, sn = o.shorts;
+  for (const s of [-1, 1]) { const A = s < 0 ? 'lR' : 'lL', f0 = -hipY, w = o.fort ? 1.02 : fat ? 1.12 : 1, bare = o.shorts || dress && !robe, sn = o.shorts;
     const up = melt(.04, ell(0, f0 + .062, -.005, .062 * w, .055, .078), ell(s * .004, f0 + .043, .065, .069 * w, .046, .088)), shoe = cut(.02, up, above(f0 + .012)), foot = (x, y, z) => { const t = clamp((z + .03) / .1); return hypot(x - s * .004 * t, z - lerp(-.022, .068, t)) - lerp(.061 * w, .076 * w, t); };
     add(A, shoe, [-.1, f0, -.11, .1, f0 + .14, .18], .0275, SO, sn ? CLOTH : LEATHER); hoop(A, foot, f0 + .015, .015, .004, 24, sn ? C(o.pack || '#e0563c') : dk(SO, .55), CLOTH, { cz: .03, deep: .035 }); add(A, cut(.008, (x, y, z) => foot(x, y, z) + .012, above(f0 + .003), below(f0 + .022)), [-.1, f0 - .01, -.12, .1, f0 + .04, .17], .024, sn ? C(o.pack || '#e0563c') : dk(SO, .55), CLOTH);
     if (sn) { hoop(A, cone([0, f0 + .04, -.005], [0, f0 + .2, -.003], .05, .05), f0 + .125, .02, .012, 20, W, CLOTH);
       for (const [a, y] of [[.098, .083], [.066, .098]]) rope(A, [[-.036, f0 + y - .012, a], [0, f0 + y, a], [.036, f0 + y - .012, a]], .0095, 5, C(o.pack || '#e0563c'), CLOTH); }
     if (bare) add(A, cone([0, -.02, 0], [0, f0 + .07, 0], .058 * (dress ? 1.1 : 1), .046 * (dress ? 1.15 : 1)), [-.08, f0 + .02, -.08, .08, .05, .08], .034, dress ? dk(S, .93) : S, SKIN);
     if (o.shorts) { const sh = cut(.02, cone([0, -.01, 0], [0, -.17, .004], .088, .098), above(-.158)); add(A, sh, [-.12, -.18, -.12, .12, .09, .12], .032, LG, CLOTH); hoop(A, cone([0, -.01, 0], [0, -.17, .004], .088, .098), -.143, .021, .009, 24, dk(LG, 1.08), CLOTH); }
-    else if (!dress || robe) { const tr = cut(.02, cone([0, 0, 0], [0, f0 + .1, .002], .1 * w, .078 * w), above(f0 + .085)); add(A, tr, [-.13, f0 + .06, -.13, .13, .12, .13], .04, LG, CLOTH); hoop(A, cone([0, 0, 0], [0, f0 + .1, .002], .1 * w, .078 * w), f0 + .1, .021, .01, 26, dk(LG, 1.4), CLOTH); }
+    else if (!dress || robe) { const tr = cut(.02, cone([0, 0, 0], [0, f0 + .1, .002], .1 * w, .078 * w), above(f0 + .085)); add(A, tr, [-.13, f0 + .06, -.13, .13, .12, .13], .04, LG, CLOTH); hoop(A, cone([0, 0, 0], [0, f0 + .1, .002], .1 * w, .078 * w), f0 + .1, .021, .01, 26, dk(LG, o.check ? 1.12 : 1.4), CLOTH); }
   }
 
   // ── Assemblage : un maillage par partie du corps, ombres douces calculées dans les creux
-  const at = { head: [0, nY, nZ], torso: [0, 0, 0], aL: [shX, shY, nZ * .6], aR: [-shX, shY, nZ * .6], lL: [fat ? .118 : slim && !robe ? .082 : .098, hipY, .008], lR: [fat ? -.118 : slim && !robe ? -.082 : -.098, hipY, .008] }, g = new THREE.Group(), body = new THREE.Group(), parts = {}; let tris = 0;
+  const at = { head: [0, nY, nZ], torso: [0, 0, 0], aL: [shX, shY, nZ * .6], aR: [-shX, shY, nZ * .6], lL: [o.fort ? .102 : fat ? .118 : slim && !robe ? .082 : .098, hipY, .008], lR: [o.fort ? -.102 : fat ? -.118 : slim && !robe ? -.082 : -.098, hipY, .008] }, g = new THREE.Group(), body = new THREE.Group(), parts = {}; let tris = 0;
   const cv = document.createElement('canvas'); cv.width = cv.height = TX; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const mat = matter(tex);
   const key = keyOf(o, lod), done = kept.get(key), made = {}, meshes = []; if (!done) { kept.set(key, made); live.push(key); } if (!lod) wanted.push(o);
   for (const k of LIMBS) {

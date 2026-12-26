@@ -35,6 +35,7 @@
 </script>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="faience.css">
 </head>
 <body>
 <main id="stage">
@@ -47,7 +48,9 @@
   <div id="note" class="gl" role="status"><b id="nt"></b><span id="nd"></span></div>
   <button id="act" type="button" tabindex="-1"><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12 7.6L3 21l1.9-5.9A8.4 8.4 0 1 1 21 11.5Z"/></svg><svg class="dr" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M4 12h10M10 8l4 4-4 4"/></svg><span id="actl">Parler</span></button>
   <section id="dlg" class="gl" hidden aria-live="polite"><div class="who"><b id="dn"></b><span id="dr"></span></div><p id="ds" lang="scn"></p><p id="df"></p><div id="dc"></div></section>
-  <div class="title"><div><h1>Nostra</h1><p>La Vallée des Temples, Agrigente</p></div><button id="go" type="button" disabled>Amunì!</button></div>
+  <div class="title"><div><h1>Nostra</h1><p>Chapitre 1 : le cahier</p></div><div class="menu"><button id="go" type="button" disabled>Amunì!</button><button id="re" type="button" hidden>Recommencer l’histoire</button><button id="li" type="button">Balade libre</button></div></div>
+  <div id="poche" hidden><button id="pl" class="pj" type="button" aria-label="Ouvrir le cahier"><img src="ui/livre.webp" alt=""><b>0</b></button><span id="ps" class="pj" role="img" aria-label="Dinari"><img src="ui/sou.webp" alt=""><b>15</b></span><span id="pr" class="pj" role="img" aria-label="La radio traduit" hidden><img src="ui/radio.webp" alt=""></span></div>
+  <div id="quete" role="status"><i hidden></i><span></span></div>
   <div id="ride" hidden><canvas id="sicilia" role="img" aria-label="Carte de la Sicile : le van roule d’un lieu à l’autre"></canvas><div><b id="rs" lang="scn"></b><span id="rf"></span></div></div>
   <div id="map" class="gl" hidden><div id="screen"><canvas id="plan" role="img" aria-label="Plan de la vallée en pixel art, d’est en ouest : Junon, Concorde, Hercule, Zeus, Dioscures"></canvas></div><div class="mc" aria-live="polite"><span id="mh"></span><b id="mn"></b><i id="ms" lang="scn"></i></div></div>
   <div class="top">

@@ -1,0 +1,32 @@
+// La voix du joueur. Tout reste sur l'appareil : oreille.js écoute dans un worker, rien n'est envoyé.
+// Le modèle (223 Mo) n'est téléchargé que si le joueur le demande, puis gardé par le navigateur.
+import { W, K, BLEU, FORMES, ITALIEN, simple } from './cahier.js';
+export const POIDS = 223, DOUTE = .7; // zone de doute du son, de -0,7 à 0,7 : on fait répéter (mesurée avec Santo le 26 décembre 2026)
+const OUI = -1, NET = 5; // OUI : le mot attendu peut être battu d'un point ; NET : écart à partir duquel un autre mot est sûr
+export default function voix(contexte) { // contexte() : l'AudioContext du jeu
+  const att = {}; let w = null, st = null, n = 0, sons = null, arret = null;
+  const V = { pret: false, ecoute: false,
+    possible: () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Worker),
+    // déjà téléchargé lors d'une partie précédente ?
+    enCache: async () => { try { const c = await caches.open('nostra-oreille-2'); return (await c.keys()).length >= 9; } catch { return false; } },
+    charger: av => V.pret ? Promise.resolve() : new Promise((ok, non) => { w = new Worker(new URL('./oreille.js', import.meta.url), { type: 'module' }); w.onerror = e => non(Error(e.message || 'worker')); w.onmessage = ({ data: d }) => { if ('av' in d) return av(d.av, d.prep); if (d.pret) return fetch(new URL('./sons.json', import.meta.url)).then(r => r.json()).then(s => { sons = s; V.pret = true; ok(); }, non); if (att[d.id]) { att[d.id](d); delete att[d.id]; } else if (d.err) non(Error(d.err)); }; w.postMessage({ charger: true }); }),
+    abandonner: () => { if (w) w.terminate(); w = null; V.pret = false; },
+    ouvrir: async () => { if (!st || st.getAudioTracks()[0].readyState !== 'live') st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } }); return st; },
+    fermer: () => { if (st) st.getTracks().forEach(t => t.stop()); st = null; },
+    stop: () => arret && arret(),
+    // Enregistre jusqu'au silence ; rend le mot découpé, à 16 kHz, ou null si rien n'a été dit
+    capter: async niveau => { if (window.__son) return window.__son(); await V.ouvrir(); const ac = contexte(); await ac.resume(); const src = ac.createMediaStreamSource(st), pr = ac.createScriptProcessor(2048, 1, 1), sr = ac.sampleRate, L = 2048 / sr, B = []; let fond = 1, a = -1, z = -1;
+      await new Promise(ok => { arret = ok; pr.onaudioprocess = e => { const x = new Float32Array(e.inputBuffer.getChannelData(0)); B.push(x); let s = 0; for (const v of x) s += v * v; const r = Math.sqrt(s / x.length), i = B.length - 1, t = i * L; if (t < .1) return; if (a < 0) fond = Math.min(fond, r); niveau(Math.min(1, r * 9)); if (r > Math.max(.008, fond * 3)) { if (a < 0) a = i; z = i; } if ((a >= 0 && (i - z) * L > .6) || (a < 0 && t > 4) || t > 5) ok(); }; src.connect(pr); pr.connect(ac.destination); });
+      arret = null; pr.onaudioprocess = null; src.disconnect(); pr.disconnect(); if (a < 0 || (z - a) * L < .05) return null; const d = Math.max(0, a - Math.ceil(.22 / L)), f = Math.min(B.length, z + 1 + Math.ceil(.25 / L)), y = new Float32Array((f - d) * 2048); for (let i = d; i < f; i++) y.set(B[i], (i - d) * 2048);
+      const m = Math.round(y.length * 16000 / sr), o = new OfflineAudioContext(1, m, 16000), b = o.createBuffer(1, y.length, sr); b.copyToChannel(y, 0); const q = o.createBufferSource(); q.buffer = b; q.connect(o.destination); q.start(); return new Float32Array((await o.startRendering()).getChannelData(0)); },
+    // k : mot attendu ; choix4 : les quatre mots affichés, sinon null. Rend { v: 'oui' | 'choix' | 'italien' | 'doute' | 'non', m: mot compris, son: note du ddr ou du tr, ou null }
+    comprendre: async (x, k, choix4) => { const c = {}; if (choix4) for (const m of choix4) { const e = K.find(q => W[q][0] === m); c[m] = e ? FORMES[e].split(' ') : [simple(m)]; } else { for (const q of K) c[W[q][0]] = FORMES[q].split(' '); for (const m of W[k][4]) c[m] ??= [simple(m)]; } if (ITALIEN[k]) c['§'] = ITALIEN[k].split(' ');
+      const b = BLEU[k], r = window.__oreille ? window.__oreille(k, c) : await new Promise((ok, non) => { const id = ++n; att[id] = d => d.err ? non(Error(d.err)) : ok(d); w.postMessage({ id, x, mots: c, tr: b && b.slice(1) }); });
+      const vise = W[k][0], l = Object.entries(r.sc).sort((p, q) => q[1] - p[1]), [m, s] = l[0], ec = r.sc[vise] - Math.max(...l.filter(e => e[0] !== vise).map(e => e[1])); let d;
+      if (choix4) { const q = l.filter(e => e[0] !== '§'); d = { m: q[0][0], v: q[0][1] - q[1][1] < 1 ? 'doute' : 'choix' }; } else d = { m, v: ec >= OUI ? 'oui' : m === '§' ? 'italien' : s - r.sc[vise] >= NET ? 'non' : 'doute' };
+      if (m === '§' && d.v !== 'choix') d.it = ITALIEN[k].split(' ')[0]; if (d.v === 'oui') d.m = vise; d.son = b && d.m === vise ? r.note ?? V.noter(b[0], r.f) : null; d.ms = r.ms; return d; },
+    noter: (g, f) => { const s = sons[g]; let r = s.b; for (let i = 0; i < f.length; i++) r += (f[i] - s.mu[i]) * s.is[i] * s.w[i]; return r; },
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { V.stop(); V.fermer(); } });
+  return V;
+}

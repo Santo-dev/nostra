@@ -1,0 +1,3 @@
+Modèle vocal : Omnilingual ASR CTC 300M v2, Meta, licence Apache 2.0 (github.com/facebookresearch/omnilingual-asr).
+Export ONNX : k2-fsa/sherpa-onnx, Apache 2.0. Modifié pour Nostra : 4 bits, sortie réduite à 46 lettres, découpé en 9 modules WebAssembly qui ne contiennent que des données.
+Moteur : ONNX Runtime Web 1.29.0, Microsoft, licence MIT.
