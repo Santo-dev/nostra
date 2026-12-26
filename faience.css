@@ -159,3 +159,4 @@ body::before,body::after{display:none}body{background:#1f4fa8 url("data:image/sv
 
 #df.geste{color:var(--cob);font-weight:600}
 #jeu .mots .fiche .t b{color:var(--cob)}
+@media(orientation:portrait) and (max-height:700px){.ch:has(span){min-height:58px;padding:4px 16px 9px}}

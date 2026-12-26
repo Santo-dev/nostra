@@ -27,7 +27,7 @@ export default function chapitre(H) {
     cherche: ['raona', 'Montre ta clé à quelqu’un de la rue', () => ['vic', P2(npc('vicenza'))]], entre: ['raona', 'Entre dans la maison', () => ['porte']],
     fouille: ['raona', 'Fouille la salle à manger', () => ['porte']], montre: ['raona', 'Montre le cahier à la voisine', () => ['vic', P2(npc('vicenza'))]],
     gino: ['raona', 'Trouve « Gino », Via Francesco Crispi', () => ['g59', P2(npc('gino'))]], suis: ['raona', 'Suis zio Gino jusqu’au bar', () => [null, P2(npc('gino'))]],
-    visite: ['raona', 'Retourne voir Donna Vicenza : tu la comprends, maintenant', () => ['vic', P2(npc('vicenza'))]], place: ['raona', 'Va écouter Zu Pè, sur la place', () => ['pz', P2(npc('pe'))]],
+    visite: ['raona', 'Retourne voir Donna Vicenza', () => ['vic', P2(npc('vicenza'))]], place: ['raona', 'Va écouter Zu Pè, sur la place', () => ['pz', P2(npc('pe'))]],
     pars: ['raona', 'Pars pour la Vallée avec Giusy', () => ['van', [3, 57]]], rosa: ['valle', 'Va voir Nonna Rosa', () => [null, P2(npc('rosa'))]], tanu: ['valle', 'Avance vers les temples', () => [null, P2(npc('tanu'))]],
     mots: ['valle', () => { const l = [['stiddra', 'Turiddu'], ['petra', 'Rusiddra']].filter(q => !E.st[q[0]]); return `Trouve ${l.map(q => `« ${q[0]} » avec ${q[1]}`).join(', puis ')}`; }, () => [null, P2(npc(E.st.stiddra ? 'rusidda' : 'turiddu'))]],
     ninu: ['valle', 'Bats Zu Ninu, le maître', () => [null, P2(npc('ninu'))]], retour: ['raona', 'Raconte tout à zio Gino, chez lui', () => ['g59', P2(npc('gino'))]],

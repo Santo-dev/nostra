@@ -58,3 +58,9 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Environ 1 million de triangles affichés au maximum, ombres comprises (téléphone).
 - Ne pas reproduire la statue « Icaro caduto » d'Igor Mitoraj, ni celle de la place d'Aragona, ni les vrais tableaux de l'église, ni le vrai mineur de la place du jumelage (œuvre d'un sculpteur ; le cadre, lui, est fidèle) : le jeu a ses propres créations. Pas de logo de marque sur le van.
 - Dépôt public : ne pas y mettre de photos personnelles, d'adresse précise ni de coordonnées GPS.
+
+### Avant la radio, après la radio (26 décembre 2026)
+- Avant la radio (`CH.muet`), rien n'est traduit, mais chaque réplique décrit le geste : dans `dis`, un texte français qui commence par `*` s'affiche en bleu.
+- `regler` (duel.js) : explication, test de niveau en trois phrases, résultat modifiable, puis la station.
+- Étapes `visite` (Donna Vicenza, mot « matri ») et `place` (Zu Pè et Don Cicciu, mot « pensu ») entre la radio et le départ.
+- Bar : la vue y est bornée, donc `yaw` l'est aussi. Garder 60 cm de passage entre les meubles. `tests/bar.py` vérifie qu'on ressort de partout.
