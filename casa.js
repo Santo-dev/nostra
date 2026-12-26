@@ -7,7 +7,7 @@ export const CASA_REG = [G('hall', -4.3, -.05, -2.2, 2.2), G('bagnu', -7.4, -4.5
 export const CASA_KEYS = new Set(CASA_REG.map(r => r.k));
 // caméra de chaque pièce : centre, direction de départ, distance (à la verticale, à l'horizontale), inclinaison
 export const ROOMS = { hall: { c: [-2.5, 0], yaw: Math.PI / 2, d: [10.4, 9], p: .5 }, bagnu: { c: [-6, -.9], yaw: Math.PI / 2, d: [8.6, 7.6], p: .56 }, cucina: { c: [-2.7, -5.2], yaw: 0, d: [12.4, 10.5], p: .62 }, sala: { c: [-2.7, 5.2], yaw: Math.PI, d: [12.4, 10.5], p: .58 } };
-export const DOOR_IN = { t: 'A casa d’i catananni', f: 'casa', casa: true, p: [-25.2, -21.6], i: [-25.2, -21.6], l: [-25.98, -21.6], o: [1, 0], w: .85, h: 2.1, r: 1.5 };
+export const DOOR_IN = { t: 'A casa', f: 'casa', casa: true, p: [-25.2, -21.6], i: [-25.2, -21.6], l: [-25.98, -21.6], o: [1, 0], w: .85, h: 2.1, r: 1.5 };
 export const DOOR_OUT = { t: 'Fora', room: 'hall', casa: true, out: true, p: [OX - .55, OZ + .7], i: [OX - .55, OZ + .7], l: [OX - .05, OZ + .7], o: [-1, 0], w: .9, h: 0, r: 1.15 };
 
 // Passages d'une pièce à l'autre, signalés des deux côtés par la lumière au sol et le nom de la pièce. On passe en marchant.
