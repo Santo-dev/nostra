@@ -3,7 +3,7 @@
 Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le site est servi tel quel par GitHub Pages depuis `main` : pas de compilation, pousser sur `main` met le jeu à jour.
 
 ## Fichiers
-- `index.html` : structure de la page. `style.css` : interface. `fonts.css` et `fonts/` : polices locales.
+- `index.html` : structure de la page. `style.css` : placement ; `faience.css` : habillage. `fonts.css` et `fonts/` : polices locales.
 - `game.js` : tout le jeu, dans l'ordre : outils (`Build`, `patch`), vallée, habitants de la vallée (`PEOPLE`), Aragona (`buildRaona`, `buildChiesa`, `PEOPLE_A`, `REG`), jeu (ambiances `MOODS`, rendu, musique, commandes, dialogues, entrées `DOORS`, plan, carte du trajet `RIDE`, caméra, boucle).
 - `personnages.js` : fabrique des personnages (`makePerson`, `animPerson`, `setFace`, `seated`, version légère `detail`). `personnages/*.bin` : leurs formes calculées à l'avance par ce même code (`python3 tools/personnages.py`), pour que le jeu s'ouvre vite. Aucun modèle 3D extérieur.
 - `crispi.js` : Via Francesco Crispi (`buildCrispi`, `slopeCrispi`) ; Via Vittoria Colonna, côté sud en ruine d'après les vidéos de Santo (`buildCrollo`) et maison ocre du côté nord (`buildOcra`). Reçoit les outils de `buildRaona` dans `KIT`.
@@ -12,6 +12,16 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - `entrata.js` : bas de Via Roma (`buildEntrata` : palmiers, place du jumelage avec La Louvière `GEMMA`, rue fermée à `FINE` par la préparation de la fête de la saucisse) et placette à l'entrée de Via Francesco Crispi (`buildSlargo`, `SLARGO` : pavé clair, bougainvilliers, fontaine, panneaux, ampoules).
 - `sw.js` : jeu hors connexion. Changer `CACHE` quand un fichier de `vendor/`, `fonts/`, `icons/` ou `personnages/` change. Tout nouveau fichier doit être ajouté à `FILES`.
 - `tests/check.py` : à lancer avant chaque envoi (`pip install playwright && playwright install chromium`, puis `python3 tests/check.py`).
+
+## Chapitre 1 (ajouté le 26 décembre 2026)
+- `chapitre.js` : l'histoire. `ORDRE` et `ETAPES` (but affiché, endroit à rejoindre), scènes, zio Gino qui guide (`guider`), signes au-dessus des têtes, sauvegarde (`localStorage`, clé `nostra-ch1`), écran d'accueil. `N` et `A` : carrefours d'Aragona, pour la flèche et pour les déplacements. Balade libre : `E.libre`, tout est traduit, sans histoire.
+- `duel.js` : duels, cahier, fiches de mots, réglage de la radio, leçon du « ddr ». `plateau.js`, `carreaux.js`, `objets.js` : la 3D du duel. **Un seul moteur 3D** : le duel emprunte celui du jeu (`figer`, `photoMonde`, `reprendre` dans `game.js`). Le décor est une photo prise en direct (`SPOTS`, `decorDuel`).
+- `cahier.js` : les douze mots, le poème, les graphies acceptées. `voix.js` et `oreille.js` : la dictée, facultative (223 Mo dans `voix/m00` à `m08.wasm`, absents du dépôt pour l'instant ; sans eux, le jeu se joue au clavier).
+- `musique.js` : quel air à quel endroit (`LIEUX`), fondus, niveaux égalisés (`DB`). `airs.js`, `moteur.js` : les airs siciliens. `musiques.imposer(id)` pour une scène, `liberer()` ensuite. « Mi votu e mi rivotu » : seulement les moments émouvants.
+- `faience.css` : tout l'habillage. **Règle de Santo : tout est en faïence, avec Lilita One et Baloo 2 ; rien ne doit rappeler le style de ses artefacts.**
+- `CH` (`game.js`) : ce que l'histoire change au jeu. `CH.muet` = avant la radio, rien n'est traduit. `CH.scene` = scène en cours, commandes bloquées. `n.hors` = habitant absent, `n.va` = habitant conduit par l'histoire.
+- Au-dessus d'une tête : rien pour une discussion, « ! » pour un duel, un **soleil de céramique** qui flotte pour un maître (pas de couronne).
+- `python3 tests/chapitre.py` joue toute l'histoire ; à lancer avec `tests/check.py`. Dans les tests, `window.__direct = 1` saute l'histoire.
 
 ## Repères
 - Vallée : -z = ouest, -x = sud (mer). Aragona : -z = nord, +x = est. `AR` = on est à Aragona, `inChurch` = dans l'église.

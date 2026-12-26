@@ -31,7 +31,7 @@ export default function plateau({ THREE, R3, fabrique, allures, calque, calme })
   function size(w, h) { toile(w, h); const k = Math.min(D, KM); R3.setPixelRatio(1); R3.setSize(w * k | 0, h * k | 0, false); RT.setSize(w * k | 0, h * k | 0); }
   function frame() { const v = VUES[vue]; cam.aspect = W / H; decaler(); cam.position.set(0, v.h, v.d); cam.lookAt(0, v.h - TILT * 10, v.d - 10); cam.updateMatrixWorld(); }
   // À l'horizontale, les personnages glissent vers la gauche : l'interface est à droite. Jamais pendant que le mur de faïence couvre l'écran
-  let dec = 0; const decaler = (v = dec) => { dec = v; if (dec) cam.setViewOffset(W, H, W * .2 * dec, 0, W, H); else { cam.clearViewOffset(); cam.updateProjectionMatrix(); } };
+  let dec = 0; const decaler = (v = dec) => { dec = v; if (dec) cam.setViewOffset(W, H, W * .2 * dec, -H * .1 * dec, W, H); else { cam.clearViewOffset(); cam.updateProjectionMatrix(); } };
   // x, z : place ; h : direction ; fx : décalages d'animation ajoutés par-dessus la pose
   const acteur = id => { if (P[id]) return P[id]; const p = makePerson(allures[id]); p.id = id; p.x = p.z = 0; p.fx = { x: 0, y: 0, z: 0, rx: 0, rz: 0, ry: 0, s: 0, arm: 0, sq: 1 }; p.g.visible = false; scene.add(p.g); return P[id] = p; };
   const poser = (v, liste) => { vue = v; frame(); sol.position.y = v === 'duel' ? -.06 : 0; for (const k of Object.keys(signes)) signe(k, null); for (const k in P) P[k].g.visible = false; for (const [id, x, z, h] of liste) { const p = acteur(id); Object.assign(p, { x, z, h, speed: 0 }); Object.assign(p.fx, { x: 0, y: 0, z: 0, rx: 0, rz: 0, ry: 0, s: 0, arm: 0, sq: 1 }); p.g.visible = true; setFace(p, 'neutre'); } };
