@@ -81,3 +81,6 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - `makeTaxi` et `makeGoat` servent aussi au jeu. Appelés depuis l'ouverture, ils ne touchent pas à `seed` : le village se construit pendant ce temps.
 - Le visage du héros : `tete(expression, durée)` dans `chapitre.js`, puis neutre.
 - `tests/ronde.py` : photos de contrôle partout où l'on marche, en planches par zone.
+
+## Regard neuf (demande de Santo, 27 décembre 2026)
+Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/regard` photographie chaque plan sans légende, puis un agent qui n'a rien construit regarde seulement ces images. Il dit ce qu'il ne reconnaît pas, ce qui dépasse, flotte, traverse, est à l'envers ou ne pourrait pas fonctionner en vrai. On compare à la liste `PLANS` du fichier (que l'agent ne voit jamais), on corrige, on repasse. Santo ne doit pas être le premier à voir ces défauts. Une nouvelle scène = une ligne de plus dans `PLANS`.
