@@ -84,3 +84,8 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 
 ## Regard neuf (demande de Santo, 27 décembre 2026)
 Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/regard` photographie chaque plan sans légende, puis un agent qui n'a rien construit regarde seulement ces images. Il dit ce qu'il ne reconnaît pas, ce qui dépasse, flotte, traverse, est à l'envers ou ne pourrait pas fonctionner en vrai. On compare à la liste `PLANS` du fichier (que l'agent ne voit jamais), on corrige, on repasse. Santo ne doit pas être le premier à voir ces défauts. Une nouvelle scène = une ligne de plus dans `PLANS`.
+
+## La clé et les conversations (27 décembre 2026, au soir)
+- **La maison s'ouvre une seule fois avec la clé de Nonna** : `CH.clef` (`chapitre.js`) lance `OUV.serrure` (`ouverture.js`, plan `porte`), puis on entre et une poussière d'or mène au buffet (`dorer`). Ensuite, on entre en marchant comme avant. La vraie façade n'est pas modifiée : la porte de bois et sa serrure n'existent que dans cette scène.
+- **Aucun mur ne doit s'effacer pendant une scène ou une conversation** (règle de Santo). En conversation, `vueLibre` (`game.js`) cherche dans la rue une place d'où l'on voit les deux personnes, et la caméra y va d'un coup. L'effacement (`uCut`) ne reste que pour la marche. Une scène importante se joue dans un décor à part, avec de vrais murs pleins.
+- Avant le premier plan d'une scène, l'horloge des plans n'avance pas : `attends` utilise alors une vraie minuterie. Tester une scène sans `__vite`, sinon ce genre de blocage ne se voit pas.

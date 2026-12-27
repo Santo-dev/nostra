@@ -28,6 +28,13 @@ PLANS = [ # (geste, ce que l'image est censée montrer)
     (F(6) + "O.vue.cadre('chevre');O.vue.chevres=0;O.vue.baisse=true;" + F(.6) + "O.vue.v=0;" + F(2), "le taxi arrêté, une chèvre debout sur le capot renifle le gâteau"),
     ("O.vue.saute=O.vue.chevres;O.vue.cadre('toit');O.vue.v=1;" + F(3.4), "la chèvre est sur le toit et mange le bouquet ; un berger court derrière"),
     ("O.vue.arrivee();" + F(5), "le taxi, de dos, arrive devant Aragona, village en terrasses sur une colline"),
+    ("O.essai('porte');" + F(4), "un garçon, une vieille clé à la main, devant une porte à rideau de fils"),
+    ("O.vue.pres();O.vue.ecart=O.vue.ecartV=1;" + F(.6), "de près : la clé approche d'une vieille serrure de laiton"),
+    ("O.vue.entre=1;" + F(1.5), "la main tient la clé enfoncée dans la serrure"),
+    ("O.vue.cranV=3.14;O.vue.lueurV=.3;O.vue.essor=0;" + F(1.2), "la clé a tourné, une lumière d'or jaillit de la serrure"),
+    ("O.vue.recule();O.vue.lueurV=1;" + F(3), "la porte entière, bordée de lumière"),
+    ("O.vue.dedans();O.vue.ouvreV=1;" + F(1.6), "vu de l'intérieur, sombre : la porte s'ouvre, le soleil entre"),
+    ("O.vue.ecartV=1;" + F(3), "le garçon sur le seuil, dans la lumière"),
 ]
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])

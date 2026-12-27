@@ -30,7 +30,7 @@ JOUE = r"""(async()=>{const n=nostra,C=n.CHAP,L=[],D=C.D,log=x=>{if(L.at(-1)!==x
         continue}
       if(C.CH.scene||n.dialog||n.trip)continue; const N=i=>C.npc(i);
       if(E.etape==='cherche'||E.etape==='montre'){if(n.room){n.casaOut();continue}go(-34,-9);C.parler('vicenza')}
-      else if(E.etape==='entre')n.casaIn(); else if(E.etape==='fouille'){if(n.room!=='sala'){n.casaRoom('sala');go(395.4,405.5);continue}C.trouver()}
+      else if(E.etape==='entre')C.CH.clef(); else if(E.etape==='fouille'){if(n.room!=='sala'){n.casaRoom('sala');go(395.4,405.5);continue}C.trouver()}
       else if(E.etape==='gino'){go(-34,-34);C.parler('gino')} else if(E.etape==='suis'){const q=N('gino');const d=Math.hypot(q.pos.x-n.hero.pos.x,q.pos.z-n.hero.pos.z);if(d>3)go(q.pos.x-1,q.pos.z);}
       else if(E.etape==='visite'){go(-34,-9);C.parler('vicenza')} else if(E.etape==='place'){go(6.6,-57);C.parler('pe')} else if(E.etape==='pars'){go(.6,57);n.board()} else if(E.etape==='rosa'){if(n.place!=='valle')continue;go(.8,72);C.parler('rosa')} else if(E.etape==='tanu')go(N('tanu').pos.x,N('tanu').pos.z+7);
       else if(E.etape==='mots'){C.parler(E.st.stiddra?'rusidda':'turiddu')} else if(E.etape==='ninu')go(N('ninu').pos.x-1,N('ninu').pos.z+4); else if(E.etape==='retour'){if(n.place!=='raona'){n.go('raona');continue}go(-34,-34);C.parler('gino')}

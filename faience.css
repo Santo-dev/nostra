@@ -181,3 +181,4 @@ body::before,body::after{display:none}body{background:#1f4fa8 url("data:image/sv
 .ouverture #jeu .pan.lettre::before{background:rgba(18,36,84,.42)}
 #jeu .ov-passe:disabled{filter:grayscale(1) brightness(.8);opacity:.45;cursor:default}
 #jeu #ouv .bas.moi .sc{font-size:21px;line-height:1.28;color:var(--enc)}#jeu #ouv .bas.moi .fr{display:none}#jeu #ouv .bas.moi .nom{--p:url(ui/plaque_corail.webp)}#jeu #ouv .bulle{padding-right:62px}
+.ouverture #tags,.ouverture #zone,.ouverture #act,.ouverture #note{visibility:hidden!important}
