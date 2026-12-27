@@ -16,7 +16,7 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 ## Chapitre 1 (ajouté le 26 décembre 2026)
 - `chapitre.js` : l'histoire. `ORDRE` et `ETAPES` (but affiché, endroit à rejoindre), scènes, zio Gino qui guide (`guider`), signes au-dessus des têtes, sauvegarde (`localStorage`, clé `nostra-ch1`), écran d'accueil. `N` et `A` : carrefours d'Aragona, pour la flèche et pour les déplacements. Balade libre : `E.libre`, tout est traduit, sans histoire.
 - `duel.js` : duels, cahier, fiches de mots, réglage de la radio, leçon du « ddr ». `plateau.js`, `carreaux.js`, `objets.js` : la 3D du duel. **Un seul moteur 3D** : le duel emprunte celui du jeu (`figer`, `photoMonde`, `reprendre` dans `game.js`). Le décor est une photo prise en direct (`SPOTS`, `decorDuel`).
-- `cahier.js` : les douze mots, le poème, les graphies acceptées. `voix.js` et `oreille.js` : la dictée, facultative (223 Mo dans `voix/m00` à `m08.wasm`, absents du dépôt pour l'instant ; sans eux, le jeu se joue au clavier).
+- `cahier.js` : les douze mots, le poème, les graphies acceptées. `voix.js` et `oreille.js` : la dictée, facultative (223 Mo dans `voix/m00` à `m08.wasm`).
 - `musique.js` : quel air à quel endroit (`LIEUX`), fondus, niveaux égalisés (`DB`). `airs.js`, `moteur.js` : les airs siciliens. `musiques.imposer(id)` pour une scène, `liberer()` ensuite. « Mi votu e mi rivotu » : seulement les moments émouvants.
 - `faience.css` : tout l'habillage. **Règle de Santo : tout est en faïence, avec Lilita One et Baloo 2 ; rien ne doit rappeler le style de ses artefacts.**
 - `CH` (`game.js`) : ce que l'histoire change au jeu. `CH.muet` = avant la radio, rien n'est traduit. `CH.scene` = scène en cours, commandes bloquées. `n.hors` = habitant absent, `n.va` = habitant conduit par l'histoire.
@@ -68,4 +68,4 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Voix : un morceau raté est redemandé, les morceaux reçus restent en cache, et un échec laisse le joueur dans la leçon avec « Réessayer ». `nostra-voix` (localStorage) signale un chargement coupé par la mort de la page.
 - Cahier : vieux cuir, pages jaunies. Icônes d'objets : `python3 tools/icone.py livre`.
 - Musique : seulement les airs d'`airs.js` ; `leggera` ne se joue plus.
-- Voix absente du dépôt (223 Mo, à décider avec Santo) : `V.fichiers()` le détecte et la leçon se fait à voix haute, sans micro.
+- Voix dans le dépôt depuis le 27 décembre 2026, à la demande de Santo : `voix/m00` à `m08.wasm` (223 Mo) et `vendor/ort/`. Téléchargée seulement si le joueur accepte ; hors de la liste de `sw.js`. Ne pas la modifier sans raison : chaque version alourdit le dépôt pour toujours. Si les fichiers manquent, `V.fichiers()` le détecte.
