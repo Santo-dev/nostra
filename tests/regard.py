@@ -36,14 +36,42 @@ PLANS = [ # (geste, ce que l'image est censée montrer)
     ("O.vue.dedans();O.vue.ouvreV=1;" + F(1.6), "vu de l'intérieur, sombre : la porte s'ouvre, le soleil entre"),
     ("O.vue.ecartV=1;" + F(3), "le garçon sur le seuil, dans la lumière"),
 ]
+T = lambda n: f'for(let i=0;i<{round(n * 20)};i++)N.step(.05);'
+SV = "C.CH.passe=true;C.CH.scene=true;st.classList.add('passe');"
+RAONA = [ # les scènes d'Aragona (raona.js), jouées dans le vrai village
+    ("go(-34,-9);C.CH.scene=true;C.RN.vent();window.V0=1;" , "", ""), # lancement du vent, pas de photo
+    (T(1.1), "des feuilles manuscrites s'envolent d'un cahier, un garçon surpris, une vieille dame assise", "x"),
+    (T(1), "les feuilles montent au-dessus des toits", "x"),
+    (T(3) + "C.CH.scene=false;C.CH.cam=null;E.vent=true;E.pages={};go(35.6,-86.2,-.5);" + T(1), "une page lumineuse, par terre, sur une terrasse carrelée face à la campagne", "x"),
+    ("go(-.9,-107.4,.1);" + T(1), "une page lumineuse dans une rue en escalier", "x"),
+    ("go(-4.4,76.4,.8);" + T(1), "une page lumineuse sur une petite place, près de la statue d'un mineur", "x"),
+    (SV + "window.S=C.RN.monter();Object.assign(S,{mode:'boit',t:0});S.fM.visible=S.fR.visible=S.fC.visible=false;C.RN.cadre('place');" + T(1), "autrefois : une fontaine qui coule devant une église, une jeune femme boit, un jeune homme écrit sur une chaise, un enfant regarde", "x"),
+    ("S.mode='ecrit';C.RN.cadre('ecrit');" + T(1), "un jeune homme à casquette écrit dans un cahier, assis", "x"),
+    ("S.mode='boit';S.t=2.4;C.RN.cadre('boit');" + T(.3), "une jeune femme boit de l'eau dans ses mains", "x"),
+    ("S.mode='fleur';S.fM.visible=true;S.gi.h=Math.PI+1.75;C.RN.cadre('deux');" + T(1), "il cache une fleur, elle se retourne", "x"),
+    ("S.fM.visible=false;S.fR.visible=true;C.RN.cadre('fleur');" + T(1), "une fleur posée au bord de la fontaine", "x"),
+    ("S.fR.visible=false;S.fC.visible=true;S.mode='rit';S.gi.h=-.5;C.RN.cadre('cheveux');" + T(1), "la jeune femme porte la fleur dans ses cheveux", "x"),
+    ("S.mode='part';S.gi.pos.set(17.3,3,-67.3);S.gi.h=1.3;S.gi.va=()=>1.5;S.fr.pos.set(15.3,3,-67.6);S.fr.h=1.5;S.fr.va=()=>2.2;C.RN.cadre('part');" + T(1), "elle s'en va, il la suit avec son cahier", "x"),
+    ("C.RN.demonter();C.CH.passe=C.CH.scene=false;C.CH.cam=null;st.classList.remove('passe');go(.45,-26.6);E.pip=2;C.CH.cam=C.npc('pippina').d.vue[port];C.CH.scene=true;N.hero.want=-2.1;C.RN.glisser(.12);" + T(2.6), "une femme à son balcon descend un panier au bout d'une corde", "x"),
+    ("C.CH.scene=false;C.CH.cam=null;go(11.2,-103.1);N.hero.h=2.6;C.CH.cam=C.npc('angilu').d.vue[port];C.CH.scene=true;" + T(1), "un garçon parle à un curé, dans une église", "x"),
+    ("go(13.85,-104.15);N.hero.h=2.45;C.RN.geste=1;N.RA_.mine.visible=true;C.CH.cam=port?[[13,5,-100.9],[14.3,4.1,-105.3]]:[[12.7,5.5,-100.2],[14.35,4.1,-105.1]];" + T(1), "il regarde des cierges allumés", "x"),
+]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=__import__("os").environ.get("CHROME") or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     for sens, (w, h) in {'v': (430, 860), 'h': (1000, 480)}.items():
         g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1.5); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
         g.evaluate("window.O=nostra.OUV;for(const c of ['.title','.top'])document.querySelector(c).style.display='none';Promise.all(['700 60px Caveat','54px \"Lilita One\"','800 24px \"Baloo 2\"'].map(f=>document.fonts.load(f)))"); g.wait_for_timeout(1500)
-        for i, (geste, _) in enumerate(PLANS, 1): g.evaluate('void 0;' + geste + 'nostra.render()'); g.screenshot(path=str(OUT / f'{i:02d}{sens}.jpg'), type='jpeg', quality=88)
+        for i, (geste, _) in enumerate([] if '--raona' in sys.argv else PLANS, 1): g.evaluate('void 0;' + geste + 'nostra.render()'); g.screenshot(path=str(OUT / f'{i:02d}{sens}.jpg'), type='jpeg', quality=88)
+        g.close()
+        g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1.5); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1;window.__direct=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
+        g.evaluate("nostra.readyA.then(()=>{window.N=nostra;window.C=N.CHAP;window.E=C.E;window.st=document.getElementById('stage');window.port=innerWidth<innerHeight?0:1;N.start();N.go('raona');E.etape='pars';E.st={tia:1};C.placer();window.go=(x,z,a)=>{N.hero.want=null;C.RN.geste=0;N.set({x,z,yaw:a??N.yawNow})}})"); g.wait_for_timeout(500); g.add_style_tag(content='#stage>:not(#c){visibility:hidden!important}')
+        for i, (geste, _, photo) in enumerate(RAONA):
+            g.evaluate('void 0;' + geste + 'N.render()')
+            if i == 0: g.wait_for_timeout(650)
+            if photo: g.screenshot(path=str(OUT / f'r{i:02d}{sens}.jpg'), type='jpeg', quality=88)
         g.close()
     b.close()
 if '--attendu' in sys.argv:
     for i, (_, t) in enumerate(PLANS, 1): print(f'{i:02d}', t)
+    for i, (_, t, x) in enumerate(RAONA): x and print(f'r{i:02d}', t)
 print('regard :', 2 * len(PLANS), 'photos dans', OUT)
