@@ -17,13 +17,14 @@ return {shot(){if(n.RIDE.on)return;if(CH.duel&&C.D.scene){C.D.P.draw()}else if(!
  etat(){return {e:C.E.etape,st:Object.keys(C.E.st).join(),scene:CH.scene,dlg:!document.getElementById('dlg').hidden,ds:document.getElementById('ds').textContent,pan:(document.querySelector('#jeu .pan')||{}).className,q:document.querySelector('#quete span').textContent,qon:document.getElementById('quete').className,pos:[n.hero.pos.x.toFixed(1),n.hero.pos.z.toFixed(1)],room:n.room,air:C.musiques.air}},
  async jusque(f,ms=20000){const t=Date.now();while(Date.now()-t<ms){if(eval(f))return true;await w(30)}return false}}})();
 """
-VOIX = r"""window.__son=async()=>new Float32Array(1600);window.__n=0;window.__oreille=(k,c)=>{const sc={};for(const m in c)sc[m]=-20;window.__n++;const v=nostra.CHAP.D.G?nostra.CHAP.E:null;const W={suli:'suli',mari:'mari',hiuri:'hiuri',arvulu:'àrvulu',tia:'tia',occhi:'occhi',pensu:'pensu',aspettu:'aspettu',beddru:'beddru',matri:'matri',stiddra:'stiddra',petra:'petra'};sc[W[k]]=-1;return {sc,note:[2,2,.1,-2,2][window.__n%5],ms:1000}};"""
-JOUE = r"""(async()=>{const n=nostra,C=n.CHAP,L=[],D=C.D,log=x=>{if(L.at(-1)!==x)L.push(x)};const W={suli:'suli',mari:'mari',hiuri:'hiuri',arvulu:'arvulu',tia:'tia',occhi:'occhi',pensu:'pensu',aspettu:'aspettu',beddru:'beddru',matri:'matri',stiddra:'stiddra',petra:'petra'};let t0=Date.now(),der='',vu=Date.now(),duels=0,pts=[];
-    const go=(x,z)=>{n.hero.pos.x=x;n.hero.pos.z=z};let occ=0,mode=0,k0=null;
-    while(Date.now()-t0<95000){await PIL.w(25);const E=C.E,G=D.G,U=document.querySelector('#jeu .ui');log(E.etape+(C.CH.scene?'*':''));if(E.etape==='fin')break;
+VOIX = r"""window.__son=async()=>new Float32Array(1600);window.__n=0;window.__oreille=(k,c)=>{const sc={};for(const m in c)sc[m]=-20;window.__n++;const v=nostra.CHAP.D.G?nostra.CHAP.E:null;sc[nostra.CHAP.D.W[k][0]]=-1;return {sc,note:[2,2,.1,-2,2][window.__n%5],ms:1000}};"""
+JOUE = r"""(async()=>{const n=nostra,C=n.CHAP,L=[],D=C.D,log=x=>{if(L.at(-1)!==x)L.push(x)};const W=Object.fromEntries(D.W?Object.keys(D.W).map(k=>[k,D.W[k][0].normalize('NFD').replace(/[\u0300-\u036f]/g,'')]):[]);let t0=Date.now(),der='',vu=Date.now(),duels=0,pts=[];
+    const go=(x,z)=>{n.hero.pos.x=x;n.hero.pos.z=z};let occ=0,mode=0,k0=null;const LIBRE=['pippina','carmelina','pippina','tanina','calorio','rusalia',1,1,'vicenza','pe','cicciu','pippina','carmelina','tanina','rusalia','nzulu','nzulu'];
+    while(Date.now()-t0<170000){await PIL.w(25);const E=C.E,G=D.G,U=document.querySelector('#jeu .ui');log(E.etape+(C.CH.scene?'*':''));if(E.etape==='fin')break;
       if(E.etape+JSON.stringify(E.st)+(G?G.i:'')!==der){der=E.etape+JSON.stringify(E.st)+(G?G.i:'');vu=Date.now()} if(Date.now()-vu>14000){L.push('BLOQUÉ');break}
       if(D.scene){ if(!G){const c=U.querySelector('[data-y]');if(c)c.click();continue} const q=U.querySelector('.att');
-        if(q){const c=q.querySelectorAll('.carte');c[c[2].disabled?1:2].click();continue}
+        if(q){[...q.querySelectorAll('.carte:not([disabled])')].at(-1).click();continue}
+        {const c=[...U.querySelectorAll('.rep .car:not([disabled])')].find(c=>c.dataset.a===D.W[G.k][0]);if(c&&!U.querySelector('.micro')){c.click();continue}}
         if(U.querySelector('.rad:not(.off) .int')){U.querySelector('.rad .int').click();continue}
         const m=U.querySelector('.micro');if(m&&!G.occ&&!m.classList.contains('on')){m.click();continue}
         const cl=U.querySelector('.cla');if(cl&&G.txt===''){for(const c of W[G.k])D.taper(c);D.taper('!');pts.push(G.id[0]+G.g);continue}
@@ -32,12 +33,14 @@ JOUE = r"""(async()=>{const n=nostra,C=n.CHAP,L=[],D=C.D,log=x=>{if(L.at(-1)!==x
       if(E.etape==='cherche'||E.etape==='montre'){if(n.room){n.casaOut();continue}go(-34,-9);C.parler('vicenza')}
       else if(E.etape==='entre')C.CH.clef(); else if(E.etape==='fouille'){if(n.room!=='sala'){n.casaRoom('sala');go(395.4,405.5);continue}C.trouver()}
       else if(E.etape==='gino'){go(-34,-34);C.parler('gino')} else if(E.etape==='suis'){const q=N('gino');const d=Math.hypot(q.pos.x-n.hero.pos.x,q.pos.z-n.hero.pos.z);if(d>3)go(q.pos.x-1,q.pos.z);}
-      else if(E.etape==='visite'){go(-34,-9);C.parler('vicenza')} else if(E.etape==='place'){go(6.6,-57);C.parler('pe')} else if(E.etape==='pars'){go(.6,57);n.board()} else if(E.etape==='rosa'){if(n.place!=='valle')continue;go(.8,72);C.parler('rosa')} else if(E.etape==='tanu')go(N('tanu').pos.x,N('tanu').pos.z+7);
+      else if(E.etape==='visite'){go(-34,-9);C.parler('vicenza')} else if(E.etape==='place'){go(6.6,-57);C.parler('pe')} else if(E.etape==='chiesa'){go(12,-103);C.parler('angilu')} else if(E.etape==='cannila'){go(14.4,-103.6);n.RA_.signs.find(s=>s.w==='Allumer').fn()} else if(E.etape==='foglia'){go(37,-88.6);n.RA_.signs.find(s=>s.w==='Ramasser'&&s.x>30).fn()} else if(E.etape==='nzulu'){const q=N('nzulu');go(q.pos.x-1.5,q.pos.z)}
+      else if(E.etape==='pars'&&LIBRE.length){const f=LIBRE.shift();if(typeof f==='string'){const q=N(f);go(q.pos.x+(f==='pippina'?1.6:1),q.pos.z+.6);C.parler(f)}else{const s=n.RA_.signs.find(s=>s.w==='Ramasser');if(s){go(s.x,s.z+1);s.fn()}}}
+      else if(E.etape==='pars'){go(.6,57);n.board()} else if(E.etape==='rosa'){if(n.place!=='valle')continue;go(.8,72);C.parler('rosa')} else if(E.etape==='tanu')go(N('tanu').pos.x,N('tanu').pos.z+7);
       else if(E.etape==='mots'){C.parler(E.st.stiddra?'rusidda':'turiddu')} else if(E.etape==='ninu')go(N('ninu').pos.x-1,N('ninu').pos.z+4); else if(E.etape==='retour'){if(n.place!=='raona'){n.go('raona');continue}go(-34,-34);C.parler('gino')}
-    } return {L,ms:Date.now()-t0,st:C.E.st,s:C.E.s,won:C.E.won,pts,lunettes:n.RA_.gino.map(q=>q.hors),air:C.musiques.air,n:window.__n,imp:1}})()"""
+    } return {L,ms:Date.now()-t0,st:C.E.st,pages:C.E.pages,lues:C.E.lues,vus:C.E.vus,rev:C.E.rev,pip:C.E.pip,bar:C.E.bar,s:C.E.s,won:C.E.won,pts,lunettes:n.RA_.gino.map(q=>q.hors),air:C.musiques.air,n:window.__n,imp:1}})()"""
 with sync_playwright() as p:
     for nom, init in (('clavier', ''), ('voix', VOIX)):
-        b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); g = b.new_page(viewport={'width': 390, 'height': 844}); err = []; g.on('pageerror', lambda e: err.append(str(e)))
+        b = p.chromium.launch(executable_path=__import__("os").environ.get("CHROME") or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); g = b.new_page(viewport={'width': 390, 'height': 844}); err = []; g.on('pageerror', lambda e: err.append(str(e)))
         g.add_init_script('window.__test=1;window.__vite=1;' + init); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000); g.click('#go'); g.evaluate(PILOTE); r = g.evaluate(JOUE); b.close()
-        print(nom, r['ms'], 'ms', r['L']); assert not err and r['L'][-1] == 'fin' and len(r['st']) == 12, (err, r)
+        print(nom, r['ms'], 'ms', r['L']); assert not err and r['L'][-1] == 'fin' and len(r['st']) == 24 and len(r['lues']) == 3 and r['pip'] == 3 and r['bar'] == 2, (err, r); print('mots croisés', sorted(r['vus'].items(), key=lambda q: q[1]), 'questions', list(r['rev']))
 print('chapitre 1 : tout est bon')

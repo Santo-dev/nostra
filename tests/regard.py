@@ -37,7 +37,7 @@ PLANS = [ # (geste, ce que l'image est censée montrer)
     ("O.vue.ecartV=1;" + F(3), "le garçon sur le seuil, dans la lumière"),
 ]
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    b = p.chromium.launch(executable_path=__import__("os").environ.get("CHROME") or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     for sens, (w, h) in {'v': (430, 860), 'h': (1000, 480)}.items():
         g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1.5); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
         g.evaluate("window.O=nostra.OUV;for(const c of ['.title','.top'])document.querySelector(c).style.display='none';Promise.all(['700 60px Caveat','54px \"Lilita One\"','800 24px \"Baloo 2\"'].map(f=>document.fonts.load(f)))"); g.wait_for_timeout(1500)

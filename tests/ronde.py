@@ -20,7 +20,7 @@ def planche(zone, vues):
             q = Image.open(io.BytesIO(base64.b64decode(data.split(',')[1]))).resize((W, H)); X, Y = i % COL * W, i // COL * H; im.paste(q, (X, Y)); d.rectangle((X, Y, X + 118, Y + 14), fill='black'); d.text((X + 3, Y + 1), f'{x:.1f} {z:.1f} {a}', fill='white')
         im.save(OUT / f'{zone}-{n // 48 + 1}.jpg', quality=82)
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    b = p.chromium.launch(executable_path=__import__("os").environ.get("CHROME") or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     for lieu in ('raona', 'valle'):
         if SEULES and not any(s.startswith('valle') == (lieu == 'valle') for s in SEULES): continue
         g = b.new_page(viewport={'width': W, 'height': H}); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1;window.__direct=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000); g.evaluate(f"nostra.readyA.then(()=>{{nostra.start();nostra.go('{lieu}')}})"); g.wait_for_timeout(300)
