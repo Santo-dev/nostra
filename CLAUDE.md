@@ -69,3 +69,15 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Cahier : vieux cuir, pages jaunies. Icônes d'objets : `python3 tools/icone.py livre`.
 - Musique : seulement les airs d'`airs.js` ; `leggera` ne se joue plus.
 - Voix dans le dépôt depuis le 27 décembre 2026, à la demande de Santo : `voix/m00` à `m08.wasm` (223 Mo) et `vendor/ort/`. Téléchargée seulement si le joueur accepte ; hors de la liste de `sw.js`. Ne pas la modifier sans raison : chaque version alourdit le dépôt pour toujours. Si les fichiers manquent, `V.fichiers()` le détecte.
+
+### Accueil et ouverture (27 décembre 2026, version 2, lot 1)
+- `ouverture.js` : écran d'accueil (terrasse sur la mer, l'Etna) et séquence d'ouverture d'environ 70 secondes : pluie et lettre, clé, avion, Sicile vue du ciel (la Calabre derrière), taxi de Giusy, arrivée devant Aragona. Chaque plan est une petite scène à part (`plan`), jetée à la fin. `OUV.vue` existe : `render()` la dessine à la place du monde.
+- Caméra : `P.film` = clés [seconde, position, regard, zoom], à la verticale puis à l'horizontale. En mode confort, plan fixe (`P.fixe`) et fondus.
+- **« Passer » reste grisé jusqu'au mot de Nonna** (demande de Santo) : l'adresse est indispensable.
+- Ne jamais nommer le pays de départ. Aucune image de la Vallée avant d'y arriver.
+- Musique : `mivotu` (émotion), `ciuri` (avion, arrivée), `napoletana` (taxi, coupée net par les chèvres).
+- Aragona de loin suit une vraie vue : village étalé, colline boisée à gauche, palais Naselli à droite sur la crête.
+- Les gens croisés sur la route (Turiddu, Rusiddra, Nonna Rosa, Don Tanu, Calò, Lucas dans l'avion) sont ceux qu'on rencontrera dans la Vallée.
+- `makeTaxi` et `makeGoat` servent aussi au jeu. Appelés depuis l'ouverture, ils ne touchent pas à `seed` : le village se construit pendant ce temps.
+- Le visage du héros : `tete(expression, durée)` dans `chapitre.js`, puis neutre.
+- `tests/ronde.py` : photos de contrôle partout où l'on marche, en planches par zone.
