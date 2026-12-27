@@ -171,3 +171,6 @@ body::before,body::after{display:none}body{background:#1f4fa8 url("data:image/sv
 @media(orientation:landscape) and (max-height:560px){#jeu .duo .bouche{height:74px}#jeu .lecon ol{font-size:14.5px}#jeu .duo figure{font-size:13px}#jeu .duo b{font-size:14.5px}#jeu .lettre .leg{flex:1 1 100%}}
 #jeu .bouche text{-webkit-text-stroke:0;stroke:none;paint-order:normal;font-size:23px}
 #jeu .lecon>.micz.petit{display:flex;flex-direction:row;align-items:center;gap:6px;width:100%;min-width:0;max-width:100%;margin:0}#jeu .lecon>.micz.petit .micro{flex:none}#jeu .lecon>.micz.petit .mt{flex:1 1 0;min-width:0;width:auto;max-width:none;white-space:normal;text-align:left}
+#jeu [data-x=livre].ferme{filter:grayscale(.85) brightness(.82)}#jeu [data-x=livre].non{animation:nonnon .3s}@keyframes nonnon{25%{translate:-5px 0}75%{translate:5px 0}}
+/* Le mot de Nonna : un mur de carreaux, jamais la Vallée, qu'on découvre plus tard */
+.accueil #jeu .pan.lettre::before{background:linear-gradient(rgba(14,30,76,.62),rgba(14,30,76,.74)),url(ui/carreau.webp) center/104px 104px,#c9b48f}
