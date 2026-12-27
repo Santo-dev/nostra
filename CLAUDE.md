@@ -100,3 +100,7 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - `CH.cam` marche maintenant aussi dans la rue, sans qu'aucun mur s'efface. `d.vue` = vue fixe d'un habitant (Pippina à son balcon, Patri Àngilu). Une pensée du héros (`pense`) passe par `vueLibre`.
 - Ne rien ajouter dans la vraie maison ni sa ruelle : les lettres tombent au belvédère, Via Indipendenza et sur la place du jumelage.
 - `python3 tests/regard.py dossier --raona` : seulement les scènes d'Aragona.
+- **Flèche du but** (`route`, `chapitre.js`) : elle suit un vrai chemin sur une grille de 60 cm, autour des tables, bancs et murets. `rues` (carrefours `N` et `A`) ne sert plus qu'à l'intérieur et de secours. Petite flèche dorée devant « En plus » pour le bonus le plus proche. `python3 tests/fleche.py` la suit à la lettre depuis tout le village : à lancer après tout changement de rue, de muret ou de mobilier.
+- Caméra des rues : elle reste à un mètre des façades quand c'est possible (`large` dans `streetCam`), et le mur s'ouvre plus vite dès qu'elle est derrière. Dans l'église, un mur placé entre la caméra et le héros n'est pas dessiné.
+- Pendant le souvenir (`uPasse`), bancs de fer et guirlande sont cachés aussi. Les ombres suivent `CH.cam`.
+- `RA_.portes` : portes des maisons ; aucune herbe ne pousse devant.
