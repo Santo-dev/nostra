@@ -14,7 +14,7 @@ PLANS = [ # (geste, ce que l'image est censée montrer)
     ("O.essai('terrasse');" + F(3), "accueil : terrasse sicilienne en carreaux, citronniers, mer, Etna au fond"),
     ("O.essai('chambre');" + F(2), "vue par une fenêtre, un jour de pluie, dans une ville du nord"),
     ("O.vue.versBureau();" + F(3.2), "un bureau en bois vu de dessus : enveloppe par avion, lampe, tasse, biscuits, crayons, livres, lunettes"),
-    ("O.vue.sort=.01;" + F(3.2), "la même enveloppe ouverte : une lettre avec une adresse, une vieille clé"),
+    ("O.vue.sort=.01;O.vue.versLettre();" + F(3.4), "la même enveloppe ouverte : une lettre avec une adresse, une vieille clé"),
     ("O.vue.cle();" + F(3.4), "un garçon devant la fenêtre qui regarde une vieille clé dans sa main"),
     ("O.vue.photo();" + F(3), "au mur, une vieille photo encadrée d'un couple d'autrefois"),
     ("O.vue.valise();" + F(2.6), "une valise ouverte sur un lit, vêtements et guide de Sicile dedans"),

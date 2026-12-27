@@ -45,7 +45,7 @@ const saut = (id, h = .35, s = .34) => P.anim(FAST ? .02 : s, u => { P.P[id].fx.
 
 // ───────── Règles. Points : Adàciu 1, Forti 2 (dit : bon son 3, mauvais son 1), A mimoria 5 (dit : 6 ou 3). Trois de suite : +1.
 // Bonus et malus seulement sur les mots au carreau bleu. Chez un maître, un mauvais son ne rapporte rien et coûte un point.
-const RV = { tanu: { n: 'Don Tanu', r: 'Pêcheur', t: 14, q: 10, w: ['mari', 'occhi'], s: 10, plan: 'tanu', mo: 'jour', arme: 'sarda', per: 1 }, ninu: { n: 'Zu Ninu', r: 'Maître de la Vallée', t: 30, q: 10, w: ['arvulu', 'pensu', 'aspettu'], s: 30, plan: 'ninu', mo: 'soir', arme: 'oliva', per: 2, boss: true } }, PT = [1, 2, 5], ATT = [['Adàciu', '2 mots au choix', 'oliva'], ['Forti', '4 mots au choix', 'fico'], ['A mimoria', 'Tu l’écris', 'etna']];
+const RV = { tanu: { n: 'Don Tanu', r: 'Pêcheur', t: 12, q: 10, w: ['mari', 'occhi'], s: 10, plan: 'tanu', mo: 'jour', arme: 'sarda', per: 1 }, ninu: { n: 'Zu Ninu', r: 'Maître de la Vallée', t: 30, q: 10, w: ['arvulu', 'pensu', 'aspettu'], s: 30, plan: 'ninu', mo: 'soir', arme: 'oliva', per: 2, boss: true } }, PT = [1, 2, 5], ATT = [['Adàciu', '2 mots au choix', 'oliva'], ['Forti', '4 mots au choix', 'fico'], ['A mimoria', 'Tu l’écris', 'etna']];
 let G = null, finDuel = null; const rendre = r => { const f = finDuel; finDuel = null; f && f(r); };
 const HO = { x: -.4, z: .7, h: Math.PI - .42 }, OP = { x: .66, z: -1.75, h: -.36 };
 const duel = id => new Promise(ok => { finDuel = ok; combat(id); });
