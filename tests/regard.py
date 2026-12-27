@@ -54,7 +54,7 @@ RAONA = [ # les scènes d'Aragona (raona.js), jouées dans le vrai village
     ("S.mode='part';S.gi.pos.set(17.3,3,-67.3);S.gi.h=1.3;S.gi.va=()=>1.5;S.fr.pos.set(15.3,3,-67.6);S.fr.h=1.5;S.fr.va=()=>2.2;C.RN.cadre('part');" + T(1), "elle s'en va, il la suit avec son cahier", "x"),
     ("C.RN.demonter();C.CH.passe=C.CH.scene=false;C.CH.cam=null;st.classList.remove('passe');go(.45,-26.6);E.pip=2;C.CH.cam=C.npc('pippina').d.vue[port];C.CH.scene=true;N.hero.want=-2.1;C.RN.glisser(.12);" + T(2.6), "une femme à son balcon descend un panier au bout d'une corde", "x"),
     ("C.CH.scene=false;C.CH.cam=null;go(11.2,-103.1);N.hero.h=2.6;C.CH.cam=C.npc('angilu').d.vue[port];C.CH.scene=true;" + T(1), "un garçon parle à un curé, dans une église", "x"),
-    ("go(13.85,-104.15);N.hero.h=2.45;C.RN.geste=1;N.RA_.mine.visible=true;C.CH.cam=port?[[13,5,-100.9],[14.3,4.1,-105.3]]:[[12.7,5.5,-100.2],[14.35,4.1,-105.1]];" + T(1), "il regarde des cierges allumés", "x"),
+    ("go(13.45,-104.5);N.hero.h=2.26;C.RN.geste=1;N.RA_.mine.visible=true;C.CH.cam=port?[[14.4,4.9,-100.6],[14,4.05,-104.9]]:[[14.4,5.4,-99.6],[14,4,-104.9]];" + T(1), "il regarde des cierges allumés", "x"),
 ]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=__import__("os").environ.get("CHROME") or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
