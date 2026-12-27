@@ -8,6 +8,8 @@ export default function voix(contexte) { // contexte() : l'AudioContext du jeu
   const temoin = v => { try { v ? localStorage.setItem('nostra-voix', '1') : localStorage.removeItem('nostra-voix'); } catch {} };
   const V = { pret: false, ecoute: false,
     possible: () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Worker),
+    // Les fichiers de la voix sont-ils en ligne ? Ils ne sont pas dans le dépôt GitHub : sans eux, on ne propose rien et le jeu se joue au clavier.
+    fichiers: async () => { try { return (await fetch(new URL('./voix/m08.wasm', import.meta.url), { method: 'HEAD' })).status !== 404; } catch { return true; } },
     // déjà téléchargé lors d'une partie précédente ?
     enCache: async () => { try { const c = await caches.open('nostra-oreille-2'); return (await c.keys()).length >= 9; } catch { return false; } },
     // Un seul nouvel essai automatique si le modèle ne démarre pas (mémoire du téléphone). Le témoin reste si la page meurt en route : on ne relance alors plus tout seul.

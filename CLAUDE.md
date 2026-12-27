@@ -68,3 +68,4 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Voix : un morceau raté est redemandé, les morceaux reçus restent en cache, et un échec laisse le joueur dans la leçon avec « Réessayer ». `nostra-voix` (localStorage) signale un chargement coupé par la mort de la page.
 - Cahier : vieux cuir, pages jaunies. Icônes d'objets : `python3 tools/icone.py livre`.
 - Musique : seulement les airs d'`airs.js` ; `leggera` ne se joue plus.
+- Voix absente du dépôt (223 Mo, à décider avec Santo) : `V.fichiers()` le détecte et la leçon se fait à voix haute, sans micro.
