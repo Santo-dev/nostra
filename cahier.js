@@ -48,11 +48,11 @@ export const LETTRES = [
     ['oi ti vitti a la funtana, cu l’{acqua} ni i {manu}.', 'aujourd’hui je t’ai vue à la fontaine, l’{acqua:eau} dans les {manu:mains}.'],
     ['Un sacciu u to {nomu}. Ma u me {cori} già ti canusci.', 'Je ne sais pas ton {nomu:nom}. Mais mon {cori:cœur} te connaît déjà.']],
     c: PLUME('<path d="M60 2v13M54 5q-2 8 1 13M66 5q2 8-1 13" stroke-width="1.6"/><path d="M28 27q4-5 8 1l6 8M42 36q-1-10 6-8l8 12q3 6 3 13M28 27q-4 14 6 22 8 6 9 13M92 27q-4-5-8 1l-6 8M78 36q1-10-6-8l-8 12q-3 6-3 13M92 27q4 14-6 22-8 6-9 13M48 28q12 6 24 0"/>') },
-  { id: 'l2', mot: 'jornu', ou: 'Dans l’escalier de Via Indipendenza', de: 'Giuseppa', l: [
+  { id: 'l2', mot: 'jornu', ou: 'Dans l’escalier,<br>Via Indipendenza', de: 'Giuseppa', l: [
     ['Francesco, u me {nomu} è Giuseppa.', 'Francesco, mon {nomu:nom} est Giuseppa.'],
     ['Ogni {jornu} passu di sta {strata}, davanti a {tia}.', 'Chaque {jornu:jour} je passe par cette {strata:rue}, devant {tia:toi}.'],
     ['A me {matri} ci dicu: « Vaiu a accattari u {pani}. »', 'À ma {matri:mère}, je dis : « Je vais acheter le {pani:pain}. »']],
-    c: PLUME('<path d="M12 56h20v-8h18v-8h18v-8h18v-8h22M70 32V12M64 12q6-8 12 0zM30 44q-6-14 6-16 12 2 6 16zM30 30q6-7 12 0"/>') },
+    c: PLUME('<path d="M42 40a18 18 0 0 1 36 0M60 14V6M42 20l-5-7M78 20l5-7M34 31l-8-4M86 31l8-4"/><path d="M8 58h22v-6h20v-6h20v-6h20v-6h22"/>') },
   { id: 'l3', mot: 'amuri', ou: 'Sur la petite place, en bas de Via Roma', de: 'Francesco', l: [
     ['Giuseppa, a {luci} d’a to {casa} s’astuta tardu.', 'Giuseppa, la {luci:lumière} de ta {casa:maison} s’éteint tard.'],
     ['Iu restu ddrà sutta, cu na {chiavi} chi un grapi nenti.', 'Moi, je reste en bas, avec une {chiavi:clé} qui n’ouvre rien.'],
