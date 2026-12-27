@@ -1225,8 +1225,9 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage); resize();
 function pass(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); }
+let OUV = null; // l'accueil et l'ouverture (ouverture.js) : une petite scène à part, dessinée à la place du monde tant que `OUV.vue` existe
 function render() {
-  renderer.setRenderTarget(R0); renderer.render(scene, cam); const px = 1 / (R0.width >> 1), py = 1 / (R0.height >> 1), k = R0.height / 1100;
+  const V = OUV && OUV.vue; if (V) OUV.reglages(); renderer.setRenderTarget(R0); renderer.render(V ? V.S : scene, V ? V.cam : cam); const px = 1 / (R0.width >> 1), py = 1 / (R0.height >> 1), k = R0.height / 1100;
   const bl = (s, d, x, y) => { blurM.uniforms.t.value = s.texture; blurM.uniforms.d.value.set(x, y); pass(blurM, d); };
   bl(R0, RA, px * k, 0); bl(RA, RB, 0, py * k); bl(RB, RC, px * 2.4 * k, 0); bl(RC, RD, 0, py * 2.4 * k); finM.uniforms.ex.value = M.ex; pass(finM, null);
 }
@@ -1522,7 +1523,7 @@ let noteT = 0; function setComfort(v, tell) {
 }
 $('cf').addEventListener('click', () => setComfort(!CF.on, true)); { let v = false; try { v = localStorage.getItem('nostra-confort') === '1'; } catch {} if (v) setComfort(true); }
 $('snd').addEventListener('click', () => { $('snd').dataset.on = snd.toggle() ? 1 : 0; $('snd').setAttribute('aria-label', snd.on ? 'Couper le son' : 'Activer le son'); });
-function start() { if (started) return; if (CH.depart && !window.__direct) { const f = CH.depart; return f(); } started = true; if (document.fonts) document.fonts.load('16px VT323').catch(() => {}); intro = 1; snd.init(); snd.resume(); snd.ui(1); stage.classList.add('play'); setTimeout(() => { if (!$('note').classList.contains('in')) $('hint').classList.add('in'); }, 1800); setTimeout(() => $('hint').classList.remove('in'), 9500); }
+function start() { if (started) return; if (CH.depart && !window.__direct) { const f = CH.depart; return f(); } started = true; if (window.__direct) OUV.quitter(); if (document.fonts) document.fonts.load('16px VT323').catch(() => {}); intro = 1; snd.init(); snd.resume(); snd.ui(1); stage.classList.add('play'); setTimeout(() => { if (!$('note').classList.contains('in')) $('hint').classList.add('in'); }, 1800); setTimeout(() => $('hint').classList.remove('in'), 9500); }
 $('go').addEventListener('click', () => start()); addEventListener('pointerdown', () => snd.resume());
 
 // ───────── Voyager : monter dans le taxi, choisir, rouler, arriver
@@ -1772,10 +1773,10 @@ function step(dt) {
   clouds.rotation.y = t * .0016; sky.position.copy(cam.position); snd.tick();
 }
 // Qualité adaptative : si le téléphone peine, on baisse la définition avant la fluidité
-let last = 0, fr = 0, frT = 0; const loop = now => { const ms = now - last; last = now; const dt = Math.min(.05, ms / 1000 || .016); if (RIDE.on) return rideTick(dt); if (CH.duel) { CH.duel(dt); snd.tick(); return; } if (ms < 400) { fr++; frT += ms; if (fr === 50) { const a = frT / fr; fr = frT = 0; if (a > 25 && slow < 4) { slow++; if (slow === 3) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map && sun.shadow.map.dispose(); sun.shadow.map = null; } ratio = Math.max(.75, ratio * .82); resize(); } } } step(dt); render(); };
+let last = 0, fr = 0, frT = 0; const loop = now => { const ms = now - last; last = now; const dt = Math.min(.05, ms / 1000 || .016); if (RIDE.on) return rideTick(dt); if (OUV.vue) { OUV.image(dt); render(); snd.tick(); return; } if (CH.duel) { CH.duel(dt); snd.tick(); return; } if (ms < 400) { fr++; frT += ms; if (fr === 50) { const a = frT / fr; fr = frT = 0; if (a > 25 && slow < 4) { slow++; if (slow === 3) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map && sun.shadow.map.dispose(); sun.shadow.map = null; } ratio = Math.max(.75, ratio * .82); resize(); } } } step(dt); render(); };
 // Reprise exacte après une mise à jour de la page
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) try { hot.snapshot(() => ({ x: hero.pos.x, z: hero.pos.z, yaw, mood, started, place: AR ? 'raona' : 'valle' })); } catch {}
-const boot = d => { if (d && d.started) { if (d.place === 'raona') arrive('raona'); hero.pos.set(d.x, 0, d.z); yaw = d.yaw || 0; mood = d.mood || 0; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); start(); intro = 0; } step(.016); render(); stage.classList.add('ready'); $('go').disabled = false; $('go').focus({ preventScroll: true }); if (!window.__test) renderer.setAnimationLoop(loop); };
+const boot = d => { if (d && d.started) { if (d.place === 'raona') arrive('raona'); hero.pos.set(d.x, 0, d.z); yaw = d.yaw || 0; mood = d.mood || 0; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); start(); intro = 0; } step(.016); render(); /* prépare aussi la vallée */ if (!started) { OUV.accueil(); OUV.image(.016); render(); } stage.classList.add('ready'); $('go').disabled = false; $('go').focus({ preventScroll: true }); if (!window.__test) renderer.setAnimationLoop(loop); };
 window.nostra = { collide, assis: c => { sit = c; sit.t = 0; }, street, finM, casaIn, casaOut, casaRoom, ROOMS, OX, OZ, get room() { return inCasa; }, get CUT() { return CUT; }, get yawNow() { return yawC ?? yaw + (U.uTown.value ? slide : 0); }, GENS, readyA, cam, U, CF, setComfort, RIDE, rideTick, rideOpen, rideDraw, get riding() { return riding; }, close: closeDialog, go: p => { closeDialog(); arrive(p); }, RA_, regAt, get trip() { return trip; }, get place() { return AR ? 'raona' : 'valle'; }, get target() { return target; }, board: () => boardTaxi(taxi), scene, ICE, snd, step, render, start, hero, npcs, goats, get dialog() { return dialog; }, set(o) { sit = null; if (o.x !== undefined) hero.pos.set(o.x, 0, o.z); if (o.yaw !== undefined) yaw = o.yaw; if (o.mood !== undefined) { mood = o.mood; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); } if (o.pitch !== undefined) pitchU = o.pitch; intro = 0; hy = null; camReady = false; }, act, joy, renderer, things };
 // ───────── L'histoire (chapitre.js) et les duels (duel.js) : ce que le jeu leur prête
 const SPOTS = { tanu: [1.5, 21, .42, 2.2], ninu: [2.5, -133, -.6, 2.2] }; // photo du décor : x, z, direction, hauteur
@@ -1783,8 +1784,11 @@ let dtDuel = .016; const petit = () => { for (const r of [R0, RA, RB, RC, RD]) r
 window.nostra.SPOTS = SPOTS; window.nostra.decorT = (k, F) => decorDuel(k, F); const decorDuel = (id, F) => { const S = SPOTS[id], sauf = [hero.pos.x, hero.pos.y, hero.pos.z], m = mood, pas = CH.pas, vis = []; CH.pas = null; resize(); camFixe = S; mood = id === 'ninu' ? 1 : 0; hero.pos.set(S[0] - Math.sin(S[2]) * 5, 0, S[1] - Math.cos(S[2]) * 5); hy = null; light(1); step(.0001); for (const o of [hero, ...npcs, ...valVans]) { vis.push([o.g, o.g.visible]); o.g.visible = false; } render(); copier(F); for (const [o, v] of vis) o.visible = v; camFixe = null; mood = m; hero.pos.set(...sauf); hy = null; camReady = false; light(1); CH.pas = pas; petit(); };
 const ouvrir = n => { const s = !n.d; dialog = s ? { s: n } : { n }; if (s && !n.pos) n.pos = hero.pos; stage.classList.add('talk'); dlg.hidden = false; dN.textContent = s ? n.name : n.d.name; dR.textContent = s ? n.role : n.d.role; };
 const partir = (T, to) => { taxi = T; T.to = to; if (to === 'valle') valTaxi = valVans[0]; if (!riding) { riding = T; hero.h = T.h; } depart(); };
+const { default: ouverture } = await import('./ouverture.js');
+OUV = ouverture({ THREE, stage, C, M4, Build, rbox, rboxHi, sph, cyl, canvasTex, renderer, GENS, snd, U, finM, M, seaMat: sea.material, skyMat: sky.material, cloudMat, env: () => scene.environment, taille: () => [W, H], confort: () => CF.on, monde: dt => CHAP.D.monde(dt), lookHero: hero.o, makeTaxi });
+window.nostra.OUV = OUV;
 const { default: chapitre } = await import('./chapitre.js');
-const CHAP = chapitre({ $, stage, THREE, renderer, GENS, hero, lookHero: hero.o, CH, RA_, PEOPLE, npcs, snd, musiques, line, btn, project, setFace, terrain, pathX, valley, collide, OX, OZ, ouvrir, partir, tourner: turn, bulle: (n, t) => say(n, t),
+const CHAP = chapitre({ $, stage, OUV, THREE, renderer, GENS, hero, lookHero: hero.o, CH, RA_, PEOPLE, npcs, snd, musiques, line, btn, project, setFace, terrain, pathX, valley, collide, OX, OZ, ouvrir, partir, tourner: turn, bulle: (n, t) => say(n, t),
   get raona() { return AR; }, get inCasa() { return inCasa; }, get yaw() { return yaw; }, get mood() { return mood; }, get dialog() { return dialog; }, get trip() { return trip; }, get started() { return started; }, get riding() { return riding; }, get dt() { return dtDuel; }, voile: () => veilCut(), versCam: q => Math.atan2(cam.position.x - q.x, cam.position.z - q.z), port: () => W < H,
   vans: () => AR ? [RA_.taxi] : valVans, vanDe: n => (AR ? [RA_.taxi] : valVans).find(T => T.d === n), confort: () => CF.on, muet: () => $('snd').click(),
   arret() { goal = null; joy.id = null; joy.x = joy.y = joy.run = 0; joyEl.classList.remove('on', 'run'); joyEl.style.transform = knob.style.transform = ''; showMap(false); sit = null; }, finir: () => typing && typing.done(),

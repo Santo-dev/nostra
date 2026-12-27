@@ -172,5 +172,9 @@ body::before,body::after{display:none}body{background:#1f4fa8 url("data:image/sv
 #jeu .bouche text{-webkit-text-stroke:0;stroke:none;paint-order:normal;font-size:23px}
 #jeu .lecon>.micz.petit{display:flex;flex-direction:row;align-items:center;gap:6px;width:100%;min-width:0;max-width:100%;margin:0}#jeu .lecon>.micz.petit .micro{flex:none}#jeu .lecon>.micz.petit .mt{flex:1 1 0;min-width:0;width:auto;max-width:none;white-space:normal;text-align:left}
 #jeu [data-x=livre].ferme{filter:grayscale(.85) brightness(.82)}#jeu [data-x=livre].non{animation:nonnon .3s}@keyframes nonnon{25%{translate:-5px 0}75%{translate:5px 0}}
-/* Le mot de Nonna : un mur de carreaux, jamais la Vallée, qu'on découvre plus tard */
-.accueil #jeu .pan.lettre::before{background:linear-gradient(rgba(14,30,76,.62),rgba(14,30,76,.74)),url(ui/carreau.webp) center/104px 104px,#c9b48f}
+/* L'ouverture : fondu, sous-titres de Giusy, bouton « Passer ». Aucune image de la Vallée avant d'y arriver */
+#jeu #ouv{position:absolute;inset:0;z-index:6;pointer-events:none}#jeu #ouv button{pointer-events:auto}#jeu #ouv [hidden]{display:none}.ov-fond{position:absolute;inset:0;opacity:0}
+#jeu .ov-passe{position:absolute;z-index:9;top:calc(12px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));min-height:46px;padding:4px 18px 10px;font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px;color:#fff8ec;text-shadow:0 1.5px 0 rgba(10,20,60,.5);border:1px solid transparent;border-image:url(ui/carte_cobalt.webp) 93 93 120 fill/22px 22px 28px/7px stretch}
+#jeu #ouv .bas{max-width:560px;margin-inline:auto;z-index:8}#jeu #ouv .fr{color:var(--cob);font-weight:600;min-height:2.5em}#jeu #ouv .sc{min-height:1.25em}#jeu #ouv .bas .gb{min-height:60px;font-size:20px}
+@media(orientation:landscape) and (max-height:560px){#jeu #ouv .bulle{min-height:84px}#jeu #ouv .fr{min-height:1.25em}#jeu #ouv .bas{max-width:620px}#jeu #ouv .bas .gb{min-height:50px}}
+.ouverture #jeu .pan.lettre::before{background:rgba(18,36,84,.42)}
