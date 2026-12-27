@@ -24,7 +24,7 @@ export const W = {
   pani: ['pani', 'le pain', 'U _ è ancora caudu.', 'Le pain est encore chaud.', ['patri', 'peri', 'pinna']],
   luci: ['luci', 'la lumière', 'Astuta a _!', 'Éteins la lumière !', ['duci', 'lupu', 'latti']],
   duci: ['duci', 'doux, sucré', 'Stu cannolu è _.', 'Ce cannolo est sucré.', ['luci', 'duru', 'dui']],
-  jornu: ['jornu', 'le jour', 'Veni ccà ogni _.', 'Il vient ici chaque jour.', ['fornu', 'jocu', 'notti']],
+  jornu: ['jornu', 'le jour', 'Veni ccà ogni _.', 'Il vient ici chaque jour.', ['furnu', 'jocu', 'notti'], ['giornu', 'iornu']],
   amuri: ['amuri', 'l’amour', 'L’_ è comu u mari.', 'L’amour est comme la mer.', ['amaru', 'amicu', 'umuri']],
 };
 // Les douze mots du poème : il faut les avoir tous pour lire la dernière page
@@ -55,7 +55,7 @@ export const LETTRES = [
     c: PLUME('<path d="M42 40a18 18 0 0 1 36 0M60 14V6M42 20l-5-7M78 20l5-7M34 31l-8-4M86 31l8-4"/><path d="M8 58h22v-6h20v-6h20v-6h20v-6h22"/>') },
   { id: 'l3', mot: 'amuri', ou: 'Sur la petite place, en bas de Via Roma', de: 'Francesco', l: [
     ['Giuseppa, a {luci} d’a to {casa} s’astuta tardu.', 'Giuseppa, la {luci:lumière} de ta {casa:maison} s’éteint tard.'],
-    ['Iu restu ddrà sutta, cu na {chiavi} chi un grapi nenti.', 'Moi, je reste en bas, avec une {chiavi:clé} qui n’ouvre rien.'],
+    ['Iu restu ddrà sutta, cu na {chiavi} ca un grapi nenti.', 'Moi, je reste en bas, avec une {chiavi:clé} qui n’ouvre rien.'],
     ['L’{amuri} è {duci}, ma un fa dòrmiri u {cori}.', 'L’{amuri:amour} est {duci:doux}, mais il empêche le {cori:cœur} de dormir.']],
     c: PLUME('<path d="M34 60V10h52v50M50 22h20v26H50zM60 22v26M50 35h20M44 22v26M76 22v26M42 50h36M46 50v7M54 50v7M62 50v7M70 50v7M96 14q8 2 6 10-9-1-6-10M22 60h76"/>') },
 ];
