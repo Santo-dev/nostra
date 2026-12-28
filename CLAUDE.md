@@ -104,3 +104,6 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - Caméra des rues : elle reste à un mètre des façades quand c'est possible (`large` dans `streetCam`), et le mur s'ouvre plus vite dès qu'elle est derrière. Dans l'église, un mur placé entre la caméra et le héros n'est pas dessiné.
 - Pendant le souvenir (`uPasse`), bancs de fer et guirlande sont cachés aussi. Les ombres suivent `CH.cam`.
 - `RA_.portes` : portes des maisons ; aucune herbe ne pousse devant.
+- **Van de Giusy à Aragona** : ses matières sont des copies avec l'option `taxi` de `patch`. Un rond s'ouvre autour du héros seulement quand le van le cache (`VAN_`, calculé dans `movers`), jamais en conversation.
+- **Bar, vu de dedans** : la cloison vitrée du coin est rangée avec la façade (`RA_.hide`) et laisse un muret bas. La caméra reste dans l'axe de la salle (z de 36,5 à 42,3), à la même distance : ni mur ni comptoir devant le héros.
+- Murs vus de près : grain fin ajouté dans `PM` à moins de 13 m (`uDet`), et flou de profondeur réduit en ville.
