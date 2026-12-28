@@ -104,6 +104,6 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - Caméra des rues : elle reste à un mètre des façades quand c'est possible (`large` dans `streetCam`), et le mur s'ouvre plus vite dès qu'elle est derrière. Dans l'église, un mur placé entre la caméra et le héros n'est pas dessiné.
 - Pendant le souvenir (`uPasse`), bancs de fer et guirlande sont cachés aussi. Les ombres suivent `CH.cam`.
 - `RA_.portes` : portes des maisons ; aucune herbe ne pousse devant.
-- **Van de Giusy à Aragona** : ses matières sont des copies avec l'option `taxi` de `patch`. Un rond s'ouvre autour du héros seulement quand le van le cache (`VAN_`, calculé dans `movers`), jamais en conversation.
-- **Bar, vu de dedans** : la cloison vitrée du coin est rangée avec la façade (`RA_.hide`) et laisse un muret bas. La caméra reste dans l'axe de la salle (z de 36,5 à 42,3), à la même distance : ni mur ni comptoir devant le héros.
+- **Van de Giusy : toujours plein, jamais de trou** (essayé puis refusé par Santo le 28 décembre 2026). Ce n'est pas grave si le van cache le héros un instant.
+- **Bar, vu de dedans** (demande de Santo, 28 décembre 2026) : une pièce sur fond sombre, comme la maison et comme dans les jeux de console. La ville disparaît autour (`uBar` dans `patch`, boîte sombre `RA_.nuit`), en un fondu d'un quart de seconde. Les murs montent jusqu'à un vrai plafond (6,2 m), avec la mezzanine au fond : la hauteur sous plafond est importante pour Santo. La cloison vitrée du coin laisse un muret bas (`RA_.hide`). La caméra reste dans l'axe de la salle (`vueBar`), à la même distance.
 - Murs vus de près : grain fin ajouté dans `PM` à moins de 13 m (`uDet`), et flou de profondeur réduit en ville.
