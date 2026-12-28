@@ -12,7 +12,7 @@ export const W = {
   beddru: ['beddru', 'beau', 'Talìa chi _ suli!', 'Regarde quel beau soleil !', ['beddra', 'beddri', 'bonu'], ['beddu']],
   matri: ['matri', 'la mère', 'Me _ canta sempri.', 'Ma mère chante toujours.', ['mastru', 'mari', 'manu']],
   stiddra: ['stiddra', 'l’étoile', 'Talìa, na _!', 'Regarde, une étoile !', ['stiddri', 'sidda', 'stadda'], ['stidda']],
-  petra: ['petra', 'la pierre', 'Sta _ è antica.', 'Cette pierre est ancienne.', ['petru', 'pecura', 'pinna']],
+  petra: ['petra', 'la pierre', 'Sta _ è antica.', 'Cette pierre est ancienne.', ['petru', 'patri', 'pisci']],
   // Les douze mots d'Aragona (lot 2) : ceux des lettres
   casa: ['casa', 'la maison', 'Trasi, sta _ è to.', 'Entre, cette maison est à toi.', ['cosa', 'cascia', 'cani']],
   chiavi: ['chiavi', 'la clé', 'Haiu a _ d’a porta.', 'J’ai la clé de la porte.', ['chiovu', 'chiesa', 'chianu']],
@@ -20,7 +20,7 @@ export const W = {
   cori: ['cori', 'le cœur', 'Mi batti u _.', 'Mon cœur bat.', ['curri', 'corpu', 'cosi']],
   manu: ['manu', 'la main', 'Dammi a _!', 'Donne-moi la main !', ['mari', 'mastru', 'muru']],
   nomu: ['nomu', 'le nom', 'U me _ è Nzulu.', 'Mon nom est Nzulu.', ['nuddru', 'novu', 'nivi']],
-  strata: ['strata', 'la rue', 'Sta _ acchiana sempri.', 'Cette rue monte toujours.', ['stiddra', 'strittu', 'stampa']],
+  strata: ['strata', 'la rue', 'Sta _ acchiana sempri.', 'Cette rue monte toujours.', ['strati', 'strittu', 'stampa']],
   pani: ['pani', 'le pain', 'U _ è ancora caudu.', 'Le pain est encore chaud.', ['patri', 'peri', 'pinna']],
   luci: ['luci', 'la lumière', 'Astuta a _!', 'Éteins la lumière !', ['duci', 'lupu', 'latti']],
   duci: ['duci', 'doux, sucré', 'Stu cannolu è _.', 'Ce cannolo est sucré.', ['luci', 'dui', 'dicu']],
@@ -28,12 +28,12 @@ export const W = {
   amuri: ['amuri', 'l’amour', 'L’_ è comu u mari.', 'L’amour est comme la mer.', ['amaru', 'amicu', 'umuri']],
   // Les onze mots de la Vallée (lot 3), en plus de ceux du poème
   ventu: ['ventu', 'le vent', 'U _ porta i paroli.', 'Le vent porte les mots.', ['vinu', 'venti', 'lentu']],
-  crapa: ['crapa', 'la chèvre', 'A _ mancia tutti cosi.', 'La chèvre mange tout.', ['crapi', 'scarpa', 'carta']],
+  crapa: ['crapa', 'la chèvre', 'A _ mancia tutti cosi.', 'La chèvre mange tout.', ['crapi', 'crapu', 'carta']],
   porta: ['porta', 'la porte', 'A _ è aperta.', 'La porte est ouverte.', ['portu', 'petra', 'torta']],
   celu: ['celu', 'le ciel', 'U _ è senza nuvuli.', 'Le ciel est sans nuages.', ['cera', 'celi', 'meli']],
   luna: ['luna', 'la lune', 'Stasira a _ è china.', 'Ce soir, la lune est pleine.', ['lana', 'luni', 'luci']],
   notti: ['notti', 'la nuit', 'Di _ si vìdinu i stiddri.', 'La nuit, on voit les étoiles.', ['noci', 'jornu', 'otti']],
-  terra: ['terra', 'la terre', 'Sta _ è russa.', 'Cette terre est rouge.', ['torri', 'serra', 'terri']],
+  terra: ['terra', 'la terre', 'Sta _ è russa.', 'Cette terre est rouge.', ['tettu', 'trenu', 'terri']],
   aliva: ['aliva', 'l’olive', 'St’_ è ancora virdi.', 'Cette olive est encore verte.', ['alivi', 'saliva', 'acqua'], ['oliva', 'auliva']],
   vuci: ['vuci', 'la voix', 'Canta cu na _ fina.', 'Elle chante d’une voix fine.', ['duci', 'luci', 'cruci']],
   focu: ['focu', 'le feu', 'Addruma u _!', 'Allume le feu !', ['jocu', 'foci', 'pocu']],
@@ -122,7 +122,7 @@ export const cinqHTML = (won, neuf) => `<div class="cinq">${CINQ.map(k => `<div>
 export const motsDe = L => [...new Set(L.l.flatMap(([a]) => [...a.matchAll(/\{(\w+)/g)].map(m => m[1])))], lue = (L, st) => motsDe(L).every(k => st[k]);
 // Une ligne sicilienne et sa ligne française : un mot inconnu reste une tache d'encre dans la traduction
 const ligne = ([a, b], st, nv, muet) => `<p lang="scn">${a.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, k, t) => `<span class="${st[k] ? 'su' : ''}">${t || W[k][0]}</span>`)}</p>${muet ? '' : `<p class="f">${b.replace(/\{(\w+):([^}]+)\}/g, (_, k, t) => st[k] ? `<span class="${nv.includes(k) ? 'nv' : 'su'}"${nv.includes(k) ? ` style="animation-delay:${.4 + nv.indexOf(k) * .3}s"` : ''}>${t}</span>` : '<span class="tr"></span>')}</p>`}`;
-export const lettreHTML = (L, st, nv = []) => `<div class="cahier lettre1">${L.l.map(q => ligne(q, st, nv)).join('')}<div class="pied sign">${L.c}<span lang="scn">${L.de}</span></div></div>`;
+export const lettreHTML = (L, st, nv = []) => `<div class="cahier lettre1">${L.l.map(q => ligne(q.map(t => t.replace(/ ([!?:;»])/g, '\u00a0$1')), st, nv)).join('')}<div class="pied sign">${L.c}<span lang="scn">${L.de}</span></div></div>`;
 export const envolee = L => `<div class="cahier vide"><p>Cette page s’est envolée.</p><p class="f">Cherche ce qui brille.<br><b>${L.ou}</b></p></div>`;
 // La liste des mots appris : le français reste caché tant qu'on n'a pas entendu le mot
 export const lexique = st => `<div class="cahier lexique"><p class="tl" lang="scn">I me paroli</p><div class="lx">${K.map(k => `<div class="${st[k] ? '' : 'non'}"><b lang="scn">${st[k] ? W[k][0] : '· · ·'}</b><span>${st[k] ? W[k][1] : ''}</span></div>`).join('')}</div></div>`;
