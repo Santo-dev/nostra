@@ -75,7 +75,8 @@ with sync_playwright() as p:
         if '--valli' in sys.argv:
             g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000); g.evaluate("window.N=nostra;window.C=N.CHAP;window.port=innerWidth<innerHeight?0:1;N.start();C.E.libre=true"); g.add_style_tag(content='#stage>:not(#c){visibility:hidden!important}')
             for i, (geste, _) in enumerate(VALLI): g.evaluate('void 0;' + geste + 'N.render()'); g.screenshot(path=str(OUT / f'v{i:02d}{sens}.jpg'), type='jpeg', quality=88)
-            g.close(); continue; g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
+            g.close(); continue
+        g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
         g.evaluate("nostra.readyA.then(()=>{window.N=nostra;window.C=N.CHAP;window.E=C.E;window.st=document.getElementById('stage');window.port=innerWidth<innerHeight?0:1;N.start();N.go('raona');E.etape='pars';E.st={tia:1};C.placer();window.go=(x,z,a)=>{N.hero.want=null;C.RN.geste=0;N.set({x,z,yaw:a??N.yawNow})}})"); g.wait_for_timeout(500); g.add_style_tag(content='#stage>:not(#c){visibility:hidden!important}')
         for i, (geste, _, photo) in enumerate(RAONA):
             g.evaluate('void 0;' + geste + 'N.render()')
