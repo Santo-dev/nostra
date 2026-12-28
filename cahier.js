@@ -2,29 +2,29 @@
 // mot : [sicilien, français, phrase à trou, traduction, pièges, autres graphies acceptées]
 export const W = {
   suli: ['suli', 'le soleil', 'Quannu nesci u _, caminu.', 'Quand le soleil sort, je marche.', ['sali', 'sulu', 'sira']],
-  mari: ['mari', 'la mer', 'Talìa u _!', 'Regarde la mer !', ['mali', 'mani', 'muru']],
+  mari: ['mari', 'la mer', 'Talìa u _!', 'Regarde la mer !', ['mali', 'mani', 'marti']],
   hiuri: ['hiuri', 'la fleur', 'Stu _ ciàura!', 'Cette fleur sent bon !', ['hiumi', 'hiatu', 'hiamma'], ['ciuri', 'sciuri', 'hjuri']],
-  arvulu: ['àrvulu', 'l’arbre', 'St’_ è vecchiu assà.', 'Cet arbre est très vieux.', ['ànciulu', 'àutru', 'àcitu'], ['arburu']],
-  tia: ['tia', 'toi', 'Chistu è pi _.', 'Ceci est pour toi.', ['mia', 'nui', 'iddru']],
-  occhi: ['occhi', 'les yeux', 'Havi l’_ beddri.', 'Elle a de beaux yeux.', ['oricchi', 'ossa', 'ogliu']],
+  arvulu: ['àrvulu', 'l’arbre', 'St’_ è vecchiu assà.', 'Cet arbre est très vieux.', ['ànciulu', 'àliva', 'àrgiu'], ['arburu']],
+  tia: ['tia', 'toi', 'Chistu è pi _.', 'Ceci est pour toi.', ['tila', 'tiu', 'tinu']],
+  occhi: ['occhi', 'les yeux', 'Havi l’_ beddri.', 'Elle a de beaux yeux.', ['ossa', 'ogliu', 'ottu']],
   pensu: ['pensu', 'je pense', 'Iu _ sempri a tia.', 'Je pense toujours à toi.', ['pensa', 'pensi', 'persu'], ['penzu']],
-  aspettu: ['aspettu', 'j’attends', 'T’_ ccà.', 'Je t’attends ici.', ['aspetta', 'aspetti', 'aspittamu']],
+  aspettu: ['aspettu', 'j’attends', 'T’_ ccà.', 'Je t’attends ici.', ['aspettanu', 'rispettu', 'affettu']],
   beddru: ['beddru', 'beau', 'Talìa chi _ suli!', 'Regarde quel beau soleil !', ['beddra', 'beddri', 'bonu'], ['beddu']],
-  matri: ['matri', 'la mère', 'Me _ canta sempri.', 'Ma mère chante toujours.', ['patri', 'mari', 'frati']],
-  stiddra: ['stiddra', 'l’étoile', 'Talìa, na _!', 'Regarde, une étoile !', ['stiddri', 'strata', 'sidda'], ['stidda']],
-  petra: ['petra', 'la pierre', 'Sta _ è antica.', 'Cette pierre est ancienne.', ['petri', 'pezza', 'porta']],
+  matri: ['matri', 'la mère', 'Me _ canta sempri.', 'Ma mère chante toujours.', ['mastru', 'mari', 'manu']],
+  stiddra: ['stiddra', 'l’étoile', 'Talìa, na _!', 'Regarde, une étoile !', ['stiddri', 'sidda', 'stadda'], ['stidda']],
+  petra: ['petra', 'la pierre', 'Sta _ è antica.', 'Cette pierre est ancienne.', ['petru', 'pecura', 'pinna']],
   // Les douze mots d'Aragona (lot 2) : ceux des lettres
   casa: ['casa', 'la maison', 'Trasi, sta _ è to.', 'Entre, cette maison est à toi.', ['cosa', 'cascia', 'cani']],
   chiavi: ['chiavi', 'la clé', 'Haiu a _ d’a porta.', 'J’ai la clé de la porte.', ['chiovu', 'chiesa', 'chianu']],
-  acqua: ['acqua', 'l’eau', 'L’_ è frisca.', 'L’eau est fraîche.', ['àcitu', 'agnu', 'arba']],
-  cori: ['cori', 'le cœur', 'Mi batti u _.', 'Mon cœur bat fort.', ['curri', 'corpu', 'cosi']],
-  manu: ['manu', 'la main', 'Dammi a _!', 'Donne-moi la main !', ['mari', 'mastru', 'mènnula']],
-  nomu: ['nomu', 'le nom', 'U me _ è Nzulu.', 'Mon nom est Nzulu.', ['nannu', 'nuddru', 'novu']],
-  strata: ['strata', 'la rue', 'Sta _ acchiana sempri.', 'Cette rue monte toujours.', ['stiddra', 'strittu', 'scala']],
+  acqua: ['acqua', 'l’eau', 'L’_ è frisca.', 'L’eau est fraîche.', ['acchi', 'agnu', 'accura']],
+  cori: ['cori', 'le cœur', 'Mi batti u _.', 'Mon cœur bat.', ['curri', 'corpu', 'cosi']],
+  manu: ['manu', 'la main', 'Dammi a _!', 'Donne-moi la main !', ['mari', 'mastru', 'muru']],
+  nomu: ['nomu', 'le nom', 'U me _ è Nzulu.', 'Mon nom est Nzulu.', ['nuddru', 'novu', 'nivi']],
+  strata: ['strata', 'la rue', 'Sta _ acchiana sempri.', 'Cette rue monte toujours.', ['stiddra', 'strittu', 'stampa']],
   pani: ['pani', 'le pain', 'U _ è ancora caudu.', 'Le pain est encore chaud.', ['patri', 'peri', 'pinna']],
   luci: ['luci', 'la lumière', 'Astuta a _!', 'Éteins la lumière !', ['duci', 'lupu', 'latti']],
-  duci: ['duci', 'doux, sucré', 'Stu cannolu è _.', 'Ce cannolo est sucré.', ['luci', 'duru', 'dui']],
-  jornu: ['jornu', 'le jour', 'Veni ccà ogni _.', 'Il vient ici chaque jour.', ['furnu', 'jocu', 'notti'], ['giornu', 'iornu']],
+  duci: ['duci', 'doux, sucré', 'Stu cannolu è _.', 'Ce cannolo est sucré.', ['luci', 'dui', 'dicu']],
+  jornu: ['jornu', 'le jour', 'Veni ccà ogni _.', 'Il vient ici chaque jour.', ['furnu', 'jocu', 'cornu'], ['giornu', 'iornu']],
   amuri: ['amuri', 'l’amour', 'L’_ è comu u mari.', 'L’amour est comme la mer.', ['amaru', 'amicu', 'umuri']],
   // Les onze mots de la Vallée (lot 3), en plus de ceux du poème
   ventu: ['ventu', 'le vent', 'U _ porta i paroli.', 'Le vent porte les mots.', ['vinu', 'venti', 'lentu']],
@@ -37,8 +37,13 @@ export const W = {
   aliva: ['aliva', 'l’olive', 'St’_ è ancora virdi.', 'Cette olive est encore verte.', ['alivi', 'saliva', 'acqua'], ['oliva', 'auliva']],
   vuci: ['vuci', 'la voix', 'Canta cu na _ fina.', 'Elle chante d’une voix fine.', ['duci', 'luci', 'cruci']],
   focu: ['focu', 'le feu', 'Addruma u _!', 'Allume le feu !', ['jocu', 'foci', 'pocu']],
-  figliu: ['figliu', 'le fils', 'Me _ travaglia luntanu.', 'Mon fils travaille loin.', ['figlia', 'fogliu', 'figli'], ['figghiu']],
+  figliu: ['figliu', 'le fils', 'Me _ travaglia luntanu.', 'Mon fils travaille loin.', ['fogliu', 'figli', 'filu'], ['figghiu']],
 };
+// Chez Pippinu, un autre ordre peut être juste aussi (professeur, 28 décembre 2026)
+export const ORDRES = { suli: ['caminu quannu nesci u suli'], jornu: ['ogni jornu veni ccà'], luna: ['a luna è china stasira', 'a luna stasira è china'], notti: ['i stiddri si vìdinu di notti'], matri: ['sempri canta me matri', 'me matri sempri canta'], pensu: ['iu pensu a tia sempri', 'sempri iu pensu a tia'], chiavi: [], hiuri: [], pani: ['ancora caudu è u pani', 'u pani è caudu ancora'], figliu: ['luntanu travaglia me figliu'], aliva: ['st’aliva è virdi ancora'] };
+// Mots proches par le sens : de bons pièges quand on traduit ; jamais ensemble quand Carmela mime
+export const COUSINS = [['suli', 'luna', 'stiddra', 'luci', 'celu'], ['jornu', 'notti', 'luna', 'luci'], ['mari', 'acqua', 'ventu', 'terra'], ['manu', 'occhi', 'cori', 'vuci'], ['matri', 'figliu', 'tia', 'nomu'], ['casa', 'porta', 'chiavi', 'strata'], ['arvulu', 'aliva', 'hiuri', 'terra'], ['pani', 'aliva', 'acqua', 'duci'], ['petra', 'terra', 'strata', 'casa'], ['focu', 'suli', 'luci', 'ventu'], ['pensu', 'aspettu', 'amuri', 'cori'], ['beddru', 'duci', 'amuri'], ['crapa', 'figliu', 'aliva', 'petra']];
+const MIME = [['matri', 'figliu'], ['beddru', 'duci'], ['chiavi', 'porta'], ['stiddra', 'notti', 'luna'], ['suli', 'luci', 'celu'], ['mari', 'manu'], ['cori', 'amuri']]; export const confus = (a, b) => MIME.some(l => l.includes(a) && l.includes(b));
 // Carmela ne parle pas : elle mime. Une devinette par mot, sans jamais dire le mot français
 export const GESTE = {
   suli: 'Elle lève les bras en rond au-dessus de sa tête et plisse les yeux, éblouie.', mari: 'Sa main monte et descend, monte et descend, comme sur des vagues.', hiuri: 'Elle respire quelque chose au bout de ses doigts et sourit.', arvulu: 'Un bras droit comme un tronc, et des doigts qui frémissent tout en haut.',

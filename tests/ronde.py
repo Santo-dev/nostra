@@ -10,7 +10,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 PAS, W, H, COL = 3, 360, 300, 8
 # points où l'on peut se tenir, un par case de 3 m, avec le nom de la zone
-POINTS = r"""([lieu,pas])=>{const n=nostra,R=[];if(lieu==='valle'){for(let z=88;z>-186;z-=pas)for(let k=-2;k<=2;k++){const x=n.CHAP.pathX(z)+k*pas*1.6,p={x,z};n.collide(p,.32);if(Math.hypot(p.x-x,p.z-z)<.05)R.push(['valle'+Math.floor((88-z)/46),x,z])}return R}
+POINTS = r"""([lieu,pas])=>{const n=nostra,R=[];if(lieu==='valle'){pas*=2;const Z=[[36,'valle-1-junon'],[9,'valle-2-muraille'],[-50,'valle-3-concorde'],[-106,'valle-4-hercule'],[-138,'valle-5-geants'],[-999,'valle-6-dioscures']];for(let z=87;z>-186;z-=pas)for(let x=-24;x<=25;x+=pas){const p={x,z};n.collide(p,.32);if(Math.hypot(p.x-x,p.z-z)<1)R.push([Z.find(q=>z>q[0])[1],p.x,p.z])}return R}
 for(let x=-66;x<44;x+=pas/2)for(let z=-122;z<72;z+=pas/2){if(!n.street(x,z))continue;const k=n.regAt(x,z);if(!k)continue;const p={x,z};n.collide(p,.32);if(Math.hypot(p.x-x,p.z-z)>.05)continue;if(R.some(q=>q[0]===k&&Math.hypot(q[1]-x,q[2]-z)<pas*.95))continue;R.push([k,x,z])}return R}"""
 PHOTO = r"""([x,z,yaw])=>{const n=nostra;n.set({x,z,yaw});for(let i=0;i<3;i++)n.step(1/30);n.render();return document.getElementById('c').toDataURL('image/jpeg',.8)}"""
 def planche(zone, vues):

@@ -56,14 +56,26 @@ RAONA = [ # les scènes d'Aragona (raona.js), jouées dans le vrai village
     ("C.CH.scene=false;C.CH.cam=null;go(11.2,-103.1);N.hero.h=2.6;C.CH.cam=C.npc('angilu').d.vue[port];C.CH.scene=true;" + T(1), "un garçon parle à un curé, dans une église", "x"),
     ("go(13.45,-104.5);N.hero.h=2.26;C.RN.geste=1;N.RA_.mine.visible=true;C.CH.cam=port?[[14.4,4.9,-100.6],[14,4.05,-104.9]]:[[14.4,5.4,-99.6],[14,4,-104.9]];" + T(1), "il regarde des cierges allumés", "x"),
 ]
+_V = "const s=C.VL.SV,X=9.1,Z=-161.4;"
+VALLI = [ # la Vallée (valli.js) : l'arrivée, le rendez-vous sous l'olivier, puis quelques endroits de jeu
+    *[(f"C.CH.sansHeros=true;C.CH.passe=false;{{const v=C.VL.VUES[{i}][port];C.CH.cam=[v[1],v[3]];N.set({{mood:0}})}}" + "for(let i=0;i<4;i++)N.step(1/30);", t) for i, t in enumerate(('un temple grec en partie écroulé, au bord de la mer', 'un temple grec presque intact', 'quatre colonnes d’angle avec un morceau de fronton'))],
+    *[("{" + ("C.CH.sansHeros=false;C.CH.passe=true;N.set({x:7,z:-158,mood:1});C.VL.monter();" if m == 'attend' and c == 'seul' else '') + _V + ex + f"s.mode='{m}';C.CH.cam=C.VL.PL()['{c}'][port];N.set({{}});for(let i=0;i<25;i++)N.step(1/30)}}", t) for m, c, ex, t in (
+        ('attend', 'seul', '', 'autrefois, un jeune homme attend assis sur une pierre, sous un vieil olivier, une fleur à la main'), ('attend', 'attend', '', 'le même, de près ; un cahier posé à côté de lui'), ('voit', 'vient', 's.gi.pos.set(-.2,0,-166.6);s.gi.h=.9;s.gi.va=()=>1.35;', 'une jeune femme arrive de loin, il la voit'),
+        ('offre', 'offre', 's.gi.va=null;s.fr.pos.x=X-.95;s.fr.pos.z=Z-.1;s.fr.h=-1.9;s.gi.pos.x=X-2;s.gi.pos.z=Z-.5;s.gi.h=1.22;', 'il lui offre la fleur'), ('livre', 'livre', '', 'il lui donne le cahier ; elle a la fleur dans les cheveux'), ('cle', 'cle', '', 'il lui tend une clé'), ('deux', 'deux', '', 'ils sont assis côte à côte, le cahier entre eux'))],
+    *[(f"C.VL.SV&&C.VL.SV.G.removeFromParent();C.CH.passe=false;C.CH.sansHeros=false;C.CH.cam=null;N.set({{x:{x},z:{z},yaw:{a},mood:{m}}});for(let i=0;i<20;i++)N.step(1/30);", t) for x, z, a, m, t in ((-9, 78.5, .9, 0, 'une dame près d’un autel de pierre, un panier de fleurs, un temple'), (-10, 34, 1.3, 0, 'une petite fille fait voler un cerf-volant devant une muraille antique'), (-8, 19, 1.2, 0, 'un chevrier, ses chèvres, un abreuvoir, du foin'), (-22.6, -15, .1, 0, 'un pêcheur derrière un temple, tabouret, seau, canne'), (-6, -50, .9, 0, 'un chantier de fouilles archéologiques'), (7.6, -104, -.6, 0, 'un jeune homme attend à un arrêt de bus, avec une valise'), (17, -103, -1, 0, 'une dame cueille des olives : échelle, filet, cagettes'), (3, -116, .7, 0, 'un marchand de glaces et sa charrette'), (8.5, -116, -.5, 0, 'un géant de pierre couché, en morceaux'), (4.5, -157, -1, 0, 'un vieux monsieur sous un énorme olivier'))],
+]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=__import__("os").environ.get("CHROME") or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     for sens, (w, h) in {'v': (430, 860), 'h': (1000, 480)}.items():
         g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1.5); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
         g.evaluate("window.O=nostra.OUV;for(const c of ['.title','.top'])document.querySelector(c).style.display='none';Promise.all(['700 60px Caveat','54px \"Lilita One\"','800 24px \"Baloo 2\"'].map(f=>document.fonts.load(f)))"); g.wait_for_timeout(1500)
-        for i, (geste, _) in enumerate([] if '--raona' in sys.argv else PLANS, 1): g.evaluate('void 0;' + geste + 'nostra.render()'); g.screenshot(path=str(OUT / f'{i:02d}{sens}.jpg'), type='jpeg', quality=88)
+        for i, (geste, _) in enumerate([] if '--raona' in sys.argv or '--valli' in sys.argv else PLANS, 1): g.evaluate('void 0;' + geste + 'nostra.render()'); g.screenshot(path=str(OUT / f'{i:02d}{sens}.jpg'), type='jpeg', quality=88)
         g.close()
-        g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1.5); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1;window.__direct=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
+        g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1.5); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1;window.__direct=1')
+        if '--valli' in sys.argv:
+            g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000); g.evaluate("window.N=nostra;window.C=N.CHAP;window.port=innerWidth<innerHeight?0:1;N.start();C.E.libre=true"); g.add_style_tag(content='#stage>:not(#c){visibility:hidden!important}')
+            for i, (geste, _) in enumerate(VALLI): g.evaluate('void 0;' + geste + 'N.render()'); g.screenshot(path=str(OUT / f'v{i:02d}{sens}.jpg'), type='jpeg', quality=88)
+            g.close(); continue; g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000)
         g.evaluate("nostra.readyA.then(()=>{window.N=nostra;window.C=N.CHAP;window.E=C.E;window.st=document.getElementById('stage');window.port=innerWidth<innerHeight?0:1;N.start();N.go('raona');E.etape='pars';E.st={tia:1};C.placer();window.go=(x,z,a)=>{N.hero.want=null;C.RN.geste=0;N.set({x,z,yaw:a??N.yawNow})}})"); g.wait_for_timeout(500); g.add_style_tag(content='#stage>:not(#c){visibility:hidden!important}')
         for i, (geste, _, photo) in enumerate(RAONA):
             g.evaluate('void 0;' + geste + 'N.render()')
@@ -73,5 +85,6 @@ with sync_playwright() as p:
     b.close()
 if '--attendu' in sys.argv:
     for i, (_, t) in enumerate(PLANS, 1): print(f'{i:02d}', t)
+    for i, (_, t) in enumerate(VALLI): print(f'v{i:02d}', t)
     for i, (_, t, x) in enumerate(RAONA): x and print(f'r{i:02d}', t)
 print('regard :', 2 * len(PLANS), 'photos dans', OUT)
