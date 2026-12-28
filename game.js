@@ -210,8 +210,10 @@ function terrain(x, z) {
   y += ss(110, 420, z) * 30 * ss(-150, 60, x);
   return y + (Math.abs(x) > 48 ? (fbm(x * .02, z * .02) - .5) * 5 * ss(48, 80, Math.abs(x)) : 0);
 }
+let AUTEL = null; // l'autel de Junon : quatre marches qu'on monte par devant
 function ground(x, z) {
   if (AR) return groundA(x, z);
+  if (AUTEL && Math.abs(x - AUTEL.x) < 3.5) { const d = AUTEL.z + 7.9 - z; if (d > 0 && d < 2.65) return AUTEL.y + .55 + .3 * Math.min(3, Math.floor(d / .55)); }
   for (const t of Object.values(temples)) {
     const d = Math.max(Math.abs(x - t.x) - t.hw, Math.abs(z - t.z) - t.hd);
     if (d < (t.steps - 1) * TR) return t.y + (d <= 0 ? t.steps : t.steps - Math.ceil(d / TR)) * SH;
@@ -350,7 +352,7 @@ function drumFallen(B, x, z, r, ry) { const g = columnGeo(r * 1.5, r, { drums: 1
   for (const s of [-1, 1]) for (let k = 0; k < 9; k++) for (let v = 0; v < 2; v++) if (v === 0 || rnd() > .5) B.add(rbox(.6, .62, 1.78, .06), M4(t.x + s * 3.1, y + .31 + v * .62, t.z - 7.4 + k * 1.82), tint(red), ao(y - .2));
   for (const s of [-1, 1]) rect(t.x + s * 3.1, t.z, .6, 16.6);
   { const y0 = Math.min(...[-3.4, 0, 3.4].map(d => terrain(t.x + d, t.z + t.hd + 7.8))) - .25; for (let k = 0; k < 4; k++) { const h = .55 + k * .3; for (let q = 0; q < 5; q++) for (let v = 0; v < 2 + (k > 1); v++) { const nv = 2 + (k > 1), w = 7 / 5, dx = (q + .5) * w - 3.5 + (v % 2 ? .06 : -.03); B.add(rough(rboxHi(w - .03, h / nv - .015, 1, .045), .014, 2, q + v * 7 + k * 13), M4(t.x + dx, y0 + (v + .5) * h / nv, t.z + t.hd + 7.4 - k * .55), tint(), ao(y0)); } } } // l'autel : des marches pleines, posées sur le sol
-  rect(t.x, t.z + t.hd + 6.6, 7, 2.8, 1.5);
+  rect(t.x, t.z + t.hd + 6.6, 7, 2.8, 1.5); AUTEL = { x: t.x, z: t.z + t.hd, y: Math.min(...[-3.4, 0, 3.4].map(d => terrain(t.x + d, t.z + t.hd + 7.8))) - .25, plein: solids.at(-1) }; // plein le temps de poser le décor ; ensuite on y monte (voir `monterAutel`)
   rubble(B, -21, 47, 9, 3); rubble(B, -20.5, 66, 6, 2.5);
   scene.add(B.mesh(MAT.stone));
 })();
@@ -687,7 +689,7 @@ const PEOPLE = [
     look: { skin: '#e8b48c', hair: '#4a2f2a', style: 'bun', top: '#d9566a', dress: true, sleeve: 'short', shoes: '#f3e6d0', scarf: '#fff1dc', cut: 'chignon', earring: true },
     open: ['Salutamu! Talìa chi beddri hiuri!', 'Salut ! Regarde ces belles fleurs !'],
     ask: [['Sì, beddri assà!', 'Oui, très belles !', 'A Valli è cchiù beddra quannu scura.', 'La Vallée est plus belle quand le soir tombe.'], ['Comu si chiama?', 'Comment vous appelez-vous ?', 'Mi chiamu Carmela. Piaciri!', 'Je m’appelle Carmela. Enchantée !']] },
-  { id: 'calo', name: 'Calò', role: 'Chevrier', at: [-10.8, 20.4], face: 1.2, pitch: .78,
+  { id: 'calo', name: 'Calò', role: 'Chevrier', at: [11.5, 17.5], face: -1.2, pitch: .78,
     look: { skin: '#d99f73', hair: '#5a4636', top: '#efe2c8', vest: '#8a6a48', legs: '#6f6a4d', hat: 'coppola', hatCol: '#6d6250', beard: true, stick: true, cut: 'court' },
     open: ['Sti crapi sunnu giurgintani. Talìa i corna!', 'Ces chèvres sont des girgentanes. Regarde les cornes !'],
     ask: [['Sunnu beddri!', 'Elles sont belles !', 'Beddri e tosti! E u latti è bonu assà.', 'Belles et têtues ! Et leur lait est très bon.'], ['Comu ti chiami?', 'Comment tu t’appelles ?', 'Mi chiamu Calò, comu u santu.', 'Je m’appelle Calò, comme le saint.']] },
@@ -745,7 +747,7 @@ const npcs = PEOPLE.map(d => {
   for (const s of [-1, 1]) B.add(cyl(.02, .025, 1.5, 6), at(s * .22, .72, 0, .15, 0, s * .12), W); B.add(cyl(.02, .025, 1.45, 6), at(0, .68, -.3, -.28), W); B.add(rbox(.72, .56, .04, .01), at(0, 1.05, .1, -.12), C('#fffaf0')); B.add(rbox(.66, .26, .02, .005), at(0, 1.17, .115, -.12), C('#8fcbe0')); B.add(rbox(.66, .2, .02, .005), at(0, .92, .143, -.12), C('#d9c27a')); for (let i = 0; i < 5; i++) B.add(rbox(.045, .24, .02, .005), at(-.2 + i * .1, 1.03, .142, -.12), C('#e0a060')); B.add(rbox(.6, .05, .1, .02), at(0, .75, .16), W);
   scene.add(B.mesh(MAT.prop)); circle(x, z, .45);
 }
-const goats = [['#fbf3e4', 1, -14.5, 16], ['#f3e4cb', .92, -7.6, 24.5], ['#fff8ec', .8, -15.6, 24.4], ['#ecd7b6', 1.05, -7.4, 14.6]].map(([c, s, x, z]) => { const g = makeGoat(c, s); g.pos.set(x, 0, z); g.hx = x; g.hz = z; g.tx = x; g.tz = z; return g; });
+const goats = [['#fbf3e4', 1, 14, 14], ['#f3e4cb', .92, 16.5, 17], ['#fff8ec', .8, 13.5, 20.5], ['#ecd7b6', 1.05, 18, 12]].map(([c, s, x, z]) => { const g = makeGoat(c, s); g.pos.set(x, 0, z); g.hx = x; g.hz = z; g.tx = x; g.tz = z; return g; });
 // ───────────────────────── 5. Aragona (Raona) : une scène à part, construite au premier trajet en taxi ─────────────────────────
 // Repère d'Aragona : -z = nord (vers le haut), +x = est. Rues vraies, distances resserrées :
 //   Via Francesco Crispi (crispi.js) entre Via Luciano Manara et Via Garibaldi.
@@ -1367,7 +1369,7 @@ const snd = (() => {
   // Grillons : le son d'origine le jour ; la nuit le même, mais plus grave et plus doux
   const tick0 = now => { const n = ss(.35, .9, M.night); cic.tone.setTargetAtTime(lerp(5200, 2300, n), now, .4); lg.gain.setTargetAtTime(lerp(.018, .009, n), now, .4); cic.gain.setTargetAtTime(lerp(.035, .016, n) * (.6 + .4 * Math.sin(U.uT.value * .3)), now, .4); };
   return {
-    init, beat, tick0, get ac() { return ac; }, get sortie() { return master; }, resume: () => ac && ac.state === 'suspended' && ac.resume(), get on() { return on; }, toggle() { on = !on; init(); if (master) master.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .05); return on; },
+    init, beat, tick0, get ac() { return ac; }, get sortie() { return master; }, resume: () => ac && ac.state !== 'running' && ac.state !== 'closed' && ac.resume().catch(() => {}) /* « interrupted » compris, sur iPhone */, get on() { return on; }, toggle() { on = !on; init(); if (master) master.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .05); return on; },
     foot(run) { if (!ac || !on) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150 + Math.random() * 50, t); o.frequency.exponentialRampToValueAtTime(60, t + .07); g.gain.setValueAtTime(run ? .09 : .05, t); g.gain.exponentialRampToValueAtTime(.001, t + .08); o.connect(g).connect(master); o.start(t); o.stop(t + .1); },
     voice(p) { if (!ac || !on) return; const t = ac.currentTime, f = 250 * p * (1 + (Math.random() - .5) * .3); note(f, t, .07, .09, 'triangle'); note(f * 2, t, .02, .06, 'square'); },
     ui(k = 0) { if (!ac || !on) return; note([660, 880, 520][k], ac.currentTime, .07, .16); note([990, 1320, 390][k], ac.currentTime + .06, .05, .2); },
@@ -1881,9 +1883,10 @@ let last = 0, fr = 0, frT = 0; const loop = now => { const ms = now - last; last
 // Reprise exacte après une mise à jour de la page
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) try { hot.snapshot(() => ({ x: hero.pos.x, z: hero.pos.z, yaw, mood, started, place: AR ? 'raona' : 'valle' })); } catch {}
 const boot = d => { if (d && d.started) { if (d.place === 'raona') arrive('raona'); hero.pos.set(d.x, 0, d.z); yaw = d.yaw || 0; mood = d.mood || 0; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); start(); intro = 0; } step(.016); render(); /* prépare aussi la vallée */ if (!started) { OUV.accueil(); OUV.image(.016); render(); } stage.classList.add('ready'); $('go').disabled = false; $('go').focus({ preventScroll: true }); if (!window.__test) renderer.setAnimationLoop(loop); };
+{ const A = AUTEL, s = A.plein; s.z = A.z + 5.2; s.d = .05; for (const q of [-1, 1]) solids.push({ x: A.x + q * 3.5, z: A.z + 6.2, w: .05, d: 1.05, h: 1.5 }); } // monterAutel : le dos et les côtés restent fermés, le devant s'ouvre
 window.nostra = { solids, feuilles, clair, ground, vueLibreV: () => face, collide, assis: c => { sit = c; sit.t = 0; }, street, finM, casaIn, casaOut, casaRoom, ROOMS, OX, OZ, get room() { return inCasa; }, get CUT() { return CUT; }, get yawNow() { return yawC ?? yaw + (U.uTown.value ? slide : 0); }, GENS, readyA, cam, U, CF, setComfort, RIDE, rideTick, rideOpen, rideDraw, get riding() { return riding; }, close: closeDialog, go: p => { closeDialog(); arrive(p); }, RA_, regAt, get trip() { return trip; }, get place() { return AR ? 'raona' : 'valle'; }, get target() { return target; }, board: () => boardTaxi(taxi), scene, ICE, snd, step, render, start, hero, npcs, goats, get dialog() { return dialog; }, set(o) { sit = null; if (o.x !== undefined) hero.pos.set(o.x, 0, o.z); if (o.yaw !== undefined) yaw = o.yaw; if (o.mood !== undefined) { mood = o.mood; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); } if (o.pitch !== undefined) pitchU = o.pitch; intro = 0; hy = null; camReady = false; }, act, joy, renderer, things };
 // ───────── L'histoire (chapitre.js) et les duels (duel.js) : ce que le jeu leur prête
-const SPOTS = { nzulu: [16.8, -60.4, .16, 2.2], carmela: [1.5, 77.5, .8, 2.2], calo: [-7.5, 27, .98, 2.2], tanu: [-20.6, -3.2, .1, 2.2], ciccina: [1.5, -66, .72, 2.2], pippinu: [8.2, -114.6, -.5, 2.2], ninu: [8.4, -153.5, .84, 2.2] }; // photo du décor : x, z, direction, hauteur
+const SPOTS = { nzulu: [16.8, -60.4, .16, 2.2], carmela: [1.5, 77.5, .8, 2.2], calo: [8.2, 23.5, -.7, 2.2], tanu: [-20.6, -3.2, .1, 2.2], ciccina: [1.5, -66, .72, 2.2], pippinu: [8.2, -114.6, -.5, 2.2], ninu: [8.4, -153.5, .84, 2.2] }; // photo du décor : x, z, direction, hauteur
 let dtDuel = .016; const petit = () => { for (const r of [R0, RA, RB, RC, RD]) r.setSize(4, 4); }, copier = F => { F.width = canvas.width; F.height = canvas.height; F.getContext('2d').drawImage(canvas, 0, 0); };
 window.nostra.SPOTS = SPOTS; window.nostra.decorT = (k, F) => decorDuel(k, F); const decorDuel = (id, F) => { const S = SPOTS[id], sauf = [hero.pos.x, hero.pos.y, hero.pos.z], m = mood, pas = CH.pas, vis = []; CH.pas = null; resize(); camFixe = S; mood = id === 'ninu' ? 1 : 0; hero.pos.set(S[0] - Math.sin(S[2]) * 5, 0, S[1] - Math.cos(S[2]) * 5); hy = null; light(1); step(.0001); for (const o of [hero, ...(AR ? [...RA_.npcs, ...RA_.dogs, { g: RA_.ball }] : [...npcs, ...valVans])]) { vis.push([o.g, o.g.visible]); o.g.visible = false; } render(); copier(F); for (const [o, v] of vis) o.visible = v; camFixe = null; mood = m; hero.pos.set(...sauf); hy = null; camReady = false; light(1); CH.pas = pas; petit(); };
 const ouvrir = n => { const s = !n.d; dialog = s ? { s: n } : { n }; if (s && !n.pos) n.pos = hero.pos; stage.classList.add('talk'); dlg.hidden = false; dN.textContent = s ? n.name : n.d.name; dR.textContent = s ? n.role : n.d.role; };
