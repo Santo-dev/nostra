@@ -196,3 +196,4 @@ body::before,body::after{display:none}body{background:#1f4fa8 url("data:image/sv
 .ouverture #tags,.ouverture #zone,.ouverture #act,.ouverture #note{visibility:hidden!important}
 
 #jeu .pan.bas{justify-content:flex-end!important}#quete small i{display:inline-block;width:11px;height:11px;margin:0 6px 0 1px;background:#ffd98a;clip-path:polygon(0 8%,100% 50%,0 92%,26% 50%);transform:rotate(var(--b,0deg));vertical-align:-1px}#quete small i[hidden]{display:none}
+.tag.bas.far{opacity:1}.tag.bas::after{content:"";position:absolute;left:50%;top:calc(100% + 7px);width:34px;height:28px;margin-left:-17px;background:url(ui/fleche.webp) center/contain no-repeat;transform:rotate(var(--a,90deg));animation:vers 1.15s ease-in-out infinite}.tag.bas.still::after{animation:none}
