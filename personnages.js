@@ -6,6 +6,7 @@
 // puis transformé en maillage lisse. Les volumes se fondent au lieu de se traverser : pas de dents de scie, pas de trous.
 // Ce calcul prend environ une seconde par personnage : `python3 tools/personnages.py` le fait à l'avance et range les formes dans personnages/*.bin.
 // Le jeu les lit avec load(). Si une forme manque (options modifiées), elle est calculée sur place : le jeu marche quand même, plus lentement.
+import { economie } from './memoire.js';
 export default function personnages(THREE) {
 const V3 = THREE.Vector3, C = h => new THREE.Color(h);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -96,6 +97,7 @@ const matter = map => { const m = new THREE.MeshStandardMaterial({ vertexColors:
 // ───────── Visage dessiné : 416 × 416 pixels pour la face, une colonne pour les rayures, une bande blanche pour le reste
 const FW = .34, FP = 416, TX = 512, px = FP / (2 * FW), hexA = (c, a) => { c = C(c); return `rgba(${c.r ** (1 / 2.2) * 255 | 0},${c.g ** (1 / 2.2) * 255 | 0},${c.b ** (1 / 2.2) * 255 | 0},${a})`; };
 function paint(p) {
+  if (!p.ctx.canvas.width) p.ctx.canvas.width = p.ctx.canvas.height = TX; // toile vidée quand on a quitté le lieu (memoire.js)
   const { ctx: g, traits: k, o } = p, e = p.face, open = p.mouth, shut = p.shut, X = x => (x + FW) * px, Y = y => FP - y * px, L = v => v * px;
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = o.skin || '#f2c49b'; g.fillRect(0, 0, 424, TX); g.lineCap = g.lineJoin = 'round';
   const oval = (x, y, a, b, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(X(x), Y(y), L(a), L(b), r, 0, 7); g.fill(); }, line = (pts, w, c) => { g.strokeStyle = c; g.lineWidth = L(w); g.beginPath(); g.moveTo(X(pts[0]), Y(pts[1])); pts.length > 4 ? g.quadraticCurveTo(X(pts[2]), Y(pts[3]), X(pts[4]), Y(pts[5])) : g.lineTo(X(pts[2]), Y(pts[3])); g.stroke(); };
@@ -126,7 +128,7 @@ if (e === 'decu') { g.fillStyle = o.skin; g.beginPath(); g.moveTo(X(x - w * 1.75
   else line([-mw, m + .01, 0, m - .026, mw, m + .01], .015, lip);
   // Rayures du vêtement : lues le long d'une colonne, donc toujours nettes
   g.fillStyle = '#fff'; g.fillRect(424, 0, 88, TX); if (k.bands) for (const [a, z, c] of k.bands) { g.fillStyle = c; g.fillRect(432, TX * (1 - z), 48, TX * (z - a)); }
-  p.tex.needsUpdate = true;
+  if (!p.muet) p.tex.needsUpdate = true;
 }
 
 // ───────── Coiffures : 5 à 9 grosses mèches qui partent d'un épi et tombent dans le même sens
@@ -331,7 +333,7 @@ look = {}; Object.assign(look, { ex: .115, ey: .315, ew: .031, eh: .048, squint:
     const mesh = new THREE.Mesh(G, mat); mesh.castShadow = mesh.receiveShadow = true; meshes.push(mesh); if (k === 'torso') { body.add(mesh); parts.torso = mesh; } else { const h = new THREE.Group(); h.position.set(...at[k]); h.add(mesh); body.add(h); parts[k] = h; } }
   parts.eyes = new THREE.Object3D(); parts.head.add(parts.eyes); // gardé pour le jeu ; les yeux sont dessinés sur la texture
   g.add(body); body.scale.setScalar(1.18 * (o.scale || 1));
-  const p = { g, body, parts, o, traits: look, tex, ctx: cv.getContext('2d'), mat, tris, meshes, at, near: kept.get(key), light: kept.get(keyOf(o, 1)), far: false, phase: Math.random() * 9, beat: Math.random() * 6, blink: 1 + Math.random() * 3, speed: 0, h: 0, pos: g.position, talk: 0, r: .32, face: 'neutre', mouth: 0, shut: false }; paint(p); return p;
+  const p = { g, body, parts, o, traits: look, tex, ctx: cv.getContext('2d'), mat, tris, meshes, at, near: kept.get(key), light: kept.get(keyOf(o, 1)), far: false, phase: Math.random() * 9, beat: Math.random() * 6, blink: 1 + Math.random() * 3, speed: 0, h: 0, pos: g.position, talk: 0, r: .32, face: 'neutre', mouth: 0, shut: false }; economie(THREE, tex, cv, () => { p.muet = true; paint(p); p.muet = false; }, true); paint(p); return p;
 }
 
 // Version légère pour les personnages éloignés

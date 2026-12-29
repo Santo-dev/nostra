@@ -137,3 +137,9 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 
 ## Bouton « Tester la Vallée »
 - `essai.js`, chargé par `index.html` : en ligne à la demande de Santo tant qu'il est le seul joueur. La vraie partie est mise de côté (`nostra-ch1-avant-essai`) et revient avec « Mon autre partie ». **À retirer avant l'ouverture au public** (fichier, `index.html`, `sw.js`).
+
+## Mémoire du téléphone (29 décembre 2026)
+- L'iPhone de Santo a tué la page deux fois au retour de la Vallée vers Aragona : la Vallée et Aragona étaient gardées ensemble, avec chaque image en double. `memoire.js` : la toile d'une image peinte (`canvasTex`) est vidée dès que la carte graphique l'a reçue, et **un seul lieu à la fois** garde ses images (`quitter`, `trajet`, `tranche` dans `game.js`). Elles reviennent pendant la carte du trajet.
+- **Le dessin donné à `canvasTex` peut être refait** : il doit donner la même image chaque fois. Pas de `Math.random`, pas de compteur extérieur (le `seed` du jeu, lui, est remis tout seul ; voir `depart` dans `campagna.js` pour un hasard à part).
+- Les listes d'un `Build` sont vidées une fois le lieu construit (`finir`) : ne pas réutiliser un `Build` de la construction après coup.
+- `python3 tests/memoire.py`, à lancer avant chaque envoi : mémoire par lieu, avec une limite, et images repeintes à l'identique. Mesure sur ordinateur, pas la vraie mémoire d'un iPhone. La voix (au moins 223 Mo une fois chargée) n'y est pas comptée et n'est pas encore libérée.

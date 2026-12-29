@@ -17,7 +17,7 @@ export function buildCampagna(K) {
   const COL = { 'blé': ['#dcbd74', '#d3b067'], chaume: ['#cfae6e', '#dcc48c'], oliviers: ['#b5a865', '#a39c58'], labour: ['#8f7050', '#7f6348'], vert: ['#9aa653', '#aab161'], amandiers: ['#c4ad72', '#b9a568'] };
   const N = 2048, px = N / SIZE, P2 = (x, z) => [(x - CXx) * px + N / 2, (z - CZz) * px + N / 2];
   const ROUTE = [[52, -150], [64, -196], [38, -238], [70, -290], [140, -318], [176, -372], [150, -440], [196, -520], [260, -590]], PISTE = [[70, -70], [118, -84], [150, -60], [210, -74], [262, -40], [330, -58], [420, -20], [520, -44]];
-  const tex = canvasTex(N, N, g => {
+  let depart; const tex = canvasTex(N, N, g => { const suite = depart && s; if (depart) s = depart; else depart = s; // repeinte (memoire.js) : même hasard
     g.fillStyle = '#c3ad70'; g.fillRect(0, 0, N, N); const M = Math.ceil(SIZE / S / 2) + 1, i0 = Math.round(CXx / S), j0 = Math.round(CZz / S);
     for (let i = i0 - M; i < i0 + M; i++) for (let j = j0 - M; j < j0 + M; j++) {
       const k = kind(i, j), q = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)].map(p => P2(...p)), path = () => { g.beginPath(); q.forEach((p, n) => n ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); };
@@ -28,7 +28,7 @@ export function buildCampagna(K) {
     for (let i = 0; i < 700; i++) { g.globalAlpha = .07; g.fillStyle = i % 3 ? '#8c8a48' : '#f0dba4'; g.beginPath(); g.ellipse(R(N), R(N), R(10, 60), R(6, 34), R(3), 0, 7); g.fill(); }
     // la terre plus verte juste sous le village, puis les chemins blancs
     for (const l of [ROUTE, PISTE]) for (const [w, c, a] of [[7.5, '#8d8650', .5], [4.6, '#e9dcbc', 1]]) { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); const p = l.map(v => P2(...v)); g.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); g.lineTo(...p.at(-1)); g.stroke(); }
-    g.globalAlpha = 1;
+    g.globalAlpha = 1; if (suite) s = suite;
   });
 
   // ───────── Le relief
