@@ -33,12 +33,17 @@
   for (const e of ['load', 'pageshow', 'resize', 'orientationchange']) addEventListener(e, soon);
 })();
 </script>
+<link rel="preload" as="image" href="ui/at_etna.webp">
+<link rel="preload" as="image" href="ui/at_varca.webp">
+<link rel="preload" as="image" href="ui/at_unna3.webp">
+<link rel="preload" as="image" href="ui/at_suli.webp">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="faience.css">
 </head>
 <body>
 <main id="stage">
+  <div id="attesa" role="status" aria-label="Le jeu se charge"><div class="at-ciel"></div><div class="at-suli"><img src="ui/at_suli.webp" alt=""></div><div class="at-nuv a"><img src="ui/at_nuvula.webp" alt=""></div><div class="at-nuv b"><img src="ui/at_nuvula.webp" alt=""></div><div class="at-etna"><i></i><i></i><i></i><img src="ui/at_etna.webp" alt=""></div><div class="at-unna u1"><i></i></div><div class="at-unna u2"><i></i></div><div class="at-rotta"><div class="at-varca"><img src="ui/at_varca.webp" alt=""></div></div><div class="at-unna u3"><i></i></div><div class="at-ramu"><img src="ui/at_ramu.webp" alt=""></div><p><b lang="scn">Stamu arrivannu…</b><span>On arrive…</span></p></div>
   <canvas id="c" tabindex="-1" aria-label="Nostra, jeu en 3D"></canvas>
   <div id="tags"></div>
   <div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -60,6 +65,11 @@
     <button id="time" class="ic gl" type="button"><svg class="j" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.2 7.2l1.5 1.5M18.8 7.2l-1.5 1.5M2 15h3M19 15h3M7.5 15a4.5 4.5 0 0 1 9 0M3 19h18"/></svg><svg class="n" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
   </div>
 </main>
+<script>
+// Écran de chargement : la barque traverse la mer pendant que le jeu se construit. Tout bouge par transform et opacity, donc même quand le calcul bloque la page.
+window.__attesa = k => { const r = document.querySelector('.at-rotta'); if (r) r.style.transform = `translate3d(${(-50 + 100 * k).toFixed(1)}cqw,0,0)`; };
+requestAnimationFrame(() => requestAnimationFrame(() => window.__attesa(.3)));
+</script>
 <script type="module" src="game.js"></script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>

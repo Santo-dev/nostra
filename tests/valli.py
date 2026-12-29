@@ -12,11 +12,18 @@ JS = r"""()=>{const n=nostra,bad=[],dit=x=>bad.push(x);
  return bad}"""
 MOTS = r"""()=>{const C=nostra.CHAP,D=C.D,E=C.E,bad=[],W=Object.keys(D.W);let min=99;for(let t=0;t<400;t++){E.st={};E.vus={};E.miss=[];const s=W.filter(()=>Math.random()<.5);for(const k of s)E.st[k]=1+(Math.random()*3|0);for(const id of ['carmela','calo','tanu','ciccina','pippinu','ninu']){const r=D.RV[id],l=D.panier(r.q,r.mode==='frasi');for(const k of l)if(!E.st[k])bad.push(id+' demande '+k)}}return bad.slice(0,9)}"""
 PHOTO = r"""(id)=>{const n=nostra,q=n.npcs.find(q=>q.d.id===id);let b=null;for(let i=0;i<12;i++){const a=(q.d.face||0)+[0,1,-1,2,-2,3,-3,4,-4,5,-5,6][i]*.52,x=q.pos.x+Math.sin(a)*1.7,z=q.pos.z+Math.cos(a)*1.7,p={x,z};n.collide(p,.32);if(Math.hypot(p.x-x,p.z-z)<.05){b=p;break}}n.set({x:b.x,z:b.z,yaw:q.d.face||0});n.act({n:q,p:q.pos});for(let k=0;k<50;k++)n.step(1/30);n.render();const d=document.getElementById('c').toDataURL('image/jpeg',.85);n.close();return d}"""
+PASSE = r"""async(q)=>{ // à vitesse réelle : en accéléré, le travelling finit avant la séquence et le défaut du 29 décembre 2026 (caméra bloquée après « Passer ») ne se voit pas
+ const n=nostra,C=n.CHAP;n.set({x:1.42,z:81,yaw:.5});C.scene(C.VL.arrivee);const tic=async s=>{let t=performance.now();const f=t+s*1000;while(t<f){await new Promise(r=>setTimeout(r,16));const u=performance.now();n.step(Math.min(.05,(u-t)/1000));t=u}};
+ while(!document.querySelector('.passeseq'))await tic(.02);await tic(q);document.querySelector('.passeseq')?.click();while(C.CH.scene)await tic(.05);n.joy.x=-.6;n.joy.y=.8;await tic(1.2);n.joy.x=n.joy.y=0;await tic(6);
+ const p=n.hero.pos.clone();p.y+=.8;p.project(n.cam);return C.CH.cam||Math.abs(p.x)>.35||Math.abs(p.y)>.8?['arrivée passée après '+q+' s : la caméra ne suit plus le héros']:[]}"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); err = []
     for nom, w, h in (('vertical', 390, 844), ('horizontal', 844, 390)):
         g = b.new_page(viewport={'width': w, 'height': h}); g.on('pageerror', lambda e: err.append(str(e))); g.add_init_script('window.__test=1;window.__direct=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000); g.evaluate('nostra.start()'); g.evaluate('nostra.CHAP.E.libre=true')
         r = g.evaluate(JS); print(nom, len(r), 'défauts', r); err += r; m = g.evaluate(MOTS); print('mots jamais vus demandés en duel :', m); err += m
+        g.evaluate('nostra.CHAP.E.libre=false')
+        for q in (.3, 2.5): r = g.evaluate(PASSE, q); print('arrivée passée', q, r or 'bon'); err += r
+        g.evaluate('nostra.CHAP.E.libre=true')
         if OUT:
             from PIL import Image, ImageDraw
             OUT.mkdir(parents=True, exist_ok=True); L = []
