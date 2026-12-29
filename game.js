@@ -1,6 +1,6 @@
 const fail = m => { const d = document.createElement('div'); d.id = 'err'; d.className = 'gl'; d.textContent = m; document.getElementById('stage').append(d); };
 let THREE; try { THREE = await import('./vendor/three.module.min.js'); } catch { fail('Le moteur 3D n’a pas pu se charger. Vérifie ta connexion, puis rouvre la page.'); throw 0; }
-const { default: personnages } = await import('./personnages.js'), GENS = personnages(THREE), { buildCrispi, buildCrollo, buildOcra, slopeCrispi, CZ, CX } = await import('./crispi.js'), { buildEntrata, buildSlargo, FINE, GEMMA, SLARGO } = await import('./entrata.js'), { buildTempii, RIPA, SCAVU, ULIVU } = await import('./tempii.js'), { buildCampagna, buildBelvedere, buildVicini, BELV, VUES } = await import('./campagna.js'), { OX, OZ, CASA_REG, CASA_KEYS, ROOMS, DOOR_IN, DOOR_OUT, PASSAGES, flyCurtain, casaWalls, buildCasa } = await import('./casa.js'), { makePerson: newPerson, animPerson, setFace, seated, detail } = GENS, { default: orchestre } = await import('./musique.js');
+const { default: personnages } = await import('./personnages.js'), GENS = personnages(THREE), { buildCrispi, buildCrollo, buildOcra, slopeCrispi, CZ, CX } = await import('./crispi.js'), { buildEntrata, buildSlargo, FINE, GEMMA, SLARGO } = await import('./entrata.js'), { buildTempii, RIPA, SCAVU, ULIVU } = await import('./tempii.js'), { routes, buildStrada } = await import('./strada.js'), { buildCampagna, buildBelvedere, buildVicini, BELV, VUES } = await import('./campagna.js'), { OX, OZ, CASA_REG, CASA_KEYS, ROOMS, DOOR_IN, DOOR_OUT, PASSAGES, flyCurtain, casaWalls, buildCasa } = await import('./casa.js'), { makePerson: newPerson, animPerson, setFace, seated, detail } = GENS, { default: orchestre } = await import('./musique.js');
 const musiques = orchestre(), CH = { muet: false, scene: false, suite: null, parler: null, pas: null, texte: null }; // CH : ce que l'histoire (chapitre.js) change au jeu. muet : avant la radio, rien n'est traduit
 const ready = window.__bake ? Promise.resolve() : GENS.load('personnages/vallee.bin'), readyA = window.__bake ? Promise.resolve() : ready.then(() => GENS.load('personnages/aragona.bin')); let aReady = false; readyA.then(() => { aReady = true; }); await ready; // formes des personnages préparées à l'avance ; celles d'Aragona arrivent pendant qu'on joue
 await new Promise(r => setTimeout(r, 60)); // laisse l'écran titre s'afficher avant de construire la vallée
@@ -208,8 +208,10 @@ function terrain(x, z) {
   const w = Math.max(0, -z - 260);
   y += ss(0, 260, w) * 40 * ss(-190, 60, x) * (.55 + fbm(x * .006, z * .006));   // collines à l'ouest
   y += ss(110, 420, z) * 30 * ss(-150, 60, x);
-  return y + (Math.abs(x) > 48 ? (fbm(x * .02, z * .02) - .5) * 5 * ss(48, 80, Math.abs(x)) : 0);
+  y += (Math.abs(x) > 48 ? (fbm(x * .02, z * .02) - .5) * 5 * ss(48, 80, Math.abs(x)) : 0);
+  return STR && (z > 91.6 || z < -191.8) ? STR.creuse(x, z, y) : y;
 }
+let STR = null; STR = routes(THREE, terrain, ss, lerp); // les routes, à l'est et à l'ouest : le terrain s'aplanit sous elles (strada.js)
 let AUTEL = null; // l'autel de Junon : quatre marches qu'on monte par devant
 function ground(x, z) {
   if (AR) return groundA(x, z);
@@ -569,7 +571,7 @@ const groundTex = canvasTex(1024, 4096, (g, W, H) => {
   for (let i = 0; i < 7000; i++) { const x = rnd(-GX, GX), z = rnd(GZ - GL, GZ), v = fbm(x * .09 + 3, z * .09); dab(x, z, rnd(.4, 1.8), v > .56 ? pick(['#cfae5c', '#c7a453', '#d8ba6c']) : v > .44 ? pick(['#b3a04c', '#a59a48']) : pick(['#87993f', '#788d38', '#94a048']), .32); }
   for (let i = 0; i < 26000; i++) { const x = rnd(-28, 28), z = rnd(-195, 95); g.globalAlpha = .32; g.strokeStyle = pick(['#e2c67c', '#9c8640', '#748436', '#c4a858']); g.lineWidth = .05; g.beginPath(); g.moveTo(x, z); g.lineTo(x + rnd(-.09, .09), z + rnd(.14, .34)); g.stroke(); }
   for (let i = 0; i < 1500; i++) dab(rnd(-41, -28), rnd(-210, 98), rnd(.5, 1.6), pick(['#dcb277', '#cfa063', '#e6c28b', '#c39257']), .5); // falaise
-  const line = (w, c, a, o = 0) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let z = 96; z >= -219; z -= .5) { const x = pathX(z) + o + (noise(z * .6, w) - .5) * .5; z === 96 ? g.moveTo(x, z) : g.lineTo(x, z); } g.stroke(); };
+  const line = (w, c, a, o = 0) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let z = 98; z >= -199; z -= .5) { const x = pathX(z) + o + (noise(z * .6, w) - .5) * .5; z === 98 ? g.moveTo(x, z) : g.lineTo(x, z); } g.stroke(); };
   // terre battue autour des monuments, puis la Via Sacra
   for (const t of Object.values(temples)) for (let i = 0; i < 260; i++) { const a = rnd(6.28), e = rnd(.4, 3.4); dab(t.x + clamp(Math.cos(a) * 60, -t.hw - e, t.hw + e), t.z + clamp(Math.sin(a) * 60, -t.hd - e, t.hd + e) * (Math.abs(Math.cos(a)) > .5 ? rnd(1) : 1), rnd(.5, 1.5), pick(['#d3b27a', '#cba86e', '#dabb86']), .4); }
   for (const [x, z, r] of [[-3, -12.5, 3.4], [-4, 44, 3], [-.6, -121, 3.2], [13, -114, 3], [-2.6, -148, 3.4], [-13.5, 82, 3], [-11, 75, 3], [-11, 20, 3.4], [-14, 32, 3], [ULIVU.x - 2, ULIVU.z, 4], [6, -161, 3], [SCAVU.x, SCAVU.z, 4.2], [9, -106, 2.6], [20, -107, 3], [-2.6, -98, 3], [-22.6, -20, 2.2], [-22.6, -84, 2.2], [-19, 12, 2.4], [-2.6, -66, 3], [-16, 9, 3.4], [-8, 9, 3.6], [-1, 9, 3]]) for (let i = 0; i < 60; i++) dab(x + rnd(-r, r) * .8, z + rnd(-r, r) * .7, rnd(.5, 1.3), pick(['#d3b27a', '#dabb86']), .4);
@@ -585,7 +587,7 @@ const groundTex = canvasTex(1024, 4096, (g, W, H) => {
 groundTex.anisotropy = 8;
 (() => {
   const axis = (a, b, st, out, lim) => { const l = []; for (let v = a; v <= b + 1e-6; v += st) l.push(v); let s = st; while (l[0] > -lim) { s *= out; l.unshift(l[0] - s); } s = st; while (l[l.length - 1] < lim) { s *= out; l.push(l[l.length - 1] + s); } return l; };
-  const X = axis(-45, 45, 1, 1.17, 1000), Z = axis(-220, 100, 1.6, 1.24, 1000), P = [], UV = [], CO = [], I = [], E = C(EDGE), w = X.length, k = new THREE.Color();
+  const X = axis(-45, 45, 1, 1.17, 1000), Z = axis(-284, 212, 1.6, 1.24, 1000), P = [], UV = [], CO = [], I = [], E = C(EDGE), w = X.length, k = new THREE.Color();
   const F = ['#c9a75a', '#a19c4a', '#74893c', '#d3b56a', '#8b9542'].map(C);
   for (const z of Z) for (const x of X) {
     P.push(x, terrain(x, z), z); UV.push(clamp((x + GX) / 90), clamp(1 - (GZ - z) / GL));
@@ -602,6 +604,7 @@ groundTex.anisotropy = 8;
 (() => {
   const B = new Build(); B.add(cyl(.18, .26, 1.6, 6), M4(0, .7, 0), C('#7c6048')); B.add(rough(sph(1.5, 9, 6), .16, 1.2), M4(0, 2.4, 0, 0, 0, 0, 1, .8, 1), C('#8a9c5a'), (p, n) => .6 + .5 * ss(-1, 1, n.y)); const L = [];
   for (let i = 0; i < 900 && L.length < 620; i++) { const s = rnd() > .38, x = s ? -rnd(52, 215) : rnd(36, 120), z = rnd(-260, 150), gx = Math.round(x / 8) * 8 + rnd(-1, 1), gz = Math.round(z / 8) * 8 + rnd(-1, 1); if (noise(gx * .02, gz * .02) > .36 && Math.hypot(gx + 66, gz + 98) > 9) L.push([gx, gz, rnd(1, 1.7), rnd(6)]); }
+  for (let i = L.length; i--;) if (!STR.libre(L[i][0], L[i][1])) L.splice(i, 1);
   const pres = L.filter(l => Math.abs(l[0]) < 60), g0 = seed, [Lf, Wf] = foliage([[0, 2.3, 0, 1.1], [.85, 2.1, .2, .8], [-.8, 2.15, -.2, .8], [.1, 2.8, -.1, .75]], '#8fa05e', { density: 15, size: .95, coeur: 0 }); Wf.add(cyl(.13, .24, 2.1, 7), M4(0, .85, 0), C('#7c6048')); seed = g0; forest(pres, Lf, Wf, matOlive, false); // les premiers rangs derrière les murets ont de vraies feuilles
   scatter(L.filter(l => Math.abs(l[0]) >= 60), B.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }), false, false);
 })();
@@ -1261,6 +1264,7 @@ function buildChiesa() {
 // ───────── Le taxi au bout de la Vallée des Temples, puis tout ce qui appartient à la vallée dans un seul groupe
 const talkGiusy = (T, to, sc, fr) => ({ car: true, name: 'Giusy', role: 'Elle conduit le van', pitch: 1.18, open: ['Salutamu! Unni ti portu?', 'Salut ! Où est-ce que je t’emmène ?'], ask: [[sc, fr, 'Amunì! Tèniti forti.', 'C’est parti ! Accroche-toi.', null, null, () => { T.to = to; }], ['Comu ti chiami?', 'Comment tu t’appelles ?', 'Giusy! E canusciu tutti i strati.', 'Giusy ! Et je connais toutes les routes.']], bye: ['Scinnu ccà.', 'Je descends ici.'] });
 const valVans = [[0.1, 88.2, 3.35], [3.2, -181.5, 2.6]].map(([x, z, h]) => { const T = makeTaxi(x, z, h, terrain(x, z)); for (const q of [-1.5, -.5, .5, 1.5]) circle(x + Math.sin(h) * q, z + Math.cos(h) * q, 1.05); T.d.d = talkGiusy(T, 'raona', 'Vogliu turnari a la casa.', 'Retourner à la maison.'); return T; }); let valTaxi = valVans[1]; // un van au départ, un au bout de la vallée
+const passeStr = (() => { const s = seed, n = scene.children.length, f = buildStrada({ THREE, C, M4, V3, Build, rbox, rboxHi, cyl, sph, canvasTex, patch, terrain, MAT, scene, rnd, pick, pathX, foliage, trunk, forest, matOlive, matRound, makeCar, lerp }, STR); seed = s; return f; })();
 const valley = new THREE.Group(); for (const c of [...scene.children]) if (c !== sea && c !== sky && c !== clouds) valley.add(c); scene.add(valley);
 const hero = makePerson({ hero: true, skin: '#f2c49b', hair: '#3a2723', style: 'messy', top: '#2f7fd1', stripes: '#f4f8ff', legs: '#e7d2a4', shorts: true, sleeve: 'short', pack: '#e0563c', scarf: '#e0563c', shoes: '#ffffff', cut: 'bataille' });
 hero.pos.set(pathX(81), 0, 81); hero.h = Math.PI + .5; // regard vers Junon, premier temple du parcours
@@ -1875,7 +1879,7 @@ function step(dt) {
   for (const o of flyers) { o.g.visible = !inChurch; o.f(o, t); if (o.g.position.distanceToSquared(cam.position) < (dialog || CH.cam ? 30 : 5)) o.g.visible = false; /* pas de papillon collé à l'objectif */ if (AR && !o.g.petit) o.g.position.y += 17; /* au-dessus des toits d'Aragona */ if ((AR || CH.passe) && o.g.petit) o.g.visible = false; o.b.rotation.z = -o.a.rotation.z; } flies.visible = M.night > .5 && !inChurch; if (flies.visible) { for (let i = 0; i < 40; i++) { const z = hero.pos.z + ((i * 7.7) % 30) - 21, x = hero.pos.x + ((i * 13.3) % 24) - 12, a = t * .5 + i; flies.setMatrixAt(i, M4(x + Math.sin(a) * 1.2, terrain(x, z) + .7 + Math.sin(a * 1.7) * .5, z + Math.cos(a * .8) * 1.2, 0, 0, 0, Math.max(0.01, Math.sin(t * 2 + i * 2.1)))); } flies.instanceMatrix.needsUpdate = true; }
   if (!AR) for (const m of [...MODERNE, ...valVans.map(T => T.g)]) if (m.visible === !!CH.passe) m.visible = !CH.passe; for (const m of grassBands) m.visible = Math.abs(m.boundingSphere.center.z - (started ? CH.cam ? CH.cam[1][2] : hero.pos.z : -26)) < 74;
   if (slow > 1) { sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = (sf ^= 1) === 1; }
-  if (CH.pas) CH.pas(dt, t);
+  if (CH.pas) CH.pas(dt, t); if (!AR) passeStr(dt, hero.pos, !!CH.passe);
   clouds.rotation.y = t * .0016; sky.position.copy(cam.position); snd.tick();
 }
 // Qualité adaptative : si le téléphone peine, on baisse la définition avant la fluidité
