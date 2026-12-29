@@ -2,7 +2,8 @@ const fail = m => { const d = document.createElement('div'); d.id = 'err'; d.cla
 let THREE; try { THREE = await import('./vendor/three.module.min.js'); } catch { fail('Le moteur 3D n’a pas pu se charger. Vérifie ta connexion, puis rouvre la page.'); throw 0; }
 const { default: personnages } = await import('./personnages.js'), GENS = personnages(THREE), { buildCrispi, buildCrollo, buildOcra, slopeCrispi, CZ, CX } = await import('./crispi.js'), { buildEntrata, buildSlargo, FINE, GEMMA, SLARGO } = await import('./entrata.js'), { buildTempii, RIPA, SCAVU, ULIVU } = await import('./tempii.js'), { routes, buildStrada } = await import('./strada.js'), { buildCampagna, buildBelvedere, buildVicini, BELV, VUES } = await import('./campagna.js'), { OX, OZ, CASA_REG, CASA_KEYS, ROOMS, DOOR_IN, DOOR_OUT, PASSAGES, flyCurtain, casaWalls, buildCasa } = await import('./casa.js'), { makePerson: newPerson, animPerson, setFace, seated, detail } = GENS, { default: orchestre } = await import('./musique.js');
 const musiques = orchestre(), CH = { muet: false, scene: false, suite: null, parler: null, pas: null, texte: null }; // CH : ce que l'histoire (chapitre.js) change au jeu. muet : avant la radio, rien n'est traduit
-const ready = window.__bake ? Promise.resolve() : GENS.load('personnages/vallee.bin'), readyA = window.__bake ? Promise.resolve() : ready.then(() => GENS.load('personnages/aragona.bin')); let aReady = false; readyA.then(() => { aReady = true; }); await ready; // formes des personnages préparées à l'avance ; celles d'Aragona arrivent pendant qu'on joue
+const ready = window.__bake ? Promise.resolve() : GENS.load('personnages/vallee.bin'), readyA = window.__bake ? Promise.resolve() : ready.then(() => GENS.load('personnages/aragona.bin')); let aReady = false; readyA.then(() => { aReady = true; }); const campTex = new THREE.TextureLoader().loadAsync('decor/campagna.webp').then(t => Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 }), () => null), { ARBRES, FERMES } = await import('./culline.js'); await ready; const CAMP = await campTex; // CAMP : la campagne peinte des collines (tools/campagna.py)
+// formes des personnages préparées à l'avance ; celles d'Aragona arrivent pendant qu'on joue
 const souffle = async k => { window.__attesa?.(k); await new Promise(r => setTimeout(r, 60)); }; await souffle(.5); // laisse l'écran de chargement s'afficher avant de construire la vallée
 // ───────────────────────── 1. Outils : hasard, bruit, géométrie, matières ─────────────────────────
 const V3 = THREE.Vector3, C = h => new THREE.Color(h);
@@ -206,7 +207,7 @@ function terrain(x, z) {
   y += ss(105, 215, x) * 46 * ss(260, 90, Math.abs(z + 80)) + ss(150, 420, x) * 34; // colline de Girgenti
   y -= ss(0, 70, far) * 9 * ss(90, 20, x) * ss(240, 60, S);
   const w = Math.max(0, -z - 260);
-  y += ss(0, 260, w) * 40 * ss(-190, 60, x) * (.55 + fbm(x * .006, z * .006));   // collines à l'ouest
+  y += ss(0, 260, w) * 40 * ss(-190, 60, x) * (.55 + fbm(x * .006, z * .006)) + ss(20, 130, w) * ((fbm(x * .017 + 5, z * .013) - .5) * 15 - Math.pow(1 - Math.abs(noise(x * .021 + 2, z * .007) * 2 - 1), 3) * 5);   // collines à l'ouest, avec leurs plis et leurs ravines
   y += ss(110, 420, z) * 30 * ss(-150, 60, x);
   y += (Math.abs(x) > 48 ? (fbm(x * .02, z * .02) - .5) * 5 * ss(48, 80, Math.abs(x)) : 0);
   return STR && (z > 91.6 || z < -191.8) ? STR.creuse(x, z, y) : y;
@@ -587,16 +588,16 @@ const groundTex = canvasTex(1024, 4096, (g, W, H) => {
 groundTex.anisotropy = 8;
 (() => {
   const axis = (a, b, st, out, lim) => { const l = []; for (let v = a; v <= b + 1e-6; v += st) l.push(v); let s = st; while (l[0] > -lim) { s *= out; l.unshift(l[0] - s); } s = st; while (l[l.length - 1] < lim) { s *= out; l.push(l[l.length - 1] + s); } return l; };
-  const X = axis(-45, 45, 1, 1.17, 1000), Z = axis(-284, 212, 1.6, 1.24, 1000), P = [], UV = [], CO = [], I = [], E = C(EDGE), w = X.length, k = new THREE.Color();
-  const F = ['#c9a75a', '#a19c4a', '#74893c', '#d3b56a', '#8b9542'].map(C);
+  const X = axis(-45, 45, 1, 1.17, 1000), Z = axis(-284, 212, 1.6, 1.1, 1000), P = [], UV = [], CO = [], I = [], E = C(EDGE), w = X.length, k = new THREE.Color();
+  const dore = C('#fff0cf'), vert = C('#dfe6b4');
   for (const z of Z) for (const x of X) {
     P.push(x, terrain(x, z), z); UV.push(clamp((x + GX) / 90), clamp(1 - (GZ - z) / GL));
-    const o = Math.max(ss(45, 62, Math.abs(x)), ss(100, 125, z), ss(220, 245, -z)); k.copy(F[Math.floor(noise(Math.floor(x / 26) * 3.7, Math.floor(z / 34) * 5.1) * 4.99)]).multiplyScalar(.86 + fbm(x * .05, z * .05) * .3);
-    if (x < -238) k.lerp(C('#f2deb0'), ss(-238, -262, x) || ss(238, 262, -x)); CO.push(lerp(1, k.r / E.r, o), lerp(1, k.g / E.g, o), lerp(1, k.b / E.b, o));
+    const o = Math.max(ss(45, 62, Math.abs(x)), ss(100, 125, z), ss(220, 245, -z)); k.copy(dore).lerp(vert, ss(.35, .65, fbm(x * .011 + 7, z * .011))).multiplyScalar(.9 + fbm(x * .03, z * .03) * .32); // de grandes nuances, pour que le motif peint ne se répète jamais à l'œil
+    CO.push(lerp(1, k.r, o), lerp(1, k.g, o), lerp(1, k.b, o));
   }
   for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < w - 1; i++) { const q = j * w + i; I.push(q, q + w, q + 1, q + 1, q + w, q + w + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3)); g.setIndex(I); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, patch(new THREE.MeshStandardMaterial({ map: groundTex, vertexColors: true, roughness: .93 }), { uniforms: { uDet: { value: stoneTex } }, head: 'uniform sampler2D uDet;', map: 'float dt=texture2D(uDet,vWP.xz*.37).g*.6+texture2D(uDet,vWP.zx*1.3).g*.4;diffuseColor.rgb*=mix(1.,.42+dt*.8,.55);' }));
+  const m = new THREE.Mesh(g, patch(new THREE.MeshStandardMaterial({ map: groundTex, vertexColors: true, roughness: .93 }), { uniforms: { uDet: { value: stoneTex }, uCam: { value: CAMP || groundTex } }, head: 'uniform sampler2D uDet,uCam;', map: 'float fo=max(max(smoothstep(45.,62.,abs(vWP.x)),smoothstep(100.,125.,vWP.z)),smoothstep(220.,245.,-vWP.z));vec3 ca=texture2D(uCam,vec2(vWP.x,-vWP.z)/600.).rgb;ca=mix(ca,vec3(.89,.73,.44),smoothstep(-236.,-262.,vWP.x));diffuseColor.rgb=mix(diffuseColor.rgb,ca,fo);float dt=texture2D(uDet,vWP.xz*.37).g*.6+texture2D(uDet,vWP.zx*1.3).g*.4;diffuseColor.rgb*=mix(1.,.42+dt*.8,.55);' }));
   m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
 })();
 
@@ -607,6 +608,16 @@ groundTex.anisotropy = 8;
   for (let i = L.length; i--;) if (!STR.libre(L[i][0], L[i][1])) L.splice(i, 1);
   const pres = L.filter(l => Math.abs(l[0]) < 60), g0 = seed, [Lf, Wf] = foliage([[0, 2.3, 0, 1.1], [.85, 2.1, .2, .8], [-.8, 2.15, -.2, .8], [.1, 2.8, -.1, .75]], '#8fa05e', { density: 15, size: .95, coeur: 0 }); Wf.add(cyl(.13, .24, 2.1, 7), M4(0, .85, 0), C('#7c6048')); seed = g0; forest(pres, Lf, Wf, matOlive, false); // les premiers rangs derrière les murets ont de vraies feuilles
   scatter(L.filter(l => Math.abs(l[0]) >= 60), B.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }), false, false);
+})();
+// Les collines de près et de loin : oliviers des parcelles, buissons des haies, cyprès et fermes de pierre (culline.js, tools/campagna.py)
+(() => {
+  const s0 = seed, cime = (r, c, q, sy) => { const B = new Build(); B.add(rough(sph(1, 8, 6), .2, 1.4), M4(0, q, 0, 0, 0, 0, r, r * sy, r), C(c), (p, n) => .62 + .5 * ss(-1, 1, n.y)); if (r > 1.3) B.add(rough(sph(1, 7, 5), .2, 1.4), M4(r * .62, q - .15, r * .2, 0, 0, 0, r * .68, r * .6 * sy, r * .68), C(c), (p, n) => .62 + .5 * ss(-1, 1, n.y)); return B; };
+  const G = [cime(1.55, '#87935a', 2.2, .78), (() => { const B = new Build(); B.add(new THREE.LatheGeometry([[0, 0], [.5, .3], [.72, 1.4], [.6, 3.4], [.3, 5.4], [0, 6.6]].map(p => new THREE.Vector2(...p)), 7), M4(), C('#4f6638'), (p, n) => .75 + .3 * ss(-1, 1, n.y)); return B; })(), cime(1.2, '#74803f', .7, .72)];
+  G[0].add(cyl(.16, .24, 1.7, 5), M4(0, .6, 0), C('#7c6048')); const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), co = new THREE.Color();
+  for (const cote of [-1, 1]) G.forEach((B, k) => { const l = ARBRES.filter(a => a[3] === k && a[1] * cote > 0 && STR.libre(a[0], a[1])); if (!l.length) return; const m = new THREE.InstancedMesh(B.geo(), mt, l.length); l.forEach(([x, z, t], i) => { m.setMatrixAt(i, M4(x, terrain(x, z) - .15, z, 0, h2(i, k) * 6.3, 0, t, t * (.88 + h2(k, i) * .3), t)); m.setColorAt(i, co.setScalar(.86 + h2(i, 9) * .3)); }); m.computeBoundingSphere(); scene.add(m); });
+  const B = new Build(), P = ['#e6cb98', '#dcbd86', '#ead5aa'], T = '#bd7a54', toit = (w, h, d) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2); };
+  FERMES.forEach(([x, z, a], n) => { const y = Math.min(...[[-6, -4], [6, 4], [-6, 4], [6, -4]].map(q => terrain(x + q[0], z + q[1]))), A = M4(x, y, z, 0, a), p = (g, m, c) => B.add(g, A.clone().multiply(m), C(c)); p(rbox(11, 7.4, 7, .15), M4(0, 2.4, 0), P[n % 3]); p(toit(8, 1.9, 11.7), M4(0, 6.05, 0, 0, Math.PI / 2), T); p(rbox(6, 5, 6, .15), M4(8, 1.4, .4), P[(n + 1) % 3]); p(toit(6.8, 1.4, 6.6), M4(8, 3.85, .4, 0, Math.PI / 2), '#c98a62'); p(rbox(.9, 1.6, .9, .08), M4(-3, 7.6, 1), P[2]); for (const q of [-1, 1]) for (const u of [-3.4, 0, 3.4]) { p(rbox(.95, 1.35, .12, .03), M4(u, 4.3, q * 3.52), '#6f7f86'); u && p(rbox(.95, 1.2, .12, .03), M4(u, 1.7, q * 3.52), '#6f7f86'); } p(rbox(1.5, 2.5, .14, .05), M4(0, 1.2, 3.52), '#7a5238'); p(rbox(1.5, 2.5, .14, .05), M4(0, 1.2, -3.52), '#7a5238'); });
+  scene.add(B.mesh(MAT.toy, false, false)); seed = s0;
 })();
 patch(lampGlobe, { fade: true, wall: true });
 const cityMat = new THREE.MeshStandardMaterial({ roughness: .85, vertexColors: false });
@@ -1887,8 +1898,8 @@ let last = 0, fr = 0, frT = 0; const loop = now => { const ms = now - last; last
 // Reprise exacte après une mise à jour de la page
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) try { hot.snapshot(() => ({ x: hero.pos.x, z: hero.pos.z, yaw, mood, started, place: AR ? 'raona' : 'valle' })); } catch {}
 const boot = d => { if (d && d.started) { if (d.place === 'raona') arrive('raona'); hero.pos.set(d.x, 0, d.z); yaw = d.yaw || 0; mood = d.mood || 0; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); start(); intro = 0; } step(.016); render(); /* prépare aussi la vallée */ if (!started) { OUV.accueil(); OUV.image(.016); render(); } stage.classList.add('ready'); $('go').disabled = false; $('go').focus({ preventScroll: true }); if (!window.__test) renderer.setAnimationLoop(loop); leverRideau(); };
-// Fin du chargement : la mer descend, le soleil et la branche s'écartent, la terrasse apparaît. Jamais plus d'une seconde et demie de spectacle imposé
-function leverRideau() { const a = $('attesa'); if (!a) return; window.__attesa?.(1.1); const fin = () => { a.classList.add('fin'); stage.classList.add('leve'); setTimeout(() => a.remove(), 1000); }; if (window.__test && !window.__rideau) { stage.classList.add('leve'); a.remove(); return; } requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(fin, Math.max(120, 1500 - performance.now())))); }
+// Fin du chargement : le matin peint se fond dans le vrai décor, vu du même endroit. Jamais plus de deux secondes de spectacle imposé
+function leverRideau() { const a = $('attesa'); if (!a) return; window.__attesa?.(1.1); const fin = () => { a.classList.add('fin'); stage.classList.add('leve'); setTimeout(() => a.remove(), 1300); }; if (window.__test && !window.__rideau) { stage.classList.add('leve'); a.remove(); return; } requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(fin, Math.max(700, 2000 - performance.now())))); }
 { const A = AUTEL, s = A.plein; s.z = A.z + 5.2; s.d = .05; for (const q of [-1, 1]) solids.push({ x: A.x + q * 3.5, z: A.z + 6.2, w: .05, d: 1.05, h: 1.5 }); } // monterAutel : le dos et les côtés restent fermés, le devant s'ouvre
 window.nostra = { solids, feuilles, clair, ground, vueLibreV: () => face, collide, assis: c => { sit = c; sit.t = 0; }, street, finM, casaIn, casaOut, casaRoom, ROOMS, OX, OZ, get room() { return inCasa; }, get CUT() { return CUT; }, get yawNow() { return yawC ?? yaw + (U.uTown.value ? slide : 0); }, GENS, readyA, cam, U, CF, setComfort, RIDE, rideTick, rideOpen, rideDraw, get riding() { return riding; }, close: closeDialog, go: p => { closeDialog(); arrive(p); }, RA_, regAt, get trip() { return trip; }, get place() { return AR ? 'raona' : 'valle'; }, get target() { return target; }, board: () => boardTaxi(taxi), scene, ICE, snd, step, render, start, hero, npcs, goats, get dialog() { return dialog; }, set(o) { sit = null; if (o.x !== undefined) hero.pos.set(o.x, 0, o.z); if (o.yaw !== undefined) yaw = o.yaw; if (o.mood !== undefined) { mood = o.mood; document.documentElement.dataset.mode = mood === 2 ? 'nuit' : 'jour'; setTime(); light(1); } if (o.pitch !== undefined) pitchU = o.pitch; intro = 0; hy = null; camReady = false; }, act, joy, renderer, things };
 // ───────── L'histoire (chapitre.js) et les duels (duel.js) : ce que le jeu leur prête

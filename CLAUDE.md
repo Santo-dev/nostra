@@ -126,6 +126,9 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - Calò et ses chèvres sont à droite du chemin (Santo) : pas plus d'une ou deux choses à voir au même endroit.
 
 ## Écran de chargement (29 décembre 2026)
-- `#attesa` dans `index.html`, styles en fin de `faience.css`, pièces en céramique `ui/at_*.webp` (`python3 tools/attesa.py`). La barque avance avec le chargement (`window.__attesa(0 à 1)`, appelé par `souffle` dans `game.js`), puis `leverRideau` découvre la terrasse.
-- La construction du jeu bloque la page plus d'une seconde d'affilée : **n'animer que `transform` et `opacity` en CSS**, jamais en JavaScript. Les boutons restent cachés tant qu'ils ne marchent pas (`#stage.leve`).
-- Ne montre jamais la Vallée. « Stamu arrivannu… » est à faire relire.
+- **Public adulte** (Santo) : la première version, un théâtre de céramique avec un soleil à visage, a été refusée, « très enfantin ».
+- `#attesa` dans `index.html`, styles en fin de `faience.css`. La vraie terrasse de l'accueil photographiée la nuit puis à l'aube (`ui/alba_*.webp`, `python3 tools/alba.py`) : le jour se lève avec le chargement (`window.__attesa(0 à 1)`, appelé par `souffle` dans `game.js`), puis `leverRideau` fond vers le vrai décor. Si `terrasse()` ou sa caméra change, relancer `tools/alba.py`.
+- La construction du jeu bloque la page plus d'une seconde d'affilée : **n'animer que `transform` et `opacity` en CSS**. Les boutons restent cachés tant qu'ils ne marchent pas (`#stage.leve`).
+
+## Collines autour de la Vallée (29 décembre 2026)
+- `python3 tools/campagna.py` peint `decor/campagna.webp` (parcelles, haies, murets, oliveraies, garrigue, 600 m sans raccord) et écrit `culline.js` (arbres et fermes). Le sol lointain la prend dans son shader (`uCam`). Jamais de carrés de couleur au bord net, et aucune route sur la colline de l'ouest : on la voit de toute la Vallée.

@@ -33,17 +33,15 @@
   for (const e of ['load', 'pageshow', 'resize', 'orientationchange']) addEventListener(e, soon);
 })();
 </script>
-<link rel="preload" as="image" href="ui/at_etna.webp">
-<link rel="preload" as="image" href="ui/at_varca.webp">
-<link rel="preload" as="image" href="ui/at_unna3.webp">
-<link rel="preload" as="image" href="ui/at_suli.webp">
+<link rel="preload" as="image" href="ui/alba_notti_v.webp" media="(orientation:portrait)">
+<link rel="preload" as="image" href="ui/alba_notti_o.webp" media="(orientation:landscape)">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="faience.css">
 </head>
 <body>
 <main id="stage">
-  <div id="attesa" role="status" aria-label="Le jeu se charge"><div class="at-ciel"></div><div class="at-suli"><img src="ui/at_suli.webp" alt=""></div><div class="at-nuv a"><img src="ui/at_nuvula.webp" alt=""></div><div class="at-nuv b"><img src="ui/at_nuvula.webp" alt=""></div><div class="at-etna"><i></i><i></i><i></i><img src="ui/at_etna.webp" alt=""></div><div class="at-unna u1"><i></i></div><div class="at-unna u2"><i></i></div><div class="at-rotta"><div class="at-varca"><img src="ui/at_varca.webp" alt=""></div></div><div class="at-unna u3"><i></i></div><div class="at-ramu"><img src="ui/at_ramu.webp" alt=""></div><p><b lang="scn">Stamu arrivannu…</b><span>On arrive…</span></p></div>
+  <div id="attesa" role="status" aria-label="Le jeu se charge"><picture class="al-notti"><source media="(orientation:landscape)" srcset="ui/alba_notti_o.webp"><img src="ui/alba_notti_v.webp" alt=""></picture><div class="al-stelle"><i></i><i></i></div><div class="al-focu"><b></b><i></i><i></i><i></i></div><picture class="al-matina"><source media="(orientation:landscape)" srcset="ui/alba_matina_o.webp"><img src="ui/alba_matina_v.webp" alt=""></picture><p><b lang="scn">Stamu arrivannu…</b><span>On arrive…</span><i class="al-filu"><i></i></i></p></div>
   <canvas id="c" tabindex="-1" aria-label="Nostra, jeu en 3D"></canvas>
   <div id="tags"></div>
   <div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -66,8 +64,8 @@
   </div>
 </main>
 <script>
-// Écran de chargement : la barque traverse la mer pendant que le jeu se construit. Tout bouge par transform et opacity, donc même quand le calcul bloque la page.
-window.__attesa = k => { const r = document.querySelector('.at-rotta'); if (r) r.style.transform = `translate3d(${(-50 + 100 * k).toFixed(1)}cqw,0,0)`; };
+// Écran de chargement : le jour se lève sur la terrasse pendant que le jeu se construit. Tout bouge par transform et opacity, donc même quand le calcul bloque la page.
+window.__attesa = k => { const q = c => document.querySelector(c), u = Math.min(1, k); if (!q('#attesa')) return; q('.al-matina').style.opacity = Math.max(0, (u - .3) / .7); q('.al-stelle').style.opacity = 1 - u; q('.al-filu>i').style.transform = `scaleX(${u})`; };
 requestAnimationFrame(() => requestAnimationFrame(() => window.__attesa(.3)));
 </script>
 <script type="module" src="game.js"></script>
