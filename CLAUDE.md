@@ -132,3 +132,4 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 
 ## Collines autour de la Vallée (29 décembre 2026)
 - `python3 tools/campagna.py` peint `decor/campagna.webp` (parcelles, haies, murets, oliveraies, garrigue, 600 m sans raccord) et écrit `culline.js` (arbres et fermes). Le sol lointain la prend dans son shader (`uCam`). Jamais de carrés de couleur au bord net, et aucune route sur la colline de l'ouest : on la voit de toute la Vallée.
+- `casi.js` : maisons vues de loin mais visibles (Santo, 29 décembre) : `fermes` (relief : tuiles, volets, tonnelle, cour), `facades` + `boite` + `toits` (Girgenti, huit façades peintes dans une image, fenêtres allumées la nuit par `villeMat`), `duomo`. Son hasard (`H`) est à part : il ne déplace pas le décor.
