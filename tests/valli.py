@@ -16,11 +16,15 @@ PASSE = r"""async(q)=>{ // à vitesse réelle : en accéléré, le travelling fi
  const n=nostra,C=n.CHAP;n.set({x:1.42,z:81,yaw:.5});C.scene(C.VL.arrivee);const tic=async s=>{let t=performance.now();const f=t+s*1000;while(t<f){await new Promise(r=>setTimeout(r,16));const u=performance.now();n.step(Math.min(.05,(u-t)/1000));t=u}};
  while(!document.querySelector('.passeseq'))await tic(.02);await tic(q);document.querySelector('.passeseq')?.click();while(C.CH.scene)await tic(.05);n.joy.x=-.6;n.joy.y=.8;await tic(1.2);n.joy.x=n.joy.y=0;await tic(6);
  const p=n.hero.pos.clone();p.y+=.8;p.project(n.cam);return C.CH.cam||Math.abs(p.x)>.35||Math.abs(p.y)>.8?['arrivée passée après '+q+' s : la caméra ne suit plus le héros']:[]}"""
+CASE = r"""async()=>{ // aucune maison du lointain sur une route (Santo, 29 décembre 2026)
+ const S=await import('/strada.js'),T=await import('/vendor/three.module.min.js'),F=(await import('/culline.js')).FERMES,R=S.routes(T,()=>0,(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)},(a,b,t)=>a+(b-a)*t),l=[...window.__case,...F.map(f=>[f[0],f[1],15])],P=[...R.EST.P,...R.OUEST.P];
+ return [l.length,l.filter(([x,z,r])=>P.some(p=>Math.hypot(p.x-x,p.z-z)<r+R.DEMI)).map(q=>'maison sur la route : '+q.map(v=>v.toFixed(0)))]}"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); err = []
     for nom, w, h in (('vertical', 390, 844), ('horizontal', 844, 390)):
         g = b.new_page(viewport={'width': w, 'height': h}); g.on('pageerror', lambda e: err.append(str(e))); g.add_init_script('window.__test=1;window.__direct=1'); g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=180000); g.evaluate('nostra.start()'); g.evaluate('nostra.CHAP.E.libre=true')
         r = g.evaluate(JS); print(nom, len(r), 'défauts', r); err += r; m = g.evaluate(MOTS); print('mots jamais vus demandés en duel :', m); err += m
+        n, r = g.evaluate(CASE); print('maisons du lointain', n, r or 'bon'); err += r
         g.evaluate('nostra.CHAP.E.libre=false')
         for q in (.3, 2.5): r = g.evaluate(PASSE, q); print('arrivée passée', q, r or 'bon'); err += r
         g.evaluate('nostra.CHAP.E.libre=true')
