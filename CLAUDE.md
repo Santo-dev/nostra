@@ -71,9 +71,9 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - Voix dans le dépôt depuis le 27 décembre 2026, à la demande de Santo : `voix/m00` à `m08.wasm` (223 Mo) et `vendor/ort/`. Téléchargée seulement si le joueur accepte ; hors de la liste de `sw.js`. Ne pas la modifier sans raison : chaque version alourdit le dépôt pour toujours. Si les fichiers manquent, `V.fichiers()` le détecte.
 
 ### Accueil et ouverture (27 décembre 2026, version 2, lot 1)
-- `ouverture.js` : écran d'accueil (terrasse sur la mer, l'Etna) et séquence d'ouverture d'environ 70 secondes : pluie et lettre, clé, avion, Sicile vue du ciel (la Calabre derrière), taxi de Giusy, arrivée devant Aragona. Chaque plan est une petite scène à part (`plan`), jetée à la fin. `OUV.vue` existe : `render()` la dessine à la place du monde.
+- `ouverture.js` : écran d'accueil (terrasse sur la mer, l'Etna) et séquence d'ouverture d'environ 70 secondes : pluie, vieille caisse de Nonna (photo, adresse, clés), valise, avion, Sicile vue du ciel (la Calabre derrière), taxi de Giusy, arrivée devant Aragona. Chaque plan est une petite scène à part (`plan`), jetée à la fin. `OUV.vue` existe : `render()` la dessine à la place du monde.
 - Caméra : `P.film` = clés [seconde, position, regard, zoom], à la verticale puis à l'horizontale. En mode confort, plan fixe (`P.fixe`) et fondus.
-- **« Passer » reste grisé jusqu'au mot de Nonna** (demande de Santo) : l'adresse est indispensable.
+- **« Passer » reste grisé jusqu'à l'étiquette des clés** (demande de Santo) : l'adresse est indispensable.
 - Ne jamais nommer le pays de départ. Aucune image de la Vallée avant d'y arriver.
 - Musique : `mivotu` (émotion), `ciuri` (avion, arrivée), `napoletana` (taxi, coupée net par les chèvres).
 - Aragona de loin suit une vraie vue : village étalé, colline boisée à gauche, palais Naselli à droite sur la crête.
@@ -92,7 +92,7 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 
 ## Aragona, lot 2 (27 décembre 2026)
 - `raona.js` : tout ce qui se passe à Aragona entre la radio et le départ. Étapes `visite` (Donna Vicenza, le vent emporte trois lettres), `place` (Zu Pè, la fontaine d'autrefois), `chiesa`, `cannila` (allumer un cierge), `foglia` (première lettre, au belvédère), `nzulu` (premier duel), puis `pars`. En plus, sans obligation : Pippina et le pain (`E.pip` 0 à 3), Carmilina, Tanina puis Caloriu (`E.bar` 0 à 2), Rusalia, deux lettres. `bonus()` alimente la ligne « En plus » sous le but et les signes du plan (`CH.marques`).
-- Cahier (`cahier.js`) : `LETTRES` (Gerlando et Concetta, prénoms donnés par Santo), le poème (`POEME`, 12 mots), puis la liste des mots. `K` = tous les mots. Une lettre se lit en entier dès que tous ses mots sont connus (`E.lues`). Une page ramassée : `E.pages`.
+- Cahier (`cahier.js`) : `LETTRES` (Gerlando et Concetta), le poème (`POEME`, 12 mots), puis la liste des mots. `K` = tous les mots. Une lettre se lit en entier dès que tous ses mots sont connus (`E.lues`). Une page ramassée : `E.pages`.
 - **`{casa|maison}` dans une traduction** : si le mot est appris, la radio le laisse en sicilien. C'est la répétition principale hors duel. `E.vus` compte combien de fois chaque mot a été croisé ; les duels d'entraînement prennent les moins vus.
 - `demande(n, sicilien, français, réponses, mot)` : question à choix en sicilien, sans traduction. Une erreur fait rire, et on réessaie. `REV` : une question par habitant quand on revient le voir.
 - Duel de Nzulu : `RV.nzulu.jeu`. Pas de limite de mots, rien à perdre, les attaques s'ouvrent une par une (`REGLES`).
@@ -155,3 +155,13 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - Choix à deux boutons (`dis`) : l'action est en corail, le refus en clair. Lettre ou poème : le bouton pour refermer est là tout de suite.
 - `pitture.js` : les fresques du mur de faïence (temple de la Concorde au soleil levant, denti, trinacria, olivier). Pas de visage sur un objet, formes justes, trait au pinceau (`pin`).
 - Musique : Abballati reste l'air de tous les duels, c'est la marque sonore du jeu (Santo). **La balade reprend l'air là où il s'était arrêté** (`place`, `musique.js`), et la liste ne repart jamais du début.
+
+## 3 bis : noms, nouveau début, défauts (30 décembre 2026)
+- **Noms inventés** (Santo : aucun prénom de sa famille dans le jeu) : les arrière-grands-parents sont **Gerlando et Concetta**, le voisin est **Zio Lino**. L'identifiant du code reste `gino` (sauvegardes, `personnages/*.bin`) : ne jamais l'afficher.
+- **Début** : le héros ouvre la vieille caisse de Nonna, y trouve la photo de ses arrière-grands-parents, deux clés et leur étiquette (l'adresse). Il décide lui-même de partir ; personne ne lui a écrit. `chambre()` dans `ouverture.js` : `versCaisse`, `ouvrir`, `versPhoto`, `versCles`. La photo (`photoFam`, `cadreFam`) revient dans la valise, dans l'avion, sur la terrasse de l'accueil, et Donna Vicenza la reconnaît. La petite clé ouvre le tiroir du buffet ; le cahier trouvé est celui que l'arrière-grand-père tient sur la photo.
+- **Temples : une pièce s'efface en entier ou pas du tout** (`pezzo` à la construction, `pezzi` à chaque image, texture `uPz`). Une pièce = une colonne avec son chapiteau, une travée, un pan de mur. Dedans, tout ce qui est entre la caméra et le héros s'ouvre. La caméra ne bouge pas. Toute nouvelle colonne ou tout nouveau mur de temple doit être déclaré par `pezzo`.
+- **Formes légères au loin** (`g.lod`, `Build.allege`, `LODS`, `leger`) : mêmes sommets, liste de triangles plus courte à partir de 45 m, puis de 110 m. Automatique pour ce qui passe par `rbox`, `rboxHi`, `sph`, `cyl`, `column` et `forest` pendant la construction d'un lieu. Le sol de la Vallée est en tranches.
+- **Girgenti** : `borgo(x, z)` dit où s'étend la ville ; soubassements, terrasses, murs de soutènement et arbres la tiennent à la colline. Hasard à part (`h2`).
+- **Paroi de roche** (`roche` dans `strip`) : là où le sol d'Aragona tombe à pic, la pierre remplace l'image étirée.
+- `hirondelle()` et `bateau()` dans `ouverture.js` : à réutiliser, plus de triangles blancs.
+- L'ordre des duels est imposé et le reste (Santo).

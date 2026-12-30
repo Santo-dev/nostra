@@ -11,13 +11,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 F = lambda n: f'for(let i=0;i<{round(n * 20)};i++)O.image(.05);'
 PLANS = [ # (geste, ce que l'image est censée montrer)
-    ("O.essai('terrasse');" + F(3), "accueil : terrasse sicilienne en carreaux, citronniers, mer, Etna au fond"),
+    ("O.essai('terrasse');" + F(3), "accueil : terrasse sicilienne en carreaux, citronniers, mer, Etna au fond ; hirondelles, bateau de pêche ; sur le muret, une photo encadrée et une clé"),
     ("O.essai('chambre');" + F(2), "vue par une fenêtre, un jour de pluie, dans une ville du nord"),
-    ("O.vue.versBureau();" + F(3.2), "un bureau en bois vu de dessus : enveloppe par avion, lampe, tasse, biscuits, crayons, livres, lunettes"),
-    ("O.vue.sort=.01;O.vue.versLettre();" + F(3.4), "la même enveloppe ouverte : une lettre avec une adresse, une vieille clé"),
+    ("O.vue.versCaisse();" + F(3.4), "une vieille caisse en bois fermée, sur un bureau, une étiquette « Nonna » sur le couvercle"),
+    ("O.vue.ouvrir();" + F(5.4), "la caisse ouverte vue de dessus : casquette, foulard plié, boîte en fer, toupie, cafetière, photo encadrée, deux clés et une étiquette, sur un linge à dentelle"),
+    ("O.vue.versPhoto();" + F(4), "la photo ancienne d'un couple, dans un petit cadre de bois"),
+    ("O.vue.versCles();" + F(3.6), "une grande et une petite clé nouées par un fil rouge à une étiquette qui porte une adresse"),
     ("O.vue.cle();" + F(3.4), "un garçon devant la fenêtre qui regarde une vieille clé dans sa main"),
-    ("O.vue.photo();" + F(3), "au mur, une vieille photo encadrée d'un couple d'autrefois"),
-    ("O.vue.valise();" + F(2.6), "une valise ouverte sur un lit, vêtements et guide de Sicile dedans"),
+    ("O.vue.valise();" + F(2.6), "une valise ouverte sur un lit, vêtements, guide de Sicile et la petite photo encadrée dedans"),
     ("O.vue.ferme=.01;" + F(1.2), "la valise fermée"),
     ("O.essai('avion');" + F(2), "à bord d'un avion : hublot, l'aile dehors"),
     (F(6), "le garçon assis côté hublot, rangées de sièges, tablette"),
