@@ -146,7 +146,8 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 
 ## Retours du 30 décembre 2026 (duels de la Vallée)
 - **Une variante de duel doit apprendre quelque chose** (Santo). Le filet et ses poissons sont retirés : pas clair, rien de pédagogique. Il aime remettre les mots dans l'ordre, et le maître qui reprend tout.
-- **Pas de dessin plat au milieu de la 3D** (Santo) : objet en relief, ou image tirée d'un objet 3D. Reste à remplacer : les carreaux à collectionner (`carreau`, `cahier.js`), en attente de son choix entre céramiques en relief et cartes siciliennes.
+- **Pas de dessin plat au milieu de la 3D** (Santo) : objet en relief, ou image tirée d'un objet 3D. L'objet a du volume, mais ce qui est peint ou imprimé dessus reste à plat, comme en vrai.
+- **Cartes siciliennes** (choix de Santo, à la place des carreaux) : cinq cartes manquent au jeu de Zu Ninu, une par adversaire (`CARTI`, `carta`, `cinqHTML` dans `cahier.js`). Dessin traditionnel refait par nous (`tools/carti/carte.js`), jamais celui d'un fabricant. `python3 tools/carti.py` refait `ui/carta_*.webp` et `ui/mazzu.webp`. **Garder le filet noir et la tranche** : sans eux, plusieurs cartes côte à côte font une masse blanche. Noms siciliens des cartes à faire relire.
 - Difficulté : barres remontées dans `RV`, pièges proches partout sauf chez Carmela. Avant, trois ou quatre bonnes réponses suffisaient.
 - **Le clavier s'ouvre d'abord**, le micro est à côté avec +1 (et −1 si le son du mot est vérifié). Seul « Dimmillu! » impose la voix.
 - **Micro ouvert = jeu muet** (`snd.taire`, appelé par `voix.js`). Sans annulation d'écho : elle faisait passer l'iPhone en mode « appel » (volume qui change, démarrage lent). Le micro s'ouvre dès que le doigt touche le bouton (`chauffer`), et reste ouvert quelques secondes pour un nouvel essai.

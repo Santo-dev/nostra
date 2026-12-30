@@ -144,19 +144,12 @@ export const LETTRES = [
     ['E sta {chiavi} ora grapi na {porta}: a nostra.', 'Et cette {chiavi:clé} ouvre maintenant une {porta:porte} : la nôtre.']],
     c: PLUME('<path d="M44 60V22a16 16 0 0 1 32 0v38M38 60h44M60 8v52M54 38h1M66 38h1"/><path d="M92 44a5 5 0 1 1 6 5v11M98 55h5M98 60h4" stroke-width="1.7"/>') },
 ];
-// Les cinq carreaux gagnés dans la Vallée, un par adversaire ; au milieu, l'olivier de Zu Ninu
-const MOTIF = {
-  carmela: '<g fill="#e2503f"><circle cx="50" cy="29" r="12"/><circle cx="69" cy="43" r="12"/><circle cx="62" cy="65" r="12"/><circle cx="38" cy="65" r="12"/><circle cx="31" cy="43" r="12"/></g><circle cx="50" cy="50" r="9" fill="#1f4fa8"/>',
-  calo: '<path d="M38 44Q22 34 27 16q3 14 17 20M62 44q16-10 11-28-3 14-17 20" fill="#e2503f"/><path d="M34 42q16-10 32 0l-5 28q-11 14-22 0z" fill="#1f4fa8"/><path d="M34 44l-13 3 12 7zM66 44l13 3-12 7z" fill="#1f4fa8"/><circle cx="43" cy="53" r="3" fill="#fff3df"/><circle cx="57" cy="53" r="3" fill="#fff3df"/>',
-  tanu: '<path d="M16 50q24-28 50 0-26 28-50 0z" fill="#1f4fa8"/><path d="M62 50l22-16v32z" fill="#e2503f"/><circle cx="31" cy="46" r="4" fill="#fff3df"/><path d="M42 38q6 12 0 24" stroke="#fff3df" stroke-width="3.5" fill="none"/>',
-  ciccina: '<path d="M22 26h56v9H22zM28 76h44v7H28zM30 38h40v5H30z" fill="#1f4fa8"/><path d="M33 45h8v29h-8zM46 45h8v29h-8zM59 45h8v29h-8z" fill="#1f4fa8"/><path d="M50 10l26 13H24z" fill="#e2503f"/>',
-  pippinu: '<path d="M33 48h34L50 86z" fill="#1f4fa8"/><circle cx="40" cy="38" r="12" fill="#e2503f"/><circle cx="60" cy="38" r="12" fill="#e2503f"/><circle cx="50" cy="24" r="12" fill="#e2503f"/>',
-  ninu: '<path d="M46 86q4-20-4-34l8 8 8-10q-6 18-2 36z" fill="#1f4fa8"/><g fill="#1f4fa8"><circle cx="34" cy="38" r="15"/><circle cx="66" cy="38" r="15"/><circle cx="50" cy="26" r="16"/></g><g fill="#e2503f"><circle cx="36" cy="38" r="4"/><circle cx="52" cy="24" r="4"/><circle cx="66" cy="40" r="4"/></g>' };
+// Les cinq cartes siciliennes qui manquent au jeu de Zu Ninu, une par adversaire (choix de Santo, 30 décembre 2026, à la place des carreaux). Images : python3 tools/carti.py
 export const CINQ = ['carmela', 'calo', 'tanu', 'ciccina', 'pippinu'];
-const COINS = '<g fill="none" stroke="#1f4fa8" stroke-width="3"><path d="M4 22A18 18 0 0 0 22 4M78 4a18 18 0 0 0 18 18M96 78a18 18 0 0 0-18 18M22 96A18 18 0 0 0 4 78"/></g>';
-export const carreau = (id, eu, neuf) => `<div class="maio ${eu ? 'eu' : ''} ${neuf ? 'nf' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="7" fill="${eu ? '#fff3df' : 'rgba(255,243,223,.12)'}" stroke="#1f4fa8" stroke-width="3"/>${eu ? COINS + MOTIF[id] : '<text x="50" y="66" text-anchor="middle" font-family="Lilita One" font-size="46" fill="rgba(255,243,223,.5)">?</text>'}</svg></div>`;
+export const CARTI = { carmela: ['coppe', 'L’assu di coppi', 'l’as de coupes'], calo: ['bastoni', 'L’assu di mazzi', 'l’as de bâtons'], tanu: ['spade', 'L’assu di spati', 'l’as d’épées'], ciccina: ['denari', 'L’assu d’oru', 'l’as de deniers'], pippinu: ['sette', 'U setti d’oru', 'le sept de deniers, le fameux «\u00a0settebello\u00a0»'] };
 export const NOMS5 = { carmela: 'Carmela', calo: 'Calò', tanu: 'Don Tanu', ciccina: 'Ciccina', pippinu: 'Pippinu' };
-export const cinqHTML = (won, neuf) => `<div class="cinq">${CINQ.map(k => `<div>${carreau(k, won[k], k === neuf)}<small>${NOMS5[k]}</small></div>`).join('')}</div>`;
+export const carta = (id, eu, neuf) => `<div class="carta ${eu ? 'eu' : ''} ${neuf ? 'nf' : ''}"><img src="ui/carta_${eu ? CARTI[id][0] : 'dos'}.webp" alt="${eu ? CARTI[id][2] : 'Carte pas encore gagnée'}" draggable="false"></div>`;
+export const cinqHTML = (won, neuf) => `<div class="cinq">${CINQ.map(k => `<div>${carta(k, won[k], k === neuf)}<small>${NOMS5[k]}</small></div>`).join('')}</div>`;
 export const motsDe = L => [...new Set(L.l.flatMap(([a]) => [...a.matchAll(/\{(\w+)/g)].map(m => m[1])))], lue = (L, st) => motsDe(L).every(k => st[k]);
 // Une ligne sicilienne et sa ligne française : un mot inconnu reste une tache d'encre dans la traduction
 const ligne = ([a, b], st, nv, muet) => `<p lang="scn">${a.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, k, t) => `<span class="${st[k] ? 'su' : ''}">${t || W[k][0]}</span>`)}</p>${muet ? '' : `<p class="f">${b.replace(/\{(\w+):([^}]+)\}/g, (_, k, t) => st[k] ? `<span class="${nv.includes(k) ? 'nv' : 'su'}"${nv.includes(k) ? ` style="animation-delay:${.4 + nv.indexOf(k) * .3}s"` : ''}>${t}</span>` : '<span class="tr"></span>')}</p>`}`;
