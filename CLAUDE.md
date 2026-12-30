@@ -14,7 +14,7 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - `tests/check.py` : à lancer avant chaque envoi (`pip install playwright && playwright install chromium`, puis `python3 tests/check.py`).
 
 ## Chapitre 1 (ajouté le 26 décembre 2026)
-- `chapitre.js` : l'histoire. `ORDRE` et `ETAPES` (but affiché, endroit à rejoindre), scènes, zio Gino qui guide (`guider`), signes au-dessus des têtes, sauvegarde (`localStorage`, clé `nostra-ch1`), écran d'accueil. `N` et `A` : carrefours d'Aragona, pour la flèche et pour les déplacements. Balade libre : `E.libre`, tout est traduit, sans histoire.
+- `chapitre.js` : l'histoire. `ORDRE` et `ETAPES` (but affiché, endroit à rejoindre), scènes, zio Lino qui guide (`guider`), signes au-dessus des têtes, sauvegarde (`localStorage`, clé `nostra-ch1`), écran d'accueil. `N` et `A` : carrefours d'Aragona, pour la flèche et pour les déplacements. Balade libre : `E.libre`, tout est traduit, sans histoire.
 - `duel.js` : duels, cahier, fiches de mots, réglage de la radio, leçon du « ddr ». `plateau.js`, `carreaux.js`, `objets.js` : la 3D du duel. **Un seul moteur 3D** : le duel emprunte celui du jeu (`figer`, `photoMonde`, `reprendre` dans `game.js`). Le décor est une photo prise en direct (`SPOTS`, `decorDuel`).
 - `cahier.js` : les douze mots, le poème, les graphies acceptées. `voix.js` et `oreille.js` : la dictée, facultative (223 Mo dans `voix/m00` à `m08.wasm`).
 - `musique.js` : quel air à quel endroit (`LIEUX`), fondus, niveaux égalisés (`DB`). `airs.js`, `moteur.js` : les airs siciliens. `musiques.imposer(id)` pour une scène, `liberer()` ensuite. « Mi votu e mi rivotu » : seulement les moments émouvants.
@@ -64,7 +64,7 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - `regler` (duel.js) : explication, test de niveau en trois phrases, résultat modifiable, puis la station.
 - Étapes `visite` (Donna Vicenza, mot « matri ») et `place` (Zu Pè et Don Cicciu, mot « pensu ») entre la radio et le départ.
 - Bar : la vue y est bornée, donc `yaw` l'est aussi. Garder 60 cm de passage entre les meubles. `tests/bar.py` vérifie qu'on ressort de partout.
-- Zio Gino en route (`guider`) : il ouvre la marche, attend si le joueur s'arrête, et suit sa trace dès qu'il est dépassé ou semé. `tests/gino.py`.
+- Zio Lino en route (`guider`) : il ouvre la marche, attend si le joueur s'arrête, et suit sa trace dès qu'il est dépassé ou semé. `tests/gino.py`.
 - Voix : un morceau raté est redemandé, les morceaux reçus restent en cache, et un échec laisse le joueur dans la leçon avec « Réessayer ». `nostra-voix` (localStorage) signale un chargement coupé par la mort de la page.
 - Cahier : vieux cuir, pages jaunies. Icônes d'objets : `python3 tools/icone.py livre`.
 - Musique : seulement les airs d'`airs.js` ; `leggera` ne se joue plus.
@@ -92,7 +92,7 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 
 ## Aragona, lot 2 (27 décembre 2026)
 - `raona.js` : tout ce qui se passe à Aragona entre la radio et le départ. Étapes `visite` (Donna Vicenza, le vent emporte trois lettres), `place` (Zu Pè, la fontaine d'autrefois), `chiesa`, `cannila` (allumer un cierge), `foglia` (première lettre, au belvédère), `nzulu` (premier duel), puis `pars`. En plus, sans obligation : Pippina et le pain (`E.pip` 0 à 3), Carmilina, Tanina puis Caloriu (`E.bar` 0 à 2), Rusalia, deux lettres. `bonus()` alimente la ligne « En plus » sous le but et les signes du plan (`CH.marques`).
-- Cahier (`cahier.js`) : `LETTRES` (Francesco et Giuseppa, prénoms donnés par Santo), le poème (`POEME`, 12 mots), puis la liste des mots. `K` = tous les mots. Une lettre se lit en entier dès que tous ses mots sont connus (`E.lues`). Une page ramassée : `E.pages`.
+- Cahier (`cahier.js`) : `LETTRES` (Gerlando et Concetta, prénoms donnés par Santo), le poème (`POEME`, 12 mots), puis la liste des mots. `K` = tous les mots. Une lettre se lit en entier dès que tous ses mots sont connus (`E.lues`). Une page ramassée : `E.pages`.
 - **`{casa|maison}` dans une traduction** : si le mot est appris, la radio le laisse en sicilien. C'est la répétition principale hors duel. `E.vus` compte combien de fois chaque mot a été croisé ; les duels d'entraînement prennent les moins vus.
 - `demande(n, sicilien, français, réponses, mot)` : question à choix en sicilien, sans traduction. Une erreur fait rire, et on réessaie. `REV` : une question par habitant quand on revient le voir.
 - Duel de Nzulu : `RV.nzulu.jeu`. Pas de limite de mots, rien à perdre, les attaques s'ouvrent une par une (`REGLES`).
@@ -109,7 +109,7 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - Murs vus de près : grain fin ajouté dans `PM` à moins de 13 m (`uDet`), et flou de profondeur réduit en ville.
 
 ## La Vallée, lot 3 (28 décembre 2026)
-- `valli.js` : tout ce qui se passe dans la Vallée. Étapes `rosa`, `v4` (première lettre), `carmela`, `turiddu`, `nicuzza`, `calo`, `tanu`, `rusidda`, `ciccina`, `lucas`, `mena`, `pippinu`, `v7` (dernière lettre), `ninu`, `page`, puis `retour`. Avant le duel : `AVANT` ; après : `APRES` ; question quand on revient : `REV`. Deux séquences : `arrivee` (trois travellings, `VUES`) et `rendezvous` (Francesco et Giuseppa sous l'olivier, plans `PL`).
+- `valli.js` : tout ce qui se passe dans la Vallée. Étapes `rosa`, `v4` (première lettre), `carmela`, `turiddu`, `nicuzza`, `calo`, `tanu`, `rusidda`, `ciccina`, `lucas`, `mena`, `pippinu`, `v7` (dernière lettre), `ninu`, `page`, puis `retour`. Avant le duel : `AVANT` ; après : `APRES` ; question quand on revient : `REV`. Deux séquences : `arrivee` (trois travellings, `VUES`) et `rendezvous` (Gerlando et Concetta sous l'olivier, plans `PL`).
 - `tempii.js` : ce qu'on a ajouté au décor (mur de soutènement de Junon `RIPA`, fouille `SCAVU`, vieil olivier `ULIVU`, bouts de murets, affaires des habitants).
 - **Passer une séquence** : tout ce qui bouge la caméra dans le temps (`travelling`) doit s'arrêter quand on passe (compteur `plan`), sinon il reprend `CH.cam` après la fin et la caméra ne suit plus le héros. `tests/valli.py` le vérifie à vitesse réelle.
 - **Rien sur les routes** : arbres, immeubles et fermes passent par `STR.libre(x, z, marge)` ; `tests/valli.py` contrôle les maisons. Une route finit toujours derrière une crête, jamais net sur une pente visible.

@@ -1,4 +1,4 @@
-// Le cahier : un recueil de lettres courtes entre Francesco et Giuseppa, et le poème à la fin (décision de Santo, 27 décembre 2026). Les mots, et ce que l'oreille accepte. Tout le sicilien est à faire relire par un locuteur.
+// Le cahier : un recueil de lettres courtes entre Gerlando et Concetta, et le poème à la fin (décision de Santo, 27 décembre 2026). Les mots, et ce que l'oreille accepte. Tout le sicilien est à faire relire par un locuteur.
 // mot : [sicilien, français, phrase à trou, traduction, pièges, autres graphies acceptées]
 export const W = {
   suli: ['suli', 'le soleil', 'Quannu nesci u _, caminu.', 'Quand le soleil sort, je marche.', ['sali', 'sulu', 'sira']],
@@ -107,39 +107,39 @@ const TEMPLE = '<svg class="temple" viewBox="0 0 200 74" fill="none" stroke="#4a
 // Les lettres, dans l'ordre du cahier. mot : celui que la page apprend quand on la ramasse. Prénoms donnés par Santo ; histoire inventée, validée par lui.
 const PLUME = b => `<svg class="croquis" viewBox="0 0 120 64" fill="none" stroke="#4a3020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 export const LETTRES = [
-  { id: 'l1', mot: 'manu', ou: 'Au belvédère, près de l’église', de: 'Francesco', l: [
+  { id: 'l1', mot: 'manu', ou: 'Au belvédère, près de l’église', de: 'Gerlando', l: [
     ['A {tia}, ca un sacciu cu si’:', 'À {tia:toi}, dont je ne sais rien :'],
     ['oi ti vitti a la funtana, cu l’{acqua} ni i {manu}.', 'aujourd’hui je t’ai vue à la fontaine, l’{acqua:eau} dans les {manu:mains}.'],
     ['Un sacciu u to {nomu}. Ma u me {cori} già ti canusci.', 'Je ne sais pas ton {nomu:nom}. Mais mon {cori:cœur} te connaît déjà.']],
     c: PLUME('<path d="M60 2v13M54 5q-2 8 1 13M66 5q2 8-1 13" stroke-width="1.6"/><path d="M28 27q4-5 8 1l6 8M42 36q-1-10 6-8l8 12q3 6 3 13M28 27q-4 14 6 22 8 6 9 13M92 27q-4-5-8 1l-6 8M78 36q1-10-6-8l-8 12q-3 6-3 13M92 27q4 14-6 22-8 6-9 13M48 28q12 6 24 0"/>') },
-  { id: 'l2', mot: 'jornu', ou: 'Dans l’escalier,<br>Via Indipendenza', de: 'Giuseppa', l: [
-    ['Francesco, u me {nomu} è Giuseppa.', 'Francesco, mon {nomu:nom} est Giuseppa.'],
+  { id: 'l2', mot: 'jornu', ou: 'Dans l’escalier,<br>Via Indipendenza', de: 'Concetta', l: [
+    ['Gerlando, u me {nomu} è Concetta.', 'Gerlando, mon {nomu:nom} est Concetta.'],
     ['Ogni {jornu} passu di sta {strata}, davanti a {tia}.', 'Chaque {jornu:jour} je passe par cette {strata:rue}, devant {tia:toi}.'],
     ['A me {matri} ci dicu: « Vaiu a accattari u {pani}. »', 'À ma {matri:mère}, je dis : « Je vais acheter le {pani:pain}. »']],
     c: PLUME('<path d="M42 40a18 18 0 0 1 36 0M60 14V6M42 20l-5-7M78 20l5-7M34 31l-8-4M86 31l8-4"/><path d="M8 58h22v-6h20v-6h20v-6h20v-6h22"/>') },
-  { id: 'l3', mot: 'amuri', ou: 'Sur la petite place, en bas de Via Roma', de: 'Francesco', l: [
-    ['Giuseppa, a {luci} d’a to {casa} s’astuta tardu.', 'Giuseppa, la {luci:lumière} de ta {casa:maison} s’éteint tard.'],
+  { id: 'l3', mot: 'amuri', ou: 'Sur la petite place, en bas de Via Roma', de: 'Gerlando', l: [
+    ['Concetta, a {luci} d’a to {casa} s’astuta tardu.', 'Concetta, la {luci:lumière} de ta {casa:maison} s’éteint tard.'],
     ['Iu restu ddrà sutta, cu na {chiavi} ca un grapi nenti.', 'Moi, je reste en bas, avec une {chiavi:clé} qui n’ouvre rien.'],
     ['L’{amuri} è {duci}, ma un fa dòrmiri u {cori}.', 'L’{amuri:amour} est {duci:doux}, mais il empêche le {cori:cœur} de dormir.']],
     c: PLUME('<path d="M34 60V10h52v50M50 22h20v26H50zM60 22v26M50 35h20M44 22v26M76 22v26M42 50h36M46 50v7M54 50v7M62 50v7M70 50v7M96 14q8 2 6 10-9-1-6-10M22 60h76"/>') },
   // La suite, cachée dans les pierres de la Vallée (lot 3)
-  { id: 'l4', valli: true, mot: 'ventu', ou: 'Derrière l’autel<br>du temple de Junon', de: 'Giuseppa', l: [
-    ['Francesco, u {ventu} mi purtà i to paroli.', 'Francesco, le {ventu:vent} m’a apporté tes mots.'],
+  { id: 'l4', valli: true, mot: 'ventu', ou: 'Derrière l’autel<br>du temple de Junon', de: 'Concetta', l: [
+    ['Gerlando, u {ventu} mi purtà i to paroli.', 'Gerlando, le {ventu:vent} m’a apporté tes mots.'],
     ['Duminica vegnu a la Valli, cu me {matri}.', 'Dimanche, je viens à la Vallée, avec ma {matri:mère}.'],
     ['Portami un {hiuri}. E un diri nenti a nuddru!', 'Apporte-moi une {hiuri:fleur}. Et ne dis rien à personne !']],
     c: PLUME('<path d="M8 22h44q11 0 11-8t-9-7-7 7M8 32h70q12 0 12-9t-10-7-6 8M8 42h52q10 0 10 8t-9 7-6-6"/><path d="M92 40l10-5 4 9-10 4zM101 20l8-6 5 8-8 5z" stroke-width="1.6"/>') },
-  { id: 'l5', valli: true, mot: 'luna', ou: 'Au pied de la muraille,<br>près des niches', de: 'Francesco', l: [
-    ['Giuseppa, sta {notti} a {luna} havi a to {vuci}.', 'Giuseppa, cette {notti:nuit}, la {luna:lune} a ta {vuci:voix}.'],
+  { id: 'l5', valli: true, mot: 'luna', ou: 'Au pied de la muraille,<br>près des niches', de: 'Gerlando', l: [
+    ['Concetta, sta {notti} a {luna} havi a to {vuci}.', 'Concetta, cette {notti:nuit}, la {luna:lune} a ta {vuci:voix}.'],
     ['Caminu finu a la Valli, sutta na {stiddra} sula.', 'Je marche jusqu’à la Vallée, sous une seule {stiddra:étoile}.'],
     ['Quannu nesci u {suli}, stu {hiuri} è pi {tia}.', 'Quand le {suli:soleil} se lèvera, cette {hiuri:fleur} sera pour {tia:toi}.']],
     c: PLUME('<path d="M66 6a22 22 0 1 0 14 34A18 18 0 0 1 66 6zM94 12v8M90 16h8M30 14v6M27 17h6"/><path d="M8 58q20-12 38-6t34-2 32 4"/>') },
-  { id: 'l6', valli: true, mot: 'terra', ou: 'Derrière les colonnes<br>du temple d’Hercule', de: 'Giuseppa', l: [
+  { id: 'l6', valli: true, mot: 'terra', ou: 'Derrière les colonnes<br>du temple d’Hercule', de: 'Concetta', l: [
     ['Ti vitti, darreri a na {petra}: taliavi n {terra}.', 'Je t’ai vu, derrière une {petra:pierre} : tu regardais par {terra:terre}.'],
     ['Hai l’{occhi} comu u {mari}, e un mi dici nenti.', 'Tu as des {occhi:yeux} comme la {mari:mer}, et tu ne me dis rien.'],
     ['Sentu un {cori} ca batti forti. È u me!', 'J’entends un {cori:cœur} qui bat fort. C’est le mien !']],
     c: PLUME('<path d="M10 52h100M20 52q4-12 16-12t14 12M62 52l4-9h20l6 9M30 58h10M58 59h14M84 58h8"/><path d="M72 43q-6-14 2-26M74 17q-8 0-10-7 8-1 10 7zM74 24q8 0 11-6-8-2-11 6z"/>') },
-  { id: 'l7', valli: true, mot: 'porta', ou: 'Sous les quatre colonnes<br>du dernier temple', de: 'Francesco', l: [
-    ['Giuseppa, un sacciu parrari. Sacciu scrìviri.', 'Giuseppa, je ne sais pas parler. Je sais écrire.'],
+  { id: 'l7', valli: true, mot: 'porta', ou: 'Sous les quatre colonnes<br>du dernier temple', de: 'Gerlando', l: [
+    ['Concetta, un sacciu parrari. Sacciu scrìviri.', 'Concetta, je ne sais pas parler. Je sais écrire.'],
     ['Dumani t’{aspettu} sutta l’{arvulu}, supra a {petra}.', 'Demain, je t’{aspettu:attends} sous l’{arvulu:arbre}, sur la {petra:pierre}.'],
     ['E sta {chiavi} ora grapi na {porta}: a nostra.', 'Et cette {chiavi:clé} ouvre maintenant une {porta:porte} : la nôtre.']],
     c: PLUME('<path d="M44 60V22a16 16 0 0 1 32 0v38M38 60h44M60 8v52M54 38h1M66 38h1"/><path d="M92 44a5 5 0 1 1 6 5v11M98 55h5M98 60h4" stroke-width="1.7"/>') },

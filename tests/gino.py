@@ -1,4 +1,4 @@
-"""Zio Gino ne se perd jamais entre chez lui et le bar : le joueur court devant, prend une autre rue, revient en arrière. python3 tests/gino.py
+"""Zio Lino ne se perd jamais entre chez lui et le bar : le joueur court devant, prend une autre rue, revient en arrière. python3 tests/gino.py
 Vérifie aussi que Carmilina marche loin des murs."""
 import functools, http.server, pathlib, threading
 from playwright.sync_api import sync_playwright
@@ -18,4 +18,4 @@ with sync_playwright() as p:
         if nom.startswith('en prom'): m = g.evaluate(MUR); print('Carmilina, distance au mur', round(m, 2), g.evaluate('window.__m'), g.evaluate('nostra.RA_.solids.filter(o=>Math.hypot(o.x-__m[0],o.z-__m[1])<2.5).map(o=>JSON.stringify(o))')); mal += ['carmilina'] if m < .9 else []
         g.close()
     b.close(); assert not mal, mal
-print('zio Gino : il suit toujours')
+print('zio Lino : il suit toujours')
