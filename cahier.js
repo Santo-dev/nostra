@@ -41,6 +41,44 @@ export const W = {
 };
 // Chez Pippinu, un autre ordre peut être juste aussi (professeur, 28 décembre 2026)
 export const ORDRES = { suli: ['caminu quannu nesci u suli'], jornu: ['ogni jornu veni ccà'], luna: ['a luna è china stasira', 'a luna stasira è china'], notti: ['i stiddri si vìdinu di notti'], matri: ['sempri canta me matri', 'me matri sempri canta'], pensu: ['iu pensu a tia sempri', 'sempri iu pensu a tia'], chiavi: [], hiuri: [], pani: ['ancora caudu è u pani', 'u pani è caudu ancora'], figliu: ['luntanu travaglia me figliu'], aliva: ['st’aliva è virdi ancora', 'st’aliva ancora è virdi'] };
+// Chez Don Tanu, les mauvais sens : la même phrase à un détail près. Aucun ne doit pouvoir être juste (« havi » veut dire il ou elle)
+export const SENS = {
+  suli: ['Quand le soleil se couche, je marche.', 'Quand la lune sort, je marche.', 'Quand le soleil sort, je chante.'],
+  mari: ['Regarde le mur !', 'Va à la mer !', 'Montre-moi la mer !'],
+  hiuri: ['Cette fleur est rouge !', 'Ces fleurs sentent bon !', 'Ce pain sent bon !'],
+  arvulu: ['Cet arbre est très grand.', 'Cet homme est très vieux.', 'Cet arbre n’est pas vieux.'],
+  tia: ['Ceci est pour moi.', 'Ceci est à cause de toi.', 'Celle-là est pour lui.'],
+  occhi: ['Elle a de belles mains.', 'Elle ferme les yeux.', 'Elle a un beau chapeau.'],
+  pensu: ['Tu penses toujours à moi.', 'Je ne pense jamais à toi.', 'Je chante toujours pour toi.'],
+  aspettu: ['Je t’attends là-bas.', 'Tu m’attends ici.', 'Je te cherche ici.'],
+  beddru: ['Regarde, le soleil se couche !', 'Regarde quelle belle mer !', 'Quel soleil, aujourd’hui !'],
+  matri: ['Ma mère ne chante jamais.', 'Mon père chante toujours.', 'Ta mère chante toujours.'],
+  stiddra: ['Regarde, une école !', 'Éteins les étoiles !', 'Regarde, une pierre !'],
+  petra: ['Cette pierre est lourde.', 'Cette porte est ancienne.', 'Ces pierres sont anciennes.'],
+  casa: ['Sors, cette maison est à moi.', 'Entre, cette maison est vide.', 'Entre, cette chaise est à toi.'],
+  chiavi: ['J’ai perdu la clé de la porte.', 'J’ai la clé de la voiture.', 'Tu as la clé de la porte.'],
+  acqua: ['L’eau est chaude.', 'L’air est frais.', 'L’eau est loin.'],
+  cori: ['Mon cœur est froid.', 'Ton cœur bat.', 'Ma tête tourne.'],
+  manu: ['Donne-moi le pain !', 'Montre-moi ta main !', 'Lave-toi les mains !'],
+  nomu: ['Ton nom est Nzulu.', 'Mon ami est Nzulu.', 'Je cherche Nzulu.'],
+  strata: ['Cette rue descend toujours.', 'Cette rue est toujours vide.', 'Cet escalier monte toujours.'],
+  pani: ['Le pain est déjà froid.', 'Le café est encore chaud.', 'Le pain n’est pas encore prêt.'],
+  luci: ['Allume la lumière !', 'Éteins le feu !', 'Ferme la porte !'],
+  duci: ['Ce cannolo est salé.', 'Ce café est sucré.', 'Ce cannolo est petit.'],
+  jornu: ['Il vient ici chaque nuit.', 'Il part d’ici chaque jour.', 'Il vient ici un jour sur deux.'],
+  amuri: ['L’amour est plus grand que la mer.', 'La mort est comme la mer.', 'L’amour est comme le miel.'],
+  ventu: ['Le vent emporte les feuilles.', 'Le vent ferme les portes.', 'La mer porte les mots.'],
+  crapa: ['La chèvre ne mange rien.', 'Le chien mange tout.', 'La chèvre dort toute la journée.'],
+  porta: ['La porte est fermée.', 'La fenêtre est ouverte.', 'La porte est vieille.'],
+  celu: ['Le ciel est plein de nuages.', 'La mer est sans vagues.', 'Le ciel est sans étoiles.'],
+  luna: ['Ce soir, il n’y a pas de lune.', 'Demain, la lune sera pleine.', 'Ce soir, la mer est calme.'],
+  notti: ['Le jour, on ne voit pas les étoiles.', 'La nuit, on voit la mer.', 'La nuit, on entend les grillons.'],
+  terra: ['Cette terre est noire.', 'Cette pierre est rouge.', 'Cette terre est à moi.'],
+  aliva: ['Cette olive est déjà noire.', 'Cette feuille est encore verte.', 'Cette olive est trop salée.'],
+  vuci: ['Elle chante d’une voix grave.', 'Elle parle d’une voix fine.', 'Elle chante sans voix.'],
+  focu: ['Éteins le feu !', 'Allume la lumière !', 'Regarde le feu !'],
+  figliu: ['Mon fils travaille ici.', 'Ton fils travaille loin.', 'Mon père travaille loin.'],
+};
 // Mots proches par le sens : de bons pièges quand on traduit ; jamais ensemble quand Carmela mime
 export const COUSINS = [['suli', 'luna', 'stiddra', 'luci', 'celu'], ['jornu', 'notti', 'luna', 'luci'], ['mari', 'acqua', 'ventu', 'terra'], ['manu', 'occhi', 'cori', 'vuci'], ['matri', 'figliu', 'tia', 'nomu'], ['casa', 'porta', 'chiavi', 'strata'], ['arvulu', 'aliva', 'hiuri', 'terra'], ['pani', 'aliva', 'acqua', 'duci'], ['petra', 'terra', 'strata', 'casa'], ['focu', 'suli', 'luci', 'ventu'], ['pensu', 'aspettu', 'amuri', 'cori'], ['beddru', 'duci', 'amuri'], ['crapa', 'figliu', 'aliva', 'petra']];
 const MIME = [['matri', 'figliu'], ['beddru', 'duci'], ['chiavi', 'porta'], ['stiddra', 'notti', 'luna'], ['suli', 'luci', 'celu'], ['mari', 'manu'], ['cori', 'amuri']]; export const confus = (a, b) => MIME.some(l => l.includes(a) && l.includes(b));

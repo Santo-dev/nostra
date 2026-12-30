@@ -24,7 +24,7 @@ JOUE = r"""(async()=>{const n=nostra,C=n.CHAP,L=[],D=C.D,log=x=>{if(L.at(-1)!==x
       if(E.etape+JSON.stringify(E.st)+(G?G.i:'')!==der){der=E.etape+JSON.stringify(E.st)+(G?G.i:'');vu=Date.now()} if(Date.now()-vu>14000){L.push('BLOQUÉ');break}
       if(D.scene){ if(!G){const c=U.querySelector('[data-y]');if(c)c.click();continue} const q=U.querySelector('.att');
         if(q){[...q.querySelectorAll('.carte:not([disabled])')].at(-1).click();continue}
-        {const c=[...U.querySelectorAll('.rep .car:not([disabled])')].find(c=>c.dataset.a===D.W[G.k][G.m==='versu'?1:0]);if(c&&!U.querySelector('.micro')){c.click();continue}}
+        {const c=[...U.querySelectorAll('.rep .car:not([disabled])')].find(c=>c.dataset.a===D.W[G.k][G.m==='capisci'?3:0]);if(c&&!U.querySelector('.micro')){c.click();continue}}
         if(U.querySelector('.rad:not(.off) .int')){U.querySelector('.rad .int').click();continue}
         const m=U.querySelector('.micro');if(m&&!G.occ&&!m.classList.contains('on')){m.click();continue}
         const cl=U.querySelector('.cla');if(cl&&G.txt===''){for(const c of W[G.k])D.taper(c);D.taper('!');pts.push(G.id[0]+G.g);continue}

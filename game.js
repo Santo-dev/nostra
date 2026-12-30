@@ -1364,10 +1364,10 @@ const _ = null, MUSIC = {
 
 // ── Son : tout est synthétisé, démarre au premier toucher
 const snd = (() => {
-  let ac, master, bus, cic, lg, on = true, step = 0, next = 0;
+  let ac, master, bus, cic, lg, robinet, on = true, step = 0, next = 0, muet = false;
   const init = ctx => {
     if (ac) return; try { ac = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-    master = ac.createGain(); master.gain.value = on ? .5 : 0; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8; master.connect(lim).connect(ac.destination); bus = ac.createGain(); bus.gain.value = 1; bus.connect(master);
+    master = ac.createGain(); master.gain.value = on ? .5 : 0; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8; robinet = ac.createGain(); robinet.gain.value = muet ? 0 : 1; master.connect(lim).connect(robinet).connect(ac.destination); bus = ac.createGain(); bus.gain.value = 1; bus.connect(master);
     const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const nz = (f, q, g, type = 'bandpass') => { const s = ac.createBufferSource(), F = ac.createBiquadFilter(), G = ac.createGain(); s.buffer = b; s.loop = true; F.type = type; F.frequency.value = f; F.Q.value = q; G.gain.value = g; G.tone = F.frequency; s.connect(F).connect(G).connect(master); s.start(); return G; };
     nz(420, .5, .035, 'lowpass'); cic = nz(5200, 7, .035); const l = ac.createOscillator(); lg = ac.createGain(); l.frequency.value = 27; l.type = 'square'; lg.gain.value = .018; l.connect(lg).connect(cic.gain); l.start(); next = ac.currentTime + .8;
@@ -1385,6 +1385,8 @@ const snd = (() => {
   // Grillons : le son d'origine le jour ; la nuit le même, mais plus grave et plus doux
   const tick0 = now => { const n = ss(.35, .9, M.night); cic.tone.setTargetAtTime(lerp(5200, 2300, n), now, .4); lg.gain.setTargetAtTime(lerp(.018, .009, n), now, .4); cic.gain.setTargetAtTime(lerp(.035, .016, n) * (.6 + .4 * Math.sin(U.uT.value * .3)), now, .4); };
   return {
+    // micro ouvert : tout se tait, musique et cigales comprises, puis revient en douceur
+    taire(v) { muet = v; if (!robinet) return; const t = ac.currentTime, g = robinet.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); v ? g.linearRampToValueAtTime(0, t + .05) : (g.setValueAtTime(g.value, t + .15), g.linearRampToValueAtTime(1, t + .6)); },
     init, beat, tick0, get ac() { return ac; }, get sortie() { return master; }, resume: () => ac && ac.state !== 'running' && ac.state !== 'closed' && ac.resume().catch(() => {}) /* « interrupted » compris, sur iPhone */, get on() { return on; }, toggle() { on = !on; init(); if (master) master.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .05); return on; },
     foot(run) { if (!ac || !on) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150 + Math.random() * 50, t); o.frequency.exponentialRampToValueAtTime(60, t + .07); g.gain.setValueAtTime(run ? .09 : .05, t); g.gain.exponentialRampToValueAtTime(.001, t + .08); o.connect(g).connect(master); o.start(t); o.stop(t + .1); },
     voice(p) { if (!ac || !on) return; const t = ac.currentTime, f = 250 * p * (1 + (Math.random() - .5) * .3); note(f, t, .07, .09, 'triangle'); note(f * 2, t, .02, .06, 'square'); },
