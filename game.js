@@ -58,7 +58,8 @@ class Build {
   }
   // la liste des triangles à mi-distance (0) ou au loin (1)
   legere(n) { const o = []; let d = 0; for (const [a, l, L, base, flip] of this.leg) { for (; d < a; d++) o.push(this.i[d]); d = a + l; const T = L[n]; for (let k = 0; k < T.length; k += 3) flip ? o.push(base + T[k], base + T[k + 2], base + T[k + 1]) : o.push(base + T[k], base + T[k + 1], base + T[k + 2]); } for (; d < this.i.length; d++) o.push(this.i[d]); return o; }
-  allege(m, g, l1, l2) { const n = g.index.count; if (n < 3000 || l2.length > n * .72) return m; g.boundingSphere || g.computeBoundingSphere(); const f = [g]; for (const l of [l1, l2]) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(l); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; f.push(q); } LODS.push({ m, f, s: g.boundingSphere, k: 0 }); return m; }
+  repete(m) { return this.leg.length ? this.allege(m, m.geometry, this.legere(0), this.legere(1), m.count, m.boundingSphere) : m; } // pour un InstancedMesh fait de cette forme
+  allege(m, g, l1, l2, fois = 1, S = null) { const n = g.index.count; if (n * fois < 3000 || l2.length > n * .74) return m; g.boundingSphere || g.computeBoundingSphere(); S = S || g.boundingSphere; const f = [g]; for (const l of [l1, l2]) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(l); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; f.push(q); } LODS.push({ m, f, s: S, k: 0 }); return m; }
   sliced(mat, s = 48, sx = 0) { // tranches de 48 m partageant les mêmes sommets
     const g = this.geo(), par = I => { const m = new Map(); for (let k = 0; k < I.length; k += 3) { const q = Math.floor(this.p[I[k] * 3 + 2] / s) + (sx ? 1e3 * Math.floor(this.p[I[k] * 3] / sx) : 0); m.has(q) || m.set(q, []); m.get(q).push(I[k], I[k + 1], I[k + 2]); } return m; }, m = par(this.i), m1 = this.leg.length && par(this.legere(0)), m2 = m1 && par(this.legere(1));
     const out = new THREE.Group(); for (const [cle, idx] of m) { const s2 = new THREE.BufferGeometry(); for (const a in g.attributes) s2.setAttribute(a, g.attributes[a]); s2.setIndex(idx); const bb = new THREE.Box3(), v = new V3(); for (const i of idx) bb.expandByPoint(v.set(this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2])); s2.boundingBox = bb; s2.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(s2, mat); o.castShadow = o.receiveShadow = true; if (m1 && m1.has(cle) && m2.has(cle)) this.allege(o, s2, m1.get(cle), m2.get(cle)); out.add(o); } return out;
@@ -94,9 +95,11 @@ function rboxHi(w, h, d, b = .06) {
   if (!BOITEHI) { const M2 = [], F2 = []; for (let f = 0; f < 6; f++) { const v = (x, y) => f * 16 + y * 4 + x, qd = (L, a, b2, c, e2) => L.push(a, b2, e2, b2, c, e2), A = [v(0, 0), v(3, 0), v(3, 3), v(0, 3)], I2 = [v(1, 1), v(2, 1), v(2, 2), v(1, 2)]; for (const L of [M2, F2]) qd(L, I2[0], I2[3], I2[2], I2[1]); for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; qd(M2, A[k], I2[k], I2[n], A[n]); } } BOITEHI = [M2, F2]; }
   g.lod = BOITEHI; return g;
 }
-const sph = (r, a = 18, b = 12, ...rest) => new THREE.SphereGeometry(r, a, b, ...rest);
+// Formes rondes : une grille de `c` colonnes et `r` rangs ; de loin, on garde une colonne et un rang sur deux (0 : à mi-distance, 1 : au loin). `reste` : les triangles qui suivent la grille (couvercles)
+const GRI = new Map(), pasDe = (n, m) => Array.from({ length: m + 1 }, (_, i) => Math.round(i * n / m)), grille = (g, c, r, tot, k, sens = 0) => { const cle = [k, c, r, tot, g.index.count].join(); let L = GRI.get(cle); if (!L) { const I = g.index, reste = []; for (let i = tot; i < I.count; i++) reste.push(I.getX(i)); L = [2, 2.2].map((q, n) => { const m = n || c >= 12 ? Math.min(c, Math.max(n ? 5 : 6, Math.ceil(c / q))) : c, h = n || r >= 8 ? Math.min(r, Math.max(3, Math.ceil(r / q))) : r, C2 = pasDe(c, m), R2 = pasDe(r, h), w = c + 1, o = []; for (let y = 0; y < R2.length - 1; y++) for (let x = 0; x < C2.length - 1; x++) { const a = R2[y] * w + C2[x + 1], b = R2[y] * w + C2[x], d = R2[y + 1] * w + C2[x], e = R2[y + 1] * w + C2[x + 1]; o.push(...sens ? [b, d, a, d, e, a] : [a, b, e, b, d, e]); } return o.concat(reste); }); GRI.set(cle, L); } g.lod = L; return g; };
+const sph = (r, a = 18, b = 12, ...rest) => { const g = new THREE.SphereGeometry(r, a, b, ...rest); return chantier ? grille(g, a, b, g.index.count, 's') : g; };
 const caps = (r, l, a = 4, b = 12) => new THREE.CapsuleGeometry(r, l, a, b);
-const cyl = (rt, rb, h, s = 14, o = false) => new THREE.CylinderGeometry(rt, rb, h, s, 1, o);
+const cyl = (rt, rb, h, s = 14, o = false) => { const g = new THREE.CylinderGeometry(rt, rb, h, s, 1, o); return chantier && s > 5 && rt && rb ? grille(g, s, 1, s * 6, 'c', 1) : g; };
 function rough(g, amt, f = 2.2, sd = 0) { // érosion
   const P = g.attributes.position, v = new V3();
   for (let k = 0; k < P.count; k++) {
@@ -282,7 +285,7 @@ function columnGeo(h, rb, o = {}) {
   g.keepUV = true; return g;
 }
 // Le bas du chapiteau descend de 12 cm autour du fût et se referme dessous : aucun jour possible entre les deux, même si le fût est usé
-const echinus = r => new THREE.LatheGeometry([[r * .45, -.12], [r * .79, -.12], [r * .805, -.1], [r * .805, .06], [r * 1.02, .2], [r * 1.24, .36], [r * 1.26, .42]].map(p => new THREE.Vector2(...p)), 28);
+const echinus = r => { const g = new THREE.LatheGeometry([[r * .45, -.12], [r * .79, -.12], [r * .805, -.1], [r * .805, .06], [r * 1.02, .2], [r * 1.24, .36], [r * 1.26, .42]].map(p => new THREE.Vector2(...p)), 28), P = [], w = 7; for (const m of [14, 10]) { const o = [], C2 = pasDe(28, m), R2 = m > 10 ? [0, 1, 3, 4, 5, 6] : [1, 3, 5, 6]; for (let i = 0; i < m; i++) for (let j = 0; j < R2.length - 1; j++) { const a = C2[i] * w + R2[j], b = C2[i + 1] * w + R2[j], c = C2[i + 1] * w + R2[j + 1], d = C2[i] * w + R2[j + 1]; o.push(a, b, d, c, d, b); } P.push(o); } g.lod = P; return g; };
 
 // Une colonne. f = fraction encore debout ; cap = chapiteau
 function column(B, x, y, z, h, r, f = 1, cap = f === 1, worn = 0) {
@@ -506,9 +509,9 @@ function trunk(B, pts, r0, r1, col, twist = 0) { // tronc noueux
 // Découpe en tranches de 48 m : la caméra et les ombres n'affichent que les tranches proches
 const slices = l => { const m = new Map(); for (const q of l) { const k = Math.floor(q[1] / 48); m.has(k) ? m.get(k).push(q) : m.set(k, [q]); } return [...m.values()]; };
 function forest(all, leaf, wood, leafM, ombre = true) { const wg = wood.geo(); for (const list of slices(all)) {
-  const a = new THREE.InstancedMesh(leaf, leafM, list.length), b = new THREE.InstancedMesh(wg, MAT.prop, list.length);
+  const loin = [5, 2.5].map(q => { const I = leaf.index, o = []; for (let i = 0; i < I.count; i++) if (Math.floor(i / 6) % q >= 1) o.push(I.getX(i)); return o; }), a = new THREE.InstancedMesh(leaf, leafM, list.length), b = new THREE.InstancedMesh(wg, MAT.prop, list.length);
   list.forEach(([x, z, s, ry, sink = 0], i) => { const m = M4(x, terrain(x, z) - .08 - sink, z, 0, ry, 0, s); a.setMatrixAt(i, m); b.setMatrixAt(i, m); });
-  for (const m of [a, b]) { m.castShadow = ombre; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); }
+  for (const m of [a, b]) { m.castShadow = ombre; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); } if (chantier) wood.allege(a, leaf, loin[0], loin[1], list.length, a.boundingSphere); wood.repete(b); // de loin, un peu moins de feuilles
 } }
 const freeSpot = (x, z, m = 2.4) => Math.abs(x - pathX(z)) > 3.1 && !Object.values(temples).some(t => Math.abs(x - t.x) < t.hw + 1.6 + m * .4 && Math.abs(z - t.z) < t.hd + 1.6 + m * .4) && !solids.some(o => o.r ? Math.hypot(o.x - x, o.z - z) < o.r + m * .4 : Math.abs(x - o.x) < o.w + m * .5 && Math.abs(z - o.z) < o.d + m * .5);
 const oliveSpots = [[8.6, 33], [10.5, 68], [-4.4, 24], [9.5, 6], [21, 9], [13, -8], [20, -22], [10.5, -31], [-5.4, -48.5], [17, -48], [10, -58], [-20, -56], [19, -78], [11, -86], [13, -101], [22, -106], [-6, -113], [-15, -118], [-20, -126], [-9.5, -131], [9, -146], [18.5, -150], [19, -171], [22, -178], [-3.4, -180], [-19, -146]];
@@ -626,7 +629,7 @@ groundTex.anisotropy = 8;
   const s0 = seed, cime = (r, c, q, sy) => { const B = new Build(); B.add(rough(sph(1, 8, 6), .2, 1.4), M4(0, q, 0, 0, 0, 0, r, r * sy, r), C(c), (p, n) => .62 + .5 * ss(-1, 1, n.y)); if (r > 1.3) B.add(rough(sph(1, 7, 5), .2, 1.4), M4(r * .62, q - .15, r * .2, 0, 0, 0, r * .68, r * .6 * sy, r * .68), C(c), (p, n) => .62 + .5 * ss(-1, 1, n.y)); return B; };
   const G = [cime(1.55, '#87935a', 2.2, .78), (() => { const B = new Build(); B.add(new THREE.LatheGeometry([[0, 0], [.5, .3], [.72, 1.4], [.6, 3.4], [.3, 5.4], [0, 6.6]].map(p => new THREE.Vector2(...p)), 7), M4(), C('#4f6638'), (p, n) => .75 + .3 * ss(-1, 1, n.y)); return B; })(), cime(1.2, '#74803f', .7, .72)];
   G[0].add(cyl(.16, .24, 1.7, 5), M4(0, .6, 0), C('#7c6048')); const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), co = new THREE.Color();
-  for (const cote of [-1, 1]) G.forEach((B, k) => { const l = ARBRES.filter(a => a[3] === k && a[1] * cote > 0 && STR.libre(a[0], a[1])); if (!l.length) return; const m = new THREE.InstancedMesh(B.geo(), mt, l.length); l.forEach(([x, z, t], i) => { m.setMatrixAt(i, M4(x, terrain(x, z) - .15, z, 0, h2(i, k) * 6.3, 0, t, t * (.88 + h2(k, i) * .3), t)); m.setColorAt(i, co.setScalar(.86 + h2(i, 9) * .3)); }); m.computeBoundingSphere(); scene.add(m); });
+  for (const cote of [-1, 1]) G.forEach((B, k) => { for (const pres of [true, false]) { const l = ARBRES.filter(a => a[3] === k && a[1] * cote > 0 && (Math.abs(a[0]) < 80 && a[1] > -275 && a[1] < 175) === pres && STR.libre(a[0], a[1])); if (!l.length) continue; const m = new THREE.InstancedMesh(B.geo(), mt, l.length); l.forEach(([x, z, t], i) => { m.setMatrixAt(i, M4(x, terrain(x, z) - .15, z, 0, h2(i, k) * 6.3, 0, t, t * (.88 + h2(k, i) * .3), t)); m.setColorAt(i, co.setScalar(.86 + h2(i, 9) * .3)); }); m.computeBoundingSphere(); if (pres) B.repete(m); else { const q = B.legere(1); if (q.length < B.i.length) m.geometry.setIndex(q); } scene.add(m); } });
   fermes({ THREE, C, M4, Build, MAT, rbox, terrain, scene, ss }, FERMES); seed = s0;
 })();
 patch(lampGlobe, { fade: true, wall: true });
@@ -1911,7 +1914,7 @@ function step(dt) {
   for (const m of puffs) if (m.visible) { m.life -= dt * 2.2; if (m.life <= 0) m.visible = false; else { m.scale.setScalar(1 + (1 - m.life) * 1.6); m.position.y += dt * .5; m.material.opacity = m.life * .38; } }
   ping.life = Math.max(0, ping.life - dt * 1.6); ping.visible = ping.life > 0; ping.scale.setScalar(1.7 - ping.life); ping.material.opacity = ping.life;
   for (const o of flyers) { o.g.visible = !inChurch; o.f(o, t); if (o.g.position.distanceToSquared(cam.position) < (dialog || CH.cam ? 30 : 5)) o.g.visible = false; /* pas de papillon collé à l'objectif */ if (AR && !o.g.petit) o.g.position.y += 17; /* au-dessus des toits d'Aragona */ if ((AR || CH.passe) && o.g.petit) o.g.visible = false; o.b.rotation.z = -o.a.rotation.z; } flies.visible = M.night > .5 && !inChurch; if (flies.visible) { for (let i = 0; i < 40; i++) { const z = hero.pos.z + ((i * 7.7) % 30) - 21, x = hero.pos.x + ((i * 13.3) % 24) - 12, a = t * .5 + i; flies.setMatrixAt(i, M4(x + Math.sin(a) * 1.2, terrain(x, z) + .7 + Math.sin(a * 1.7) * .5, z + Math.cos(a * .8) * 1.2, 0, 0, 0, Math.max(0.01, Math.sin(t * 2 + i * 2.1)))); } flies.instanceMatrix.needsUpdate = true; }
-  if (!AR) for (const m of [...MODERNE, ...valVans.map(T => T.g)]) if (m.visible === !!CH.passe) m.visible = !CH.passe; for (const m of grassBands) m.visible = Math.abs(m.boundingSphere.center.z - (started ? CH.cam ? CH.cam[1][2] : hero.pos.z : -26)) < 74;
+  if (!AR) for (const m of [...MODERNE, ...valVans.map(T => T.g)]) if (m.visible === !!CH.passe) m.visible = !CH.passe; for (const m of grassBands) m.visible = Math.abs(m.boundingSphere.center.z - (started ? CH.cam ? CH.cam[1][2] : hero.pos.z : -26)) < 64;
   if (slow > 1) { sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = (sf ^= 1) === 1; }
   if (CH.pas) CH.pas(dt, t); if (!AR) passeStr(dt, hero.pos, !!CH.passe);
   clouds.rotation.y = t * .0016; sky.position.copy(cam.position); snd.tick();
