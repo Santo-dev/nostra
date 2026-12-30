@@ -28,6 +28,7 @@ const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = s
 // Assemble beaucoup de petites formes en un seul maillage coloré par sommet
 let chantier = []; const finir = () => { for (const B of chantier) { B.p.length = B.n.length = B.u.length = B.c.length = B.i.length = 0; B.q = null; B.leg = []; } chantier = null; }; // une fois un lieu construit, les listes qui ont servi à ses formes sont vidées : elles pesaient 100 Mo pour Aragona
 // Vues de loin, les formes ont moins de triangles : mêmes sommets, liste plus courte (`g.lod` = [à mi-distance, au loin]). LODS : ce qui change avec la distance (`leger`)
+let allegeable = true; // seulement pour la Vallée : à Aragona on voit de près, et la mémoire du téléphone compte davantage
 const LODS = [], MI = 45, LOIN = 110; function leger() { for (const o of LODS) { const { m, f, s } = o; for (let p = m; p; p = p.parent) if (!p.visible) { o.saute = true; break; } if (o.saute) { o.saute = false; continue; } const d = tmpL.copy(s.center).applyMatrix4(m.matrixWorld).distanceTo(cam.position) - s.radius, e = o.k > 0 ? -2 : 2, k = d > LOIN + (o.k > 1 ? -4 : 4) ? 2 : d > MI + e ? 1 : 0; if (k !== o.k) { o.k = k; m.geometry = f[k]; } } }
 // Une pièce de temple (colonne et son chapiteau, travée, pan de mur) s'efface toujours en entier, jamais à moitié (retour du 30 décembre 2026). PZ : [x, z, demi-longueur, effacement]
 const tmpL = new V3(), PZ = [], pezzo = (B, x, z, e = 0) => { B.q || (B.q = new Array(B.p.length / 3).fill(0)); B.pz = x === undefined ? 0 : PZ.push({ x, z, e, v: 0 }); };
@@ -46,7 +47,7 @@ class Build {
       } else this.u.push(U ? U.getX(k) : 0, U ? U.getY(k) : 0);
       const s = shade ? shade(v, n, ly) : 1; this.c.push(col.r * s, col.g * s, col.b * s); if (this.q) this.q.push(this.pz || 0);
     }
-    const flip = m.determinant() < 0; if (g.lod && chantier) this.leg.push([this.i.length, g.index.count, g.lod, base, flip]);
+    const flip = m.determinant() < 0; if (g.lod && allegeable) this.leg.push([this.i.length, g.index.count, g.lod, base, flip]);
     if (g.index) for (let k = 0; k < g.index.count; k += 3) { const a = g.index.getX(k), b = g.index.getX(k + 1), c = g.index.getX(k + 2); flip ? this.i.push(base + a, base + c, base + b) : this.i.push(base + a, base + b, base + c); }
     else for (let k = 0; k < P.count; k += 3) flip ? this.i.push(base + k, base + k + 2, base + k + 1) : this.i.push(base + k, base + k + 1, base + k + 2);
     return this;
@@ -97,9 +98,9 @@ function rboxHi(w, h, d, b = .06) {
 }
 // Formes rondes : une grille de `c` colonnes et `r` rangs ; de loin, on garde une colonne et un rang sur deux (0 : à mi-distance, 1 : au loin). `reste` : les triangles qui suivent la grille (couvercles)
 const GRI = new Map(), pasDe = (n, m) => Array.from({ length: m + 1 }, (_, i) => Math.round(i * n / m)), grille = (g, c, r, tot, k, sens = 0) => { const cle = [k, c, r, tot, g.index.count].join(); let L = GRI.get(cle); if (!L) { const I = g.index, reste = []; for (let i = tot; i < I.count; i++) reste.push(I.getX(i)); L = [2, 2.2].map((q, n) => { const m = n || c >= 12 ? Math.min(c, Math.max(n ? 5 : 6, Math.ceil(c / q))) : c, h = n || r >= 8 ? Math.min(r, Math.max(3, Math.ceil(r / q))) : r, C2 = pasDe(c, m), R2 = pasDe(r, h), w = c + 1, o = []; for (let y = 0; y < R2.length - 1; y++) for (let x = 0; x < C2.length - 1; x++) { const a = R2[y] * w + C2[x + 1], b = R2[y] * w + C2[x], d = R2[y + 1] * w + C2[x], e = R2[y + 1] * w + C2[x + 1]; o.push(...sens ? [b, d, a, d, e, a] : [a, b, e, b, d, e]); } return o.concat(reste); }); GRI.set(cle, L); } g.lod = L; return g; };
-const sph = (r, a = 18, b = 12, ...rest) => { const g = new THREE.SphereGeometry(r, a, b, ...rest); return chantier ? grille(g, a, b, g.index.count, 's') : g; };
+const sph = (r, a = 18, b = 12, ...rest) => { const g = new THREE.SphereGeometry(r, a, b, ...rest); return allegeable ? grille(g, a, b, g.index.count, 's') : g; };
 const caps = (r, l, a = 4, b = 12) => new THREE.CapsuleGeometry(r, l, a, b);
-const cyl = (rt, rb, h, s = 14, o = false) => { const g = new THREE.CylinderGeometry(rt, rb, h, s, 1, o); return chantier && s > 5 && rt && rb ? grille(g, s, 1, s * 6, 'c', 1) : g; };
+const cyl = (rt, rb, h, s = 14, o = false) => { const g = new THREE.CylinderGeometry(rt, rb, h, s, 1, o); return allegeable && s > 5 && rt && rb ? grille(g, s, 1, s * 6, 'c', 1) : g; };
 function rough(g, amt, f = 2.2, sd = 0) { // érosion
   const P = g.attributes.position, v = new V3();
   for (let k = 0; k < P.count; k++) {
@@ -147,7 +148,7 @@ function patch(mat, o) {
 if(uFade>.5&&vColor.g>vColor.r*1.12&&vColor.g>vColor.b*1.15&&smoothstep(4.,8.,distance(vWP,cameraPosition))<bay(gl_FragCoord.xy))discard;
 #endif
 ` : '' /* le cœur vert d'un arbre s'efface avec ses feuilles, avant elles */}
-        ${o.piece ? 'if(vPz>bay(gl_FragCoord.xy))discard;if(vPz<-.5&&vWP.y>uFocus.y+.12){' : ''}${o.fade ? `if(uCut.w>bay(gl_FragCoord.xy)){float cd=dot(vWP.xz,uCut.xy)-uCut.z;vec2 hv=uFocus.xz-cameraPosition.xz;float hl=length(hv);hv/=hl;vec2 fv=vWP.xz-cameraPosition.xz;float la=abs(fv.x*hv.y-fv.y*hv.x);if(dot(fv,hv)<hl-.12-max(0.,la-.7)*.9&&(cd>-.4||cd>-1.7&&vWP.y>uFocus.y+1.7))discard;}if(uFade>.5&&uTown>.5&&vEcran*1.02>bay(gl_FragCoord.xy))discard;bool dv=uTown>.5&&(vWP.x>uRue.x&&vWP.x<uRue.y&&vWP.z>uRue.z&&vWP.z<uRue.w||vWP.x>uRueC.x&&vWP.x<uRueC.y&&vWP.z>uRueC.z&&vWP.z<uRueC.w);if(uFade>.5&&(uTown<.5||dv)&&smoothstep(mix(1.8,1.6,uTown),mix(4.2,3.6,uTown),distance(vWP,cameraPosition))<bay(gl_FragCoord.xy))discard;${o.wall ? 'if(uTown<.5||dv||uHole>.02)' : ''}{vec3 ab=uFocus+vec3(0.,.9,0.)-cameraPosition;float L=length(ab);ab/=L;vec3 w=vWP-cameraPosition;float t=dot(w,ab);
+        ${o.piece ? 'if(vPz>bay(gl_FragCoord.xy))discard;if(vPz<-.5&&vWP.y>uFocus.y+1.3){' : ''}${o.fade ? `if(uCut.w>bay(gl_FragCoord.xy)){float cd=dot(vWP.xz,uCut.xy)-uCut.z;vec2 hv=uFocus.xz-cameraPosition.xz;float hl=length(hv);hv/=hl;vec2 fv=vWP.xz-cameraPosition.xz;float la=abs(fv.x*hv.y-fv.y*hv.x);if(dot(fv,hv)<hl-.12-max(0.,la-.7)*.9&&(cd>-.4||cd>-1.7&&vWP.y>uFocus.y+1.7))discard;}if(uFade>.5&&uTown>.5&&!(vWP.x>29.8&&vWP.z<-84.4&&vWP.z>-98.)&&vEcran*1.02>bay(gl_FragCoord.xy))discard;bool dv=uTown>.5&&vWP.y>uFocus.y+1.35&&(vWP.x>uRue.x&&vWP.x<uRue.y&&vWP.z>uRue.z&&vWP.z<uRue.w||vWP.x>uRueC.x&&vWP.x<uRueC.y&&vWP.z>uRueC.z&&vWP.z<uRueC.w);if(uFade>.5&&(uTown<.5||dv)&&smoothstep(mix(1.8,1.6,uTown),mix(4.2,3.6,uTown),distance(vWP,cameraPosition))<bay(gl_FragCoord.xy))discard;${o.wall ? 'if(uTown<.5||dv||uHole>.02)' : ''}{vec3 ab=uFocus+vec3(0.,.9,0.)-cameraPosition;float L=length(ab);ab/=L;vec3 w=vWP-cameraPosition;float t=dot(w,ab);
           if(t<L-.9){float r=length(w-ab*t);float k=dv?smoothstep(.75,1.3,r):${o.leaf ? 'smoothstep(.55,1.7,r)' : o.wall ? '(uTown<.5?smoothstep(.55,1.7,r):smoothstep(.62,1.15,r)+1.-uHole)' : 'smoothstep(mix(.55,.12,uTown),mix(1.7,.5,uTown),r)'}+(1.-uFade);if(k<bay(gl_FragCoord.xy))discard;}}` : ''}${o.piece ? '}' : ''}`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>' + (o.leaf ? '\nnormal=normalize(vNormal);' : ''))
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + (o.map || ''))
@@ -311,7 +312,7 @@ const eachCol = (t, f) => { for (let i = 0; i < t.nx; i++) for (let j = 0; j < t
 // Architrave, frise à triglyphes, corniche, au-dessus d'une travée
 function bay(B, ax, az, bx, bz, y, parts = 3, out = [0, 0], libre = false) { // libre : rien avant (ax, az), pas de triglyphe à cheval sur le vide
   const L = Math.hypot(bx - ax, bz - az), alongZ = Math.abs(bz - az) > Math.abs(bx - ax), mx = (ax + bx) / 2, mz = (az + bz) / 2, _ = pezzo(B, mx, mz, L / 2), box = (l, h, d, b) => alongZ ? rbox(d, h, l, b) : rbox(l, h, d, b);
-  B.add(box(L - .02, .66, .92, .05), M4(mx, y + .33, mz), tint(), (p, n) => n.y < -.5 ? .6 : 1);
+  B.add(box(L + .004, .66, .92, .05), M4(mx, y + .33, mz), tint(), (p, n) => n.y < -.5 ? .6 : 1);
   if (parts < 2) return pezzo(B);
   B.add(box(L - .02, .62, .8, .04), M4(mx, y + .98, mz), tint(), (p, n) => .84);
   for (const k of libre ? [.13, .5] : [0, .5]) for (const g of [-.17, 0, .17]) { const q = (k - .5) * L + g + .0; for (const s of [-1, 1]) B.add(alongZ ? new THREE.BoxGeometry(.1, .56, .12) : new THREE.BoxGeometry(.12, .56, .1), M4(mx + (alongZ ? s * .43 : q), y + .98, mz + (alongZ ? q : s * .43)), C('#edc58c')); }
@@ -512,7 +513,7 @@ const slices = l => { const m = new Map(); for (const q of l) { const k = Math.f
 function forest(all, leaf, wood, leafM, ombre = true) { const wg = wood.geo(); for (const list of slices(all)) {
   const loin = [5, 2.5].map(q => { const I = leaf.index, o = []; for (let i = 0; i < I.count; i++) if (Math.floor(i / 6) % q >= 1) o.push(I.getX(i)); return o; }), a = new THREE.InstancedMesh(leaf, leafM, list.length), b = new THREE.InstancedMesh(wg, MAT.prop, list.length);
   list.forEach(([x, z, s, ry, sink = 0], i) => { const m = M4(x, terrain(x, z) - .08 - sink, z, 0, ry, 0, s); a.setMatrixAt(i, m); b.setMatrixAt(i, m); });
-  for (const m of [a, b]) { m.castShadow = ombre; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); } if (chantier) wood.allege(a, leaf, loin[0], loin[1], list.length, a.boundingSphere); wood.repete(b); // de loin, un peu moins de feuilles
+  for (const m of [a, b]) { m.castShadow = ombre; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); } if (allegeable) wood.allege(a, leaf, loin[0], loin[1], list.length, a.boundingSphere); wood.repete(b); // de loin, un peu moins de feuilles
 } }
 const freeSpot = (x, z, m = 2.4) => Math.abs(x - pathX(z)) > 3.1 && !Object.values(temples).some(t => Math.abs(x - t.x) < t.hw + 1.6 + m * .4 && Math.abs(z - t.z) < t.hd + 1.6 + m * .4) && !solids.some(o => o.r ? Math.hypot(o.x - x, o.z - z) < o.r + m * .4 : Math.abs(x - o.x) < o.w + m * .5 && Math.abs(z - o.z) < o.d + m * .5);
 const oliveSpots = [[8.6, 33], [10.5, 68], [-4.4, 24], [9.5, 6], [21, 9], [13, -8], [20, -22], [10.5, -31], [-5.4, -48.5], [17, -48], [10, -58], [-20, -56], [19, -78], [11, -86], [13, -101], [22, -106], [-6, -113], [-15, -118], [-20, -126], [-9.5, -131], [9, -146], [18.5, -150], [19, -171], [22, -178], [-3.4, -180], [-19, -146]];
@@ -1297,7 +1298,7 @@ function buildChiesa() {
 const talkGiusy = (T, to, sc, fr) => ({ car: true, name: 'Giusy', role: 'Elle conduit le van', pitch: 1.18, open: ['Salutamu! Unni ti portu?', 'Salut ! Où est-ce que je t’emmène ?'], ask: [[sc, fr, 'Amunì! Tèniti forti.', 'C’est parti ! Accroche-toi.', null, null, () => { T.to = to; }], ['Comu ti chiami?', 'Comment tu t’appelles ?', 'Giusy! E canusciu tutti i strati.', 'Giusy ! Et je connais toutes les routes.']], bye: ['Scinnu ccà.', 'Je descends ici.'] });
 const valVans = [[0.1, 88.2, 3.35], [3.2, -181.5, 2.6]].map(([x, z, h]) => { const T = makeTaxi(x, z, h, terrain(x, z)); for (const q of [-1.5, -.5, .5, 1.5]) circle(x + Math.sin(h) * q, z + Math.cos(h) * q, 1.05); T.d.d = talkGiusy(T, 'raona', 'Vogliu turnari a la casa.', 'Retourner à la maison.'); return T; }); let valTaxi = valVans[1]; // un van au départ, un au bout de la vallée
 const passeStr = (() => { const s = seed, n = scene.children.length, f = buildStrada({ THREE, C, M4, V3, Build, rbox, rboxHi, cyl, sph, canvasTex, patch, terrain, MAT, scene, rnd, pick, pathX, foliage, trunk, forest, matOlive, matRound, makeCar, lerp }, STR); seed = s; return f; })();
-const valley = new THREE.Group(); for (const c of [...scene.children]) if (c !== sea && c !== sky && c !== clouds) valley.add(c); scene.add(valley); finir();
+const valley = new THREE.Group(); for (const c of [...scene.children]) if (c !== sea && c !== sky && c !== clouds) valley.add(c); scene.add(valley); finir(); allegeable = false; GRI.clear();
 const hero = makePerson({ hero: true, skin: '#f2c49b', hair: '#3a2723', style: 'messy', top: '#2f7fd1', stripes: '#f4f8ff', legs: '#e7d2a4', shorts: true, sleeve: 'short', pack: '#e0563c', scarf: '#e0563c', shoes: '#ffffff', cut: 'bataille' });
 hero.pos.set(pathX(81), 0, 81); hero.h = Math.PI + .5; // regard vers Junon, premier temple du parcours
 
@@ -1851,7 +1852,7 @@ function streetCam(p, d, y, dt) {
   const corner = sight(y).corner || sight(y + .3).corner && !free(y, 0) || sight(y - .3).corner && !free(y, 0);
   const large = a => free(a, .3) && street(X + Math.sin(a) * h, Z + Math.cos(a) * h, .95); /* la caméra reste à un mètre des façades : plus de mur collé à l'écran */ let to = 0; if (!CF.on && !dialog && free(y, .3) && !large(y)) { const sg = slide < 0 ? -1 : 1; large1: for (let q = .03; q < .3; q += .03) for (const e of [sg, -sg]) if (large(y + e * q)) { to = e * q; break large1; } } else if (!CF.on && !dialog && !free(y, .3)) { const sg = slide < 0 ? -1 : 1; find: for (let q = .06; q < (corner ? 1.4 : 1); q += .06) for (const e of [sg, -sg]) if (large(y + e * q) || q > .3 && free(y + e * q, .3)) { to = e * q * (1 - (corner ? ss(1.25, 1.5, q) : ss(.55, .95, q))); break find; } }
   slide = camReady ? slide + clamp((to - slide) * (1 - Math.exp(-dt * 3)), -dt * (corner ? .8 : .4), dt * (corner ? .8 : .4)) : to; y += slide;
-  const sg2 = sight(y), hole = sg2.corner; let c = sg2.c; U.uHole.value = camReady ? clamp(U.uHole.value + (hole ? 1 : -1) * dt * 5) : hole ? 1 : 0;
+  const sg2 = sight(y), hole = sg2.corner; let c = sg2.c; if (c && (c.ax ? c.s < 0 && Math.abs(c.edge - BELV[2]) < .05 : c.s > 0 && Math.abs(c.edge - BELV[1]) < .05)) c = sg2.c = null; /* au belvédère, il n'y a pas de mur à ouvrir côté campagne : rambarde et pots restent entiers */ U.uHole.value = camReady ? clamp(U.uHole.value + (hole ? 1 : -1) * dt * 5) : hole ? 1 : 0;
   const same = c && (c.ax ? CUT.z : CUT.x) === c.s && Math.abs(CUT.d - c.edge * c.s) < .3; if (c && !same && CUT.k > .05 && camReady) c = null; // on referme l'ancien mur avant d'ouvrir l'autre
   if (c) { CUT.x = c.ax ? 0 : c.s; CUT.z = c.ax ? c.s : 0; CUT.d = c.edge * c.s; }
   { const t = REG.find(q => !INDOOR.has(q.k) && inR(q, hero.pos.x, hero.pos.z)) || nearR(hero.pos.x, hero.pos.z).r; if (t) U.uRue.value.set(t.b[0] + .1, t.b[1] - .1, t.b[2] + .1, t.b[3] - .1); const q = REG.find(q => !INDOOR.has(q.k) && inR(q, cam.position.x, cam.position.z)); q ? U.uRueC.value.set(q.b[0] + .1, q.b[1] - .1, q.b[2] + .1, q.b[3] - .1) : U.uRueC.value.set(1e4, -1e4, 1e4, -1e4); } /* la rue où se trouve la caméra compte aussi : une corniche qui y dépasse ne bouche plus la vue */ // ce qui dépasse dans la rue (balcon, fil, plante) et passe entre la caméra et le joueur
