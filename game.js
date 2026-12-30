@@ -26,9 +26,13 @@ const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = s
   new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new V3(sx, sy, sz));
 
 // Assemble beaucoup de petites formes en un seul maillage coloré par sommet
-let chantier = []; const finir = () => { for (const B of chantier) B.p.length = B.n.length = B.u.length = B.c.length = B.i.length = 0; chantier = null; }; // une fois un lieu construit, les listes qui ont servi à ses formes sont vidées : elles pesaient 100 Mo pour Aragona
+let chantier = []; const finir = () => { for (const B of chantier) { B.p.length = B.n.length = B.u.length = B.c.length = B.i.length = 0; B.q = null; B.leg = []; } chantier = null; }; // une fois un lieu construit, les listes qui ont servi à ses formes sont vidées : elles pesaient 100 Mo pour Aragona
+// Vues de loin, les formes ont moins de triangles : mêmes sommets, liste plus courte (`g.lod` = [à mi-distance, au loin]). LODS : ce qui change avec la distance (`leger`)
+const LODS = [], MI = 45, LOIN = 110; function leger() { for (const o of LODS) { const { m, f, s } = o; for (let p = m; p; p = p.parent) if (!p.visible) { o.saute = true; break; } if (o.saute) { o.saute = false; continue; } const d = tmpL.copy(s.center).applyMatrix4(m.matrixWorld).distanceTo(cam.position) - s.radius, e = o.k > 0 ? -2 : 2, k = d > LOIN + (o.k > 1 ? -4 : 4) ? 2 : d > MI + e ? 1 : 0; if (k !== o.k) { o.k = k; m.geometry = f[k]; } } }
+// Une pièce de temple (colonne et son chapiteau, travée, pan de mur) s'efface toujours en entier, jamais à moitié (retour du 30 décembre 2026). PZ : [x, z, demi-longueur, effacement]
+const tmpL = new V3(), PZ = [], pezzo = (B, x, z, e = 0) => { B.q || (B.q = new Array(B.p.length / 3).fill(0)); B.pz = x === undefined ? 0 : PZ.push({ x, z, e, v: 0 }); };
 class Build {
-  constructor(stone = false) { if (chantier) chantier.push(this); this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.stone = stone; }
+  constructor(stone = false) { if (chantier) chantier.push(this); this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.leg = []; this.stone = stone; }
   add(g, m, col, shade) {
     const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, base = this.p.length / 3;
     const nm = new THREE.Matrix3().getNormalMatrix(m || (m = M4())), v = new V3(), n = new V3();
@@ -40,9 +44,9 @@ class Build {
         const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
         if (ay > .6) this.u.push(v.x * .3, v.z * .3); else if (ax > az) this.u.push(v.z * .3, v.y * .3); else this.u.push(v.x * .3, v.y * .3);
       } else this.u.push(U ? U.getX(k) : 0, U ? U.getY(k) : 0);
-      const s = shade ? shade(v, n, ly) : 1; this.c.push(col.r * s, col.g * s, col.b * s);
+      const s = shade ? shade(v, n, ly) : 1; this.c.push(col.r * s, col.g * s, col.b * s); if (this.q) this.q.push(this.pz || 0);
     }
-    const flip = m.determinant() < 0;
+    const flip = m.determinant() < 0; if (g.lod && chantier) this.leg.push([this.i.length, g.index.count, g.lod, base, flip]);
     if (g.index) for (let k = 0; k < g.index.count; k += 3) { const a = g.index.getX(k), b = g.index.getX(k + 1), c = g.index.getX(k + 2); flip ? this.i.push(base + a, base + c, base + b) : this.i.push(base + a, base + b, base + c); }
     else for (let k = 0; k < P.count; k += 3) flip ? this.i.push(base + k, base + k + 2, base + k + 1) : this.i.push(base + k, base + k + 1, base + k + 2);
     return this;
@@ -50,13 +54,16 @@ class Build {
   geo() {
     const g = new THREE.BufferGeometry(), F = (a, s) => new THREE.Float32BufferAttribute(a, s);
     g.setAttribute('position', F(this.p, 3)); g.setAttribute('normal', F(this.n, 3)); g.setAttribute('uv', F(this.u, 2)); g.setAttribute('color', F(this.c, 3));
-    g.setIndex(this.i); return g;
+    if (this.q) g.setAttribute('aP', F(this.q, 1)); g.setIndex(this.i); return g;
   }
+  // la liste des triangles à mi-distance (0) ou au loin (1)
+  legere(n) { const o = []; let d = 0; for (const [a, l, L, base, flip] of this.leg) { for (; d < a; d++) o.push(this.i[d]); d = a + l; const T = L[n]; for (let k = 0; k < T.length; k += 3) flip ? o.push(base + T[k], base + T[k + 2], base + T[k + 1]) : o.push(base + T[k], base + T[k + 1], base + T[k + 2]); } for (; d < this.i.length; d++) o.push(this.i[d]); return o; }
+  allege(m, g, l1, l2) { const n = g.index.count; if (n < 3000 || l2.length > n * .72) return m; g.boundingSphere || g.computeBoundingSphere(); const f = [g]; for (const l of [l1, l2]) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(l); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; f.push(q); } LODS.push({ m, f, s: g.boundingSphere, k: 0 }); return m; }
   sliced(mat, s = 48, sx = 0) { // tranches de 48 m partageant les mêmes sommets
-    const g = this.geo(), m = new Map(); for (let k = 0; k < this.i.length; k += 3) { const q = Math.floor(this.p[this.i[k] * 3 + 2] / s) + (sx ? 1e3 * Math.floor(this.p[this.i[k] * 3] / sx) : 0); m.has(q) || m.set(q, []); m.get(q).push(this.i[k], this.i[k + 1], this.i[k + 2]); }
-    const out = new THREE.Group(); for (const idx of m.values()) { const s2 = new THREE.BufferGeometry(); for (const a in g.attributes) s2.setAttribute(a, g.attributes[a]); s2.setIndex(idx); const bb = new THREE.Box3(), v = new V3(); for (const i of idx) bb.expandByPoint(v.set(this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2])); s2.boundingBox = bb; s2.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(s2, mat); o.castShadow = o.receiveShadow = true; out.add(o); } return out;
+    const g = this.geo(), par = I => { const m = new Map(); for (let k = 0; k < I.length; k += 3) { const q = Math.floor(this.p[I[k] * 3 + 2] / s) + (sx ? 1e3 * Math.floor(this.p[I[k] * 3] / sx) : 0); m.has(q) || m.set(q, []); m.get(q).push(I[k], I[k + 1], I[k + 2]); } return m; }, m = par(this.i), m1 = this.leg.length && par(this.legere(0)), m2 = m1 && par(this.legere(1));
+    const out = new THREE.Group(); for (const [cle, idx] of m) { const s2 = new THREE.BufferGeometry(); for (const a in g.attributes) s2.setAttribute(a, g.attributes[a]); s2.setIndex(idx); const bb = new THREE.Box3(), v = new V3(); for (const i of idx) bb.expandByPoint(v.set(this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2])); s2.boundingBox = bb; s2.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(s2, mat); o.castShadow = o.receiveShadow = true; if (m1 && m1.has(cle) && m2.has(cle)) this.allege(o, s2, m1.get(cle), m2.get(cle)); out.add(o); } return out;
   }
-  mesh(mat, cast = true, recv = true) { const m = new THREE.Mesh(this.geo(), mat); m.castShadow = cast; m.receiveShadow = recv; return m; }
+  mesh(mat, cast = true, recv = true) { const m = new THREE.Mesh(this.geo(), mat); m.castShadow = cast; m.receiveShadow = recv; return this.leg.length ? this.allege(m, m.geometry, this.legere(0), this.legere(1)) : m; }
 }
 
 // Bloc aux arêtes adoucies : ce qui donne l'aspect « jouet » plutôt que cube brut
@@ -70,8 +77,9 @@ function rbox(w, h, d, b = .06) {
     for (const s of [-1, 1]) { const q = [at(s, -1, -1), at(s, 1, -1), at(s, 1, 1), at(s, -1, 1)].map(c => id(c, a)); tri(q[0], q[1], q[2]); tri(q[0], q[2], q[3]); }
     for (const p of [-1, 1]) for (const r of [-1, 1]) { const A = at(-1, p, r), B = at(1, p, r); tri(id(A, u), id(B, u), id(B, v)); tri(id(A, u), id(B, v), id(A, v)); } }
   for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) tri(id([x, y, z], 0), id([x, y, z], 1), id([x, y, z], 2));
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); BOITE || (BOITE = [I.slice(), I.slice(0, 36)]); if (w > 0 && h > 0 && d > 0) g.lod = BOITE; return g;
 }
+let BOITE = null, BOITEHI = null; // au loin : six faces, sans chanfrein
 function rboxHi(w, h, d, b = .06) {
   const g = new THREE.BoxGeometry(2, 2, 2, 3, 3, 3), P = g.attributes.position, N = g.attributes.normal, H = [w / 2, h / 2, d / 2];
   b = Math.min(b, w / 2.1, h / 2.1, d / 2.1);
@@ -83,7 +91,8 @@ function rboxHi(w, h, d, b = .06) {
     }
     e.normalize(); P.setXYZ(k, q.x + e.x * b, q.y + e.y * b, q.z + e.z * b); N.setXYZ(k, e.x, e.y, e.z);
   }
-  return g;
+  if (!BOITEHI) { const M2 = [], F2 = []; for (let f = 0; f < 6; f++) { const v = (x, y) => f * 16 + y * 4 + x, qd = (L, a, b2, c, e2) => L.push(a, b2, e2, b2, c, e2), A = [v(0, 0), v(3, 0), v(3, 3), v(0, 3)], I2 = [v(1, 1), v(2, 1), v(2, 2), v(1, 2)]; for (const L of [M2, F2]) qd(L, I2[0], I2[3], I2[2], I2[1]); for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; qd(M2, A[k], I2[k], I2[n], A[n]); } } BOITEHI = [M2, F2]; }
+  g.lod = BOITEHI; return g;
 }
 const sph = (r, a = 18, b = 12, ...rest) => new THREE.SphereGeometry(r, a, b, ...rest);
 const caps = (r, l, a = 4, b = 12) => new THREE.CapsuleGeometry(r, l, a, b);
@@ -94,17 +103,17 @@ function rough(g, amt, f = 2.2, sd = 0) { // érosion
     v.fromBufferAttribute(P, k); const q = n => (noise(v.x * f + n + sd, v.y * f + v.z * f * 1.3 + n * 3) - .5) * 2 * amt;
     P.setXYZ(k, v.x + q(1), v.y + q(7), v.z + q(13));
   }
-  g.computeVertexNormals(); return g;
+  const lod = g.lod; g.computeVertexNormals(); if (lod) g.lod = lod; return g;
 }
 
 // ── Uniformes partagés par tous les matériaux
-const U = { uT: { value: 0 }, uFocus: { value: new V3() }, uNight: { value: 0 }, uFade: { value: 1 }, uTown: { value: 0 }, uCut: { value: new THREE.Vector4() }, uHole: { value: 0 }, uPasse: { value: 0 }, uBar: { value: 0 }, uRue: { value: new THREE.Vector4() }, uRueC: { value: new THREE.Vector4(1e4, -1e4, 1e4, -1e4) } }; // uTown : 1 dans les rues d'une ville ; uCut : maison située entre la caméra et le joueur, effacée seulement en deçà du joueur, jamais devant lui (normale x et z, distance, force)
+const U = { uT: { value: 0 }, uFocus: { value: new V3() }, uNight: { value: 0 }, uFade: { value: 1 }, uTown: { value: 0 }, uCut: { value: new THREE.Vector4() }, uHole: { value: 0 }, uPasse: { value: 0 }, uBar: { value: 0 }, uRue: { value: new THREE.Vector4() }, uRueC: { value: new THREE.Vector4(1e4, -1e4, 1e4, -1e4) }, uPz: { value: null } }; const pzT = U.uPz.value = new THREE.DataTexture(new Uint8Array(512), 512, 1, THREE.RedFormat); pzT.needsUpdate = true; // uTown : 1 dans les rues d'une ville ; uCut : maison située entre la caméra et le joueur, effacée seulement en deçà du joueur, jamais devant lui (normale x et z, distance, force)
 
 // Ajoute à une matière : transparence tramée devant le joueur, vent, éclairage nocturne des temples
 function patch(mat, o) {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.uniforms || {});
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying float vEcran;uniform float uT;uniform vec3 uFocus;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying float vEcran;uniform float uT;uniform vec3 uFocus;' + (o.piece ? 'attribute float aP;varying float vPz;uniform sampler2D uPz;' : ''))
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec4 ip=vec4(0.,0.,0.,1.);
         #ifdef USE_INSTANCING
@@ -118,12 +127,12 @@ function patch(mat, o) {
         #ifdef USE_INSTANCING
           wp0=instanceMatrix*wp0;
         #endif
-        vWP=(modelMatrix*wp0).xyz;vEcran=0.;
+        vWP=(modelMatrix*wp0).xyz;vEcran=0.;${o.piece ? 'vPz=aP>.5?.001+texelFetch(uPz,ivec2(int(aP+.5)-1,0),0).r:-1.;' : ''}
         #ifdef USE_INSTANCING
           {vec2 ea=uFocus.xz-cameraPosition.xz;float eL=length(ea);ea/=max(eL,.01);vec2 ew=(modelMatrix*ip).xz-cameraPosition.xz;float et=dot(ew,ea);vEcran=smoothstep(2.1,1.3,length(ew-ea*et))*step(-1.5,et)*step(et,eL-1.3);} /* un arbre planté entre la caméra et le joueur s'efface en entier, pas par morceaux */
         #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vWP;varying float vEcran;uniform float uT,uNight,uFade,uTown,uPasse,uBar;uniform vec3 uFocus;uniform vec4 uCut;uniform float uHole;uniform vec4 uRue,uRueC;${o.head || ''}
+        ${o.piece ? 'varying float vPz;' : ''}varying vec3 vWP;varying float vEcran;uniform float uT,uNight,uFade,uTown,uPasse,uBar;uniform vec3 uFocus;uniform vec4 uCut;uniform float uHole;uniform vec4 uRue,uRueC;${o.head || ''}
         float bay(vec2 p){vec2 q=mod(floor(p),4.);float a=mod(q.x,2.),b=mod(q.y,2.),c=floor(q.x/2.),d=floor(q.y/2.);
           return (4.*(2.*mod(a+b,2.)+b)+(2.*mod(c+d,2.)+d)+.5)/16.;}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
@@ -135,15 +144,15 @@ function patch(mat, o) {
 if(uFade>.5&&vColor.g>vColor.r*1.12&&vColor.g>vColor.b*1.15&&smoothstep(4.,8.,distance(vWP,cameraPosition))<bay(gl_FragCoord.xy))discard;
 #endif
 ` : '' /* le cœur vert d'un arbre s'efface avec ses feuilles, avant elles */}
-        ${o.fade ? `if(uCut.w>bay(gl_FragCoord.xy)){float cd=dot(vWP.xz,uCut.xy)-uCut.z;vec2 hv=uFocus.xz-cameraPosition.xz;float hl=length(hv);hv/=hl;vec2 fv=vWP.xz-cameraPosition.xz;float la=abs(fv.x*hv.y-fv.y*hv.x);if(dot(fv,hv)<hl-.12-max(0.,la-.7)*.9&&(cd>-.4||cd>-1.7&&vWP.y>uFocus.y+1.7))discard;}if(uFade>.5&&uTown>.5&&vEcran*1.02>bay(gl_FragCoord.xy))discard;bool dv=uTown>.5&&(vWP.x>uRue.x&&vWP.x<uRue.y&&vWP.z>uRue.z&&vWP.z<uRue.w||vWP.x>uRueC.x&&vWP.x<uRueC.y&&vWP.z>uRueC.z&&vWP.z<uRueC.w);if(uFade>.5&&(uTown<.5||dv)&&smoothstep(mix(1.8,1.6,uTown),mix(4.2,3.6,uTown),distance(vWP,cameraPosition))<bay(gl_FragCoord.xy))discard;${o.wall ? 'if(uTown<.5||dv||uHole>.02)' : ''}{vec3 ab=uFocus+vec3(0.,.9,0.)-cameraPosition;float L=length(ab);ab/=L;vec3 w=vWP-cameraPosition;float t=dot(w,ab);
-          if(t<L-.9){float r=length(w-ab*t);float k=dv?smoothstep(.75,1.3,r):${o.leaf ? 'smoothstep(.55,1.7,r)' : o.wall ? '(uTown<.5?smoothstep(.55,1.7,r):smoothstep(.62,1.15,r)+1.-uHole)' : 'smoothstep(mix(.55,.12,uTown),mix(1.7,.5,uTown),r)'}+(1.-uFade);if(k<bay(gl_FragCoord.xy))discard;}}` : ''}`)
+        ${o.piece ? 'if(vPz>bay(gl_FragCoord.xy))discard;if(vPz<-.5){' : ''}${o.fade ? `if(uCut.w>bay(gl_FragCoord.xy)){float cd=dot(vWP.xz,uCut.xy)-uCut.z;vec2 hv=uFocus.xz-cameraPosition.xz;float hl=length(hv);hv/=hl;vec2 fv=vWP.xz-cameraPosition.xz;float la=abs(fv.x*hv.y-fv.y*hv.x);if(dot(fv,hv)<hl-.12-max(0.,la-.7)*.9&&(cd>-.4||cd>-1.7&&vWP.y>uFocus.y+1.7))discard;}if(uFade>.5&&uTown>.5&&vEcran*1.02>bay(gl_FragCoord.xy))discard;bool dv=uTown>.5&&(vWP.x>uRue.x&&vWP.x<uRue.y&&vWP.z>uRue.z&&vWP.z<uRue.w||vWP.x>uRueC.x&&vWP.x<uRueC.y&&vWP.z>uRueC.z&&vWP.z<uRueC.w);if(uFade>.5&&(uTown<.5||dv)&&smoothstep(mix(1.8,1.6,uTown),mix(4.2,3.6,uTown),distance(vWP,cameraPosition))<bay(gl_FragCoord.xy))discard;${o.wall ? 'if(uTown<.5||dv||uHole>.02)' : ''}{vec3 ab=uFocus+vec3(0.,.9,0.)-cameraPosition;float L=length(ab);ab/=L;vec3 w=vWP-cameraPosition;float t=dot(w,ab);
+          if(t<L-.9){float r=length(w-ab*t);float k=dv?smoothstep(.75,1.3,r):${o.leaf ? 'smoothstep(.55,1.7,r)' : o.wall ? '(uTown<.5?smoothstep(.55,1.7,r):smoothstep(.62,1.15,r)+1.-uHole)' : 'smoothstep(mix(.55,.12,uTown),mix(1.7,.5,uTown),r)'}+(1.-uFade);if(k<bay(gl_FragCoord.xy))discard;}}` : ''}${o.piece ? '}' : ''}`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>' + (o.leaf ? '\nnormal=normalize(vNormal);' : ''))
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + (o.map || ''))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         ${o.uplight ? `{float hy=max(vWP.y-${'uBase'},0.);float sp=.62+.38*sin(vWP.x*1.35+1.)*sin(vWP.z*1.35);
           totalEmissiveRadiance+=uNight*diffuseColor.rgb*vec3(1.25,.6,.2)*(exp(-hy*.24)*.62*sp+.04);}`.replace('uBase', '0.5') : ''}`);
   };
-  mat.customProgramCacheKey = () => JSON.stringify([o.wind, o.windBase, o.push, o.fade, o.wall, o.leaf, o.uplight, o.map]);
+  mat.customProgramCacheKey = () => JSON.stringify([o.wind, o.windBase, o.push, o.fade, o.wall, o.leaf, o.uplight, o.map, o.piece]);
   return mat;
 }
 
@@ -171,7 +180,7 @@ const [stoneTex, stoneNrm] = (() => {
 })();
 
 const MAT = {
-  stone: patch(new THREE.MeshStandardMaterial({ map: stoneTex, normalMap: stoneNrm, normalScale: new THREE.Vector2(.8, .8), vertexColors: true, roughness: .86 }), { fade: true, uplight: true }),
+  stone: patch(new THREE.MeshStandardMaterial({ map: stoneTex, normalMap: stoneNrm, normalScale: new THREE.Vector2(.8, .8), vertexColors: true, roughness: .86 }), { fade: true, uplight: true, piece: true }),
   rock: patch(new THREE.MeshStandardMaterial({ map: stoneTex, normalMap: stoneNrm, vertexColors: true, roughness: .9 }), { fade: true }),
   toy: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .52 }),
   prop: patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }), { fade: true }),
@@ -269,6 +278,7 @@ function columnGeo(h, rb, o = {}) {
   for (const [j, y0, up] of [[rows.length - 1, h - cut * .4, 1], ...(o.caps ? [[0, 0, 0]] : [])]) { const c = P.length / 3; P.push(0, y0, 0); uv.push(0, 0); for (let a = 0; a <= seg; a++) { const q = (j * w + a) * 3; P.push(P[q], P[q + 1], P[q + 2]); uv.push(P[q] * .5, P[q + 2] * .5); if (a) up ? I.push(c + a, c, c + a + 1) : I.push(c, c + a, c + a + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals();
   const N = g.attributes.normal; for (let j = 0; j < rows.length; j++) { const a = j * w, b = a + seg, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); }
+  { const n = I.length, tot = seg * 6 * (rows.length - 1), R2 = [0], L = []; for (let i = 1; i < dr; i++) R2.push(Math.round(i * (rows.length + 1) / dr) - 1); R2.push(rows.length - 1); for (let q = 0; q < R2.length - 1; q++) for (let a = 0; a < seg; a += 3) { const A = R2[q] * w + a, B = R2[q + 1] * w + a; L.push(A, B, A + 3, A + 3, B, B + 3); } for (let i = tot; i < n; i++) L.push(I[i]); g.lod = [L, L]; } // de loin : vingt pans, un rang par tambour
   g.keepUV = true; return g;
 }
 // Le bas du chapiteau descend de 12 cm autour du fût et se referme dessous : aucun jour possible entre les deux, même si le fût est usé
@@ -277,9 +287,9 @@ const echinus = r => new THREE.LatheGeometry([[r * .45, -.12], [r * .79, -.12], 
 // Une colonne. f = fraction encore debout ; cap = chapiteau
 function column(B, x, y, z, h, r, f = 1, cap = f === 1, worn = 0) {
   const sd = rnd(90), ch = cap ? h - .72 : h * f, col = tint();
-  B.add(columnGeo(ch, r, { sd, worn, drums: Math.max(1, Math.round(5 * f)), cut: f < 1 ? .5 : cap ? 0 : .25 }), M4(x, y, z, 0, rnd(6), 0), col, ao(y));
+  if (h * f > 1.4) pezzo(B, x, z); B.add(columnGeo(ch, r, { sd, worn, drums: Math.max(1, Math.round(5 * f)), cut: f < 1 ? .5 : cap ? 0 : .25 }), M4(x, y, z, 0, rnd(6), 0), col, ao(y));
   if (cap) { B.add(echinus(r), M4(x, y + ch, z), col); B.add(rbox(r * 2.75, .32, r * 2.75, .05), M4(x, y + ch + .57, z), tint(), (p, n) => n.y < -.5 ? .6 : 1); }
-  circle(x, z, r * 1.02, h * f); spots.push([x, z, r * 1.7, r * 1.7, 0]);
+  pezzo(B); circle(x, z, r * 1.02, h * f); spots.push([x, z, r * 1.7, r * 1.7, 0]);
 }
 function platform(B, t, ruin = 0) {
   for (let i = 0; i < t.steps; i++) {
@@ -296,13 +306,13 @@ function platform(B, t, ruin = 0) {
 const eachCol = (t, f) => { for (let i = 0; i < t.nx; i++) for (let j = 0; j < t.nz; j++) if (!i || !j || i === t.nx - 1 || j === t.nz - 1) f(t.x + (i - (t.nx - 1) / 2) * t.s, t.z + (j - (t.nz - 1) / 2) * t.s, i, j); };
 // Architrave, frise à triglyphes, corniche, au-dessus d'une travée
 function bay(B, ax, az, bx, bz, y, parts = 3, out = [0, 0], libre = false) { // libre : rien avant (ax, az), pas de triglyphe à cheval sur le vide
-  const L = Math.hypot(bx - ax, bz - az), alongZ = Math.abs(bz - az) > Math.abs(bx - ax), mx = (ax + bx) / 2, mz = (az + bz) / 2, box = (l, h, d, b) => alongZ ? rbox(d, h, l, b) : rbox(l, h, d, b);
+  const L = Math.hypot(bx - ax, bz - az), alongZ = Math.abs(bz - az) > Math.abs(bx - ax), mx = (ax + bx) / 2, mz = (az + bz) / 2, _ = pezzo(B, mx, mz, L / 2), box = (l, h, d, b) => alongZ ? rbox(d, h, l, b) : rbox(l, h, d, b);
   B.add(box(L - .02, .66, .92, .05), M4(mx, y + .33, mz), tint(), (p, n) => n.y < -.5 ? .6 : 1);
-  if (parts < 2) return;
+  if (parts < 2) return pezzo(B);
   B.add(box(L - .02, .62, .8, .04), M4(mx, y + .98, mz), tint(), (p, n) => .84);
   for (const k of libre ? [.13, .5] : [0, .5]) for (const g of [-.17, 0, .17]) { const q = (k - .5) * L + g + .0; for (const s of [-1, 1]) B.add(alongZ ? new THREE.BoxGeometry(.1, .56, .12) : new THREE.BoxGeometry(.12, .56, .1), M4(mx + (alongZ ? s * .43 : q), y + .98, mz + (alongZ ? q : s * .43)), C('#edc58c')); }
-  if (parts < 3) return;
-  B.add(box(L + .02, .26, 1.45, .06), M4(mx + out[0] * .12, y + 1.42, mz + out[1] * .12), tint(), (p, n) => n.y < -.5 ? .55 : 1.03);
+  if (parts < 3) return pezzo(B);
+  B.add(box(L + .02, .26, 1.45, .06), M4(mx + out[0] * .12, y + 1.42, mz + out[1] * .12), tint(), (p, n) => n.y < -.5 ? .55 : 1.03); pezzo(B);
 }
 function pediment(B, t, y, s) { // fronton plein et corniches rampantes
   const W = (t.nx - 1) * t.s / 2 + .85, H = 1.75, z = t.z + s * (t.nz - 1) * t.s / 2;
@@ -328,18 +338,17 @@ function drumFallen(B, x, z, r, ry) { const g = columnGeo(r * 1.5, r, { drums: 1
   for (const s of [-1, 1]) {
     for (let j = 0; j < t.nz - 1; j++) bay(B, t.x + s * X, t.z - Z + j * t.s, t.x + s * X, t.z - Z + (j + 1) * t.s, Y, 3, [s, 0]);
     for (let i = 0; i < t.nx - 1; i++) bay(B, t.x - X + i * t.s, t.z + s * Z, t.x - X + (i + 1) * t.s, t.z + s * Z, Y, 3, [0, s]);
-    pediment(B, t, Y + 1.55, s);
+    pezzo(B, t.x, t.z + s * Z, X); pediment(B, t, Y + 1.55, s); pezzo(B);
   }
   const wx = 3.35, L = 18, H = 4.9, n = 6, pitch = 2.7, aw = 1.4;
-  const sh = new THREE.Shape([[-L / 2, 0], [L / 2, 0], [L / 2, H], [-L / 2, H]].map(p => new THREE.Vector2(...p)));
-  for (let i = 0; i < n; i++) { const c = (i - (n - 1) / 2) * pitch, h = new THREE.Path(); h.moveTo(c - aw / 2, .02); h.lineTo(c - aw / 2, 2); h.absarc(c, 2, aw / 2, Math.PI, 0, true); h.lineTo(c + aw / 2, .02); sh.holes.push(h); }
+  const pan = i => { const c = (i - (n - 1) / 2) * pitch, a = i ? c - pitch / 2 : -L / 2, b = i < n - 1 ? c + pitch / 2 : L / 2, sh = new THREE.Shape([[a, 0], [b, 0], [b, H], [a, H]].map(p => new THREE.Vector2(...p))), h = new THREE.Path(); h.moveTo(c - aw / 2, .02); h.lineTo(c - aw / 2, 2); h.absarc(c, 2, aw / 2, Math.PI, 0, true); h.lineTo(c + aw / 2, .02); sh.holes.push(h); return [new THREE.ExtrudeGeometry(sh, { depth: .55, bevelEnabled: false, curveSegments: 10 }), c]; };
   for (const s of [-1, 1]) {
-    B.add(new THREE.ExtrudeGeometry(sh, { depth: .55, bevelEnabled: false, curveSegments: 10 }), M4(t.x + s * wx - .275, y, t.z, 0, Math.PI / 2, 0), C('#e2b074'), ao(y - .2));
+    for (let i = 0; i < n; i++) { const [g, c] = pan(i); pezzo(B, t.x + s * wx, t.z - c, pitch / 2); B.add(g, M4(t.x + s * wx - .275, y, t.z, 0, Math.PI / 2, 0), C('#e2b074'), ao(y - .2)); } pezzo(B); // un pan de mur par arche : chacun s'efface en entier
     for (let i = 0; i <= n; i++) { const a = i ? (i - 1 - (n - 1) / 2) * pitch + aw / 2 : -L / 2, b = i < n ? (i - (n - 1) / 2) * pitch - aw / 2 : L / 2; rect(t.x + s * wx, t.z - (a + b) / 2, .55, b - a); }
-    for (const k of [-1, 1]) { B.add(rough(rboxHi(2.4, H, .55, .06), .02), M4(t.x + s * 2.4, y + H / 2, t.z + k * L / 2), tint(), ao(y - .2)); rect(t.x + s * 2.4, t.z + k * L / 2, 2.4, .55); }
+    for (const k of [-1, 1]) { pezzo(B, t.x, t.z + k * L / 2, 3.6); B.add(rough(rboxHi(2.4, H, .55, .06), .02), M4(t.x + s * 2.4, y + H / 2, t.z + k * L / 2), tint(), ao(y - .2)); rect(t.x + s * 2.4, t.z + k * L / 2, 2.4, .55); }
   }
-  for (const k of [-1, 1]) B.add(rbox(2.8, 1.2, .55, .05), M4(t.x, y + H - .6, t.z + k * L / 2), tint());
-  for (const k of [-1, 1]) { const z = t.z + k * (L / 2 + 1.55); for (const s of [-1, 1]) { column(B, t.x + s * 1.42, y, z, 4.75, .46); B.add(rough(rboxHi(.62, 4.75, 1.9, .06), .02), M4(t.x + s * wx, y + 2.375, t.z + k * (L / 2 + .9)), tint(), ao(y - .2)); rect(t.x + s * wx, t.z + k * (L / 2 + .9), .62, 1.9); } B.add(rbox(7.4, .62, .8, .05), M4(t.x, y + 5.06, z), tint(), (p, n) => n.y < -.5 ? .6 : 1); } // le porche : deux colonnes entre deux murs
+  for (const k of [-1, 1]) { pezzo(B, t.x, t.z + k * L / 2, 3.6); B.add(rbox(2.8, 1.2, .55, .05), M4(t.x, y + H - .6, t.z + k * L / 2), tint()); }
+  for (const k of [-1, 1]) { const z = t.z + k * (L / 2 + 1.55); for (const s of [-1, 1]) { column(B, t.x + s * 1.42, y, z, 4.75, .46); pezzo(B, t.x, z, 3.7); B.add(rough(rboxHi(.62, 4.75, 1.9, .06), .02), M4(t.x + s * wx, y + 2.375, t.z + k * (L / 2 + .9)), tint(), ao(y - .2)); rect(t.x + s * wx, t.z + k * (L / 2 + .9), .62, 1.9); } pezzo(B, t.x, z, 3.7); B.add(rbox(7.4, .62, .8, .05), M4(t.x, y + 5.06, z), tint(), (p, n) => n.y < -.5 ? .6 : 1); pezzo(B); } // le porche : deux colonnes entre deux murs
   scene.add(B.mesh(MAT.stone));
 })();
 
@@ -355,7 +364,7 @@ function drumFallen(B, x, z, r, ry) { const g = columnGeo(r * 1.5, r, { drums: 1
   });
   for (let j = 0; j < t.nz - 1; j++) bay(B, t.x + X, t.z - Z + j * t.s, t.x + X, t.z - Z + (j + 1) * t.s, y + t.h, j > 7 && j < 11 ? 2 : 1, [0, 0], j === 8);
   bay(B, t.x + X - t.s, t.z + Z, t.x + X, t.z + Z, y + t.h, 1); bay(B, t.x + X - 2 * t.s, t.z + Z, t.x + X - t.s, t.z + Z, y + t.h, 1);
-  for (const s of [-1, 1]) for (let k = 0; k < 9; k++) for (let v = 0; v < 2; v++) if (v === 0 || rnd() > .5) B.add(rbox(.6, .62, 1.78, .06), M4(t.x + s * 3.1, y + .31 + v * .62, t.z - 7.4 + k * 1.82), tint(red), ao(y - .2));
+  for (const s of [-1, 1]) for (let k = 0; k < 9; k++) for (let v = 0; v < 2; v++) if (v === 0 || rnd() > .5) { pezzo(B, t.x + s * 3.1, t.z - 7.4 + k * 1.82, .9); B.add(rbox(.6, .62, 1.78, .06), M4(t.x + s * 3.1, y + .31 + v * .62, t.z - 7.4 + k * 1.82), tint(red), ao(y - .2)); } pezzo(B);
   for (const s of [-1, 1]) rect(t.x + s * 3.1, t.z, .6, 16.6);
   { const y0 = Math.min(...[-3.4, 0, 3.4].map(d => terrain(t.x + d, t.z + t.hd + 7.8))) - .25; for (let k = 0; k < 4; k++) { const h = .55 + k * .3; for (let q = 0; q < 5; q++) for (let v = 0; v < 2 + (k > 1); v++) { const nv = 2 + (k > 1), w = 7 / 5, dx = (q + .5) * w - 3.5 + (v % 2 ? .06 : -.03); B.add(rough(rboxHi(w - .03, h / nv - .015, 1, .045), .014, 2, q + v * 7 + k * 13), M4(t.x + dx, y0 + (v + .5) * h / nv, t.z + t.hd + 7.4 - k * .55), tint(), ao(y0)); } } } // l'autel : des marches pleines, posées sur le sol
   rect(t.x, t.z + t.hd + 6.6, 7, 2.8, 1.5); AUTEL = { x: t.x, z: t.z + t.hd, y: Math.min(...[-3.4, 0, 3.4].map(d => terrain(t.x + d, t.z + t.hd + 7.8))) - .25, plein: solids.at(-1) }; // plein le temps de poser le décor ; ensuite on y monte (voir `monterAutel`)
@@ -400,12 +409,12 @@ const giant = { x: 13.5, z: -124 };
   const cx = t.x + X, cz = t.z - Z, P = [[cx, cz], [cx, cz + t.s], [cx, cz + 2 * t.s], [cx - t.s, cz]]; // l'angle nord-ouest, comme en vrai
   for (const [x, z] of P) column(B, x, y, z, t.h, t.r, 1, true, .3);
   bay(B, cx, cz + 2 * t.s, cx, cz + t.s, y + t.h, 3, [1, 0], true); bay(B, cx, cz + t.s, cx, cz, y + t.h, 3, [1, 0]); bay(B, cx - t.s, cz, cx, cz, y + t.h, 3, [0, -1], true);
-  { const Y = y + t.h, st = C('#f4e6cf'); B.add(rbox(.95, .67, .96, .05), M4(cx + .02, Y + .33, cz - .02), st, (p, n) => n.y < -.5 ? .6 : 1); B.add(rbox(1.25, .5, .97, .05), M4(cx - 1.15, Y + .4, cz - .01), st, (p, n) => n.y < -.5 ? .6 : 1); // reste de stuc clair
+  { pezzo(B, cx, cz + .8, 2.4); const Y = y + t.h, st = C('#f4e6cf'); B.add(rbox(.95, .67, .96, .05), M4(cx + .02, Y + .33, cz - .02), st, (p, n) => n.y < -.5 ? .6 : 1); B.add(rbox(1.25, .5, .97, .05), M4(cx - 1.15, Y + .4, cz - .01), st, (p, n) => n.y < -.5 ? .6 : 1); // reste de stuc clair
     const T = Y + 1.55, sh = (l) => new THREE.Shape(l.map(p => new THREE.Vector2(...p))), at = (dy, z) => M4(cx + .75, T + dy, z, 0, Math.PI, 0); // vu de l'ouest : le fronton monte de l'angle vers le milieu, puis s'arrête, cassé
     B.add(new THREE.ExtrudeGeometry(sh([[.08, .02], [2.7, .02], [2.52, .42], [2.68, .66], [2.5, 1.0], [.08, .16]]), { depth: .54, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2 }), at(0, cz + .42), tint(), () => .92);
     const L = 3.25, an = .335, dal = (k, w, h, dz, up, len) => B.add(rbox(len, h, w, .05), M4(cx + .85 - Math.cos(an) * k, T + up + Math.sin(an) * k, cz + dz, 0, 0, -an), tint(), (p, n) => n.y < -.5 ? .55 : 1.03); // corniche rampante, deux rangs, en surplomb
     for (let i = 0; i < 3; i++) { dal(.45 + i * 1.02, 1.25, .24, -.16, .16, 1.04); if (i < 2) dal(1.05 + i * .98, 1.05, .2, -.2, .37, .94); }
-    B.add(rbox(1.3, .24, 1.5, .05), M4(cx + .2, T - .13, cz - .05), tint()); B.add(rbox(1, .5, .55, .06), M4(cx + .06, T + .1, cz + 1.1, 0, .05), tint()); B.add(rbox(.9, .34, .55, .06), M4(cx + .04, T + .02, cz + 2.6, 0, -.06), tint()); }
+    B.add(rbox(1.3, .24, 1.5, .05), M4(cx + .2, T - .13, cz - .05), tint()); B.add(rbox(1, .5, .55, .06), M4(cx + .06, T + .1, cz + 1.1, 0, .05), tint()); B.add(rbox(.9, .34, .55, .06), M4(cx + .04, T + .02, cz + 2.6, 0, -.06), tint()); pezzo(B); }
   eachCol(t, (x, z, i, j) => { if (!P.some(p => Math.hypot(p[0] - x, p[1] - z) < .1) && h2(i + 3, j) > .55) column(B, x, y, z, t.h, t.r, .08 + h2(j, i) * .1, false, 1); });
   for (let k = 0; k < 6; k++) drumFallen(B, t.x + rnd(-4, 3), t.z + rnd(-7, 9), .5, rnd(6));
   scene.add(B.mesh(MAT.stone));
@@ -601,7 +610,7 @@ groundTex.anisotropy = 8;
   for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < w - 1; i++) { const q = j * w + i; I.push(q, q + w, q + 1, q + 1, q + w, q + w + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3)); g.setIndex(I); g.computeVertexNormals();
   const m = new THREE.Mesh(g, patch(new THREE.MeshStandardMaterial({ map: groundTex, vertexColors: true, roughness: .93 }), { uniforms: { uDet: { value: stoneTex }, uCam: { value: CAMP || groundTex } }, head: 'uniform sampler2D uDet,uCam;', map: 'float fo=max(max(smoothstep(45.,62.,abs(vWP.x)),smoothstep(100.,125.,vWP.z)),smoothstep(220.,245.,-vWP.z));vec3 ca=texture2D(uCam,vec2(vWP.x,-vWP.z)/600.).rgb;ca=mix(ca,vec3(.89,.73,.44),smoothstep(-236.,-262.,vWP.x));diffuseColor.rgb=mix(diffuseColor.rgb,ca,fo);float dt=texture2D(uDet,vWP.xz*.37).g*.6+texture2D(uDet,vWP.zx*1.3).g*.4;diffuseColor.rgb*=mix(1.,.42+dt*.8,.55);' }));
-  m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
+  const T = new Map(); for (let k = 0; k < I.length; k += 3) { const x = P[I[k] * 3], z = P[I[k] * 3 + 2], q = Math.floor(z / 60) + 1e3 * (x < -46 ? 0 : x > 46 ? 2 : 1); T.has(q) || T.set(q, []); T.get(q).push(I[k], I[k + 1], I[k + 2]); } for (const l of T.values()) { const t = new THREE.BufferGeometry(); for (const a in g.attributes) t.setAttribute(a, g.attributes[a]); t.setIndex(l); const bb = new THREE.Box3(), v = new V3(); for (const i of l) bb.expandByPoint(v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); t.boundingBox = bb; t.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(t, m.material); o.receiveShadow = true; scene.add(o); } // en tranches : on ne dessine que le sol qu'on regarde
 })();
 
 // ── Lointains : oliveraies, ville, mer, ciel, nuages
@@ -1870,10 +1879,16 @@ function calmEdges(dt) { // vitesse de la caméra (déplacement et rotation) : p
   const a = Math.atan2(cam.position.x - focus.x, cam.position.z - focus.z), v = Math.hypot(focus.x - CF.px, focus.z - CF.pz) / dt, w = Math.abs(wrap(a - CF.a)) / dt; CF.px = focus.x; CF.pz = focus.z; CF.a = a;
   const to = CF.on && started && !dialog && v < 30 ? clamp(v / 6.5 + w / 1.1) : 0; CF.move = lerp(CF.move, to, 1 - Math.exp(-dt * (to > CF.move ? 7 : 2.2))); finM.uniforms.calm.value = CF.move * .9; const o = (.5 + CF.move * .5).toFixed(2); if (CF.on && o !== CF.o) $('dots').style.opacity = CF.o = o;
 }
+// Les pièces de temple entre la caméra et le héros s'effacent en entier, en un quart de seconde ; dedans, tout ce qui est devant lui (comme une maison de poupée). La caméra, elle, ne bouge pas
+function pezzi(dt, net) {
+  const c = cam.position, on = !AR && started && U.uFade.value > .5 && !camFixe, dx = hero.pos.x - c.x, dz = hero.pos.z - c.z, L = Math.hypot(dx, dz) || 1, ex = dx / L, ez = dz / L, T = on && Object.values(temples).find(o => Math.abs(hero.pos.x - o.x) < o.hw + .3 && Math.abs(hero.pos.z - o.z) < o.hd + .3), D = pzT.image.data; let ch = false;
+  for (let i = 0; i < PZ.length; i++) { const p = PZ[i], x = p.x - c.x, z = p.z - c.z, t = x * ex + z * ez, l = Math.abs(x * ez - z * ex), cache = on && t > -5 && t < L - (p.v > .5 ? .2 : .42) && (T && Math.abs(p.x - T.x) < T.hw + 1 && Math.abs(p.z - T.z) < T.hd + 1 || l < (p.v > .5 ? 2.1 : 1.8) + p.e || t < 5.5); p.v = net ? +cache : clamp(p.v + (cache ? 1 : -1) * dt * 4.2); const o = Math.round(p.v * 255); if (D[i] !== o) { D[i] = o; ch = true; } }
+  if (ch) pzT.needsUpdate = true;
+}
 let camFixe = null; // photo du décor d'un duel
 function camera(dt, t) {
-  if (camFixe) { const [x, z, a, h] = camFixe, y = ground(x, z) + h, T = Math.tan(14 * Math.PI / 180); cam.fov = 52; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.position.set(x, y, z); cam.lookAt(x - Math.sin(a) * 10, y - T * 10, z - Math.cos(a) * 10); cam.updateMatrixWorld(); U.uFocus.value.set(0, -99, 0); U.uFade.value = U.uTown.value = U.uHole.value = U.uCut.value.w = 0; Object.assign(finM.uniforms.fy, { value: .5 }); finM.uniforms.amt.value = .75; finM.uniforms.top.value = .3; finM.uniforms.veil.value = finM.uniforms.calm.value = 0; return; }
-  if (comfort(dt)) return; const cutNow = CF.on && !camReady; const k = camReady ? 1 - Math.exp(-dt * (CF.on ? 9 : dialog ? 5 : 6.5)) : 1; manual = Math.max(0, manual - dt); if (started) intro = Math.max(0, intro - dt * .55); const port = W < H; viewShift(cutNow ? 9 : dt, port); { const gy = hy ?? hero.pos.y; CF.y = CF.y === null || !camReady ? gy : lerp(CF.y, gy, 1 - Math.exp(-dt * 3.5)); }
+  if (camFixe) { const [x, z, a, h] = camFixe, y = ground(x, z) + h, T = Math.tan(14 * Math.PI / 180); cam.fov = 52; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.position.set(x, y, z); cam.lookAt(x - Math.sin(a) * 10, y - T * 10, z - Math.cos(a) * 10); cam.updateMatrixWorld(); U.uFocus.value.set(0, -99, 0); U.uFade.value = U.uTown.value = U.uHole.value = U.uCut.value.w = 0; pezzi(0, true); leger(); Object.assign(finM.uniforms.fy, { value: .5 }); finM.uniforms.amt.value = .75; finM.uniforms.top.value = .3; finM.uniforms.veil.value = finM.uniforms.calm.value = 0; return; }
+  if (comfort(dt)) return; const net = !camReady, cutNow = CF.on && !camReady; const k = camReady ? 1 - Math.exp(-dt * (CF.on ? 9 : dialog ? 5 : 6.5)) : 1; manual = Math.max(0, manual - dt); if (started) intro = Math.max(0, intro - dt * .55); const port = W < H; viewShift(cutNow ? 9 : dt, port); { const gy = hy ?? hero.pos.y; CF.y = CF.y === null || !camReady ? gy : lerp(CF.y, gy, 1 - Math.exp(-dt * 3.5)); }
   let near2 = 0, side = 0; for (const o of AR ? [] : Object.values(temples)) { const q = ss(24, 6, Math.max(Math.abs(hero.pos.x - o.x) - o.hw, Math.abs(hero.pos.z - o.z) - o.hd)); if (q > near2) { near2 = q; side = o.x - hero.pos.x; } } if (CF.on) near2 = .5;
   const inside = !AR && !CF.on && Object.values(temples).some(o => Math.abs(hero.pos.x - o.x) < o.hw && Math.abs(hero.pos.z - o.z) < o.hd);
   let p = clamp((AR ? lerp(.36, .27, near2) : .32) + pitchU, .05, 1.15), d = (port ? AR ? lerp(10.4, 12, near2) : 11.2 : 11.5) * zoom /* dans la Vallée : toujours la même distance (règle de Santo) */, y = yaw; look3.set(hero.pos.x, (CF.on ? CF.y : hy ?? hero.pos.y) + (AR ? lerp(1.3, 2.1, near2) : 1.7), hero.pos.z); if (AR) [p, d, y] = camTown(p, d, y, dt); if (!port && !(AR && regAt0())) { p = Math.max(.05, p * .8); look3.y += .7; } // à l'horizontale : on regarde plus loin devant
@@ -1885,7 +1900,7 @@ function camera(dt, t) {
   if (!started || intro > 0) { const e = started ? ss(0, 1, intro) : 1, a = -.42 + (CF.on ? 0 : Math.sin(t * .05) * .16); const T = temples.concordia; look3.lerp(tmpV.set(T.x + 1.5, port ? 4.3 : 4, T.z + 8), e); d = lerp(d, port ? 33 : 26, e); p = lerp(p, .15, e); y = lerp(y, y + wrap(a * -1 - y), e); }
   camP.set(look3.x + Math.sin(y) * Math.cos(p) * d, look3.y + Math.sin(p) * d, look3.z + Math.cos(y) * Math.cos(p) * d); camP.y = Math.max(camP.y, ground(camP.x, camP.z) + .7); const town = AR && !inChurch && regAt(hero.pos.x, hero.pos.z) !== 'bar'; U.uTown.value = town ? 1 : 0; const moi = dialog && dialog.s && dialog.s.moi && !imposee ? { d: { id: 'moi' }, pos: { x: hero.pos.x + Math.sin(hero.h) * 1.1, z: hero.pos.z + Math.cos(hero.h) * 1.1 } } : null, libre = !AR && started && !imposee && (moi || dialog && dialog.n && dialog.n.d && dialog.n.d.id && !dialog.n.car && !dialog.s) ? vueLibre(moi || dialog.n, y, d, p).ok : town && moi ? vueLibre(moi, y, d, p).ok : town && dialog && dialog.n && dialog.n.d && dialog.n.d.id && !dialog.n.car && !dialog.n.d.balc && !imposee && !dialog.s ? vueLibre(dialog.n, y, d, p).ok : null; if (!dialog) face = null; if (libre) { d = libre.d; camP.set(look3.x + Math.sin(libre.y) * Math.cos(p) * d, look3.y + Math.sin(p) * d, look3.z + Math.cos(libre.y) * Math.cos(p) * d); camP.y = Math.max(camP.y, ground(camP.x, camP.z) + .7); if (camReady && Math.hypot(cam.position.x - camP.x, cam.position.z - camP.z) > .8 && (AR ? CUT.k > .02 || !openLine(cam.position.x, cam.position.z, camP.x, camP.z) : !clair(cam.position, camP) || !clair(cam.position, hero.pos, 1))) { cam.position.copy(camP); focus.copy(look3); } slide = CUT.k = 0; U.uCut.value.w = U.uHole.value = 0; U.uRue.value.set(1e4, -1e4, 1e4, -1e4); U.uRueC.value.set(1e4, -1e4, 1e4, -1e4); /* rien ne s'efface, pas même un tuyau ou un balcon */ } else if (town && imposee) { slide = CUT.k = 0; U.uCut.value.w = U.uHole.value = 0; U.uRue.value.set(1e4, -1e4, 1e4, -1e4); U.uRueC.value.set(1e4, -1e4, 1e4, -1e4); if (camReady && cam.position.distanceTo(camP) > .8) { cam.position.copy(camP); focus.copy(look3); } } else if (town) streetCam(p, d, y, dt); else { slide = CUT.k = 0; U.uCut.value.w = U.uHole.value = 0; } if (riding && riding.go > 0) camP.copy(cam.position);
   cam.position.lerp(camP, k); focus.lerp(look3, camReady ? 1 - Math.exp(-dt * 9) : 1); cam.lookAt(focus); cam.updateMatrixWorld(); camReady = true; if (inCasa) casaWalls(RA_, cam); calmEdges(dt);
-  U.uFocus.value.copy(started && intro < .3 ? hero.pos : tmpV.set(0, -99, 0)); U.uFade.value = started && intro < .3 && !(libre || imposee || dialog && dialog.s && dialog.s.cam) ? 1 : 0;
+  U.uFocus.value.copy(started && intro < .3 ? hero.pos : tmpV.set(0, -99, 0)); U.uFade.value = started && intro < .3 && !(libre || imposee || dialog && dialog.s && dialog.s.cam) ? 1 : 0; pezzi(dt, net); leger();
   const f = project(dialog ? look3 : hero.pos, .9); finM.uniforms.fy.value = started ? clamp(1 - f[1] / H, .25, .75) : .46; finM.uniforms.amt.value = lerp(finM.uniforms.amt.value, imposee || dialog && dialog.s && dialog.s.cam ? .25 : dialog ? 1.05 : inCasa || U.uBar.value > .5 ? .35 : AR && !inChurch ? .68 - .53 * vue : 1, .1); finM.uniforms.top.value = dialog ? 1.5 : started ? lerp(.45, .95, ss(.25, .6, p)) : .25;
 }
 let tAcc = 0, sf = 0;
