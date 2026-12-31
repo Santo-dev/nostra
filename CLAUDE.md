@@ -165,3 +165,4 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - **Paroi de roche** (`roche` dans `strip`) : là où le sol d'Aragona tombe à pic, la pierre remplace l'image étirée.
 - `hirondelle()` et `bateau()` dans `ouverture.js` : à réutiliser, plus de triangles blancs.
 - L'ordre des duels est imposé et le reste (Santo).
+- **Juge du son : réglage 5** (`sons.json`), en ligne depuis le 31 décembre 2026 à la demande de Santo. Moins sévère : l'ancien (réglage 3, commit `bf4808a`) refusait trop de vraies prononciations. Même format, même zone de doute (`DOUTE`).
