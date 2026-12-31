@@ -1,6 +1,6 @@
 // Le mur de faïence. Chaque carreau est un vrai petit pavé 3D : une fresque devant, un motif de sol derrière.
 // Ils couvrent l'écran, puis s'envolent et se posent sous les adversaires : le mur devient l'arène.
-import pitture from './pitture.js';
+import pitture, { motif as carreau } from './pitture.js';
 export default function carreaux(THREE, scene, cam) {
   const N = 96, PAS = .6, D0 = 2.2, sin = Math.sin, V3 = THREE.Vector3, Q = THREE.Quaternion, h = (i, k) => { const v = sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }, ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   const s = new THREE.Shape(), e = .5 - .035, r = .05; s.moveTo(-e + r, -e); s.lineTo(e - r, -e); s.quadraticCurveTo(e, -e, e, -e + r); s.lineTo(e, e - r); s.quadraticCurveTo(e, e, e - r, e); s.lineTo(-e + r, e); s.quadraticCurveTo(-e, e, -e, e - r); s.lineTo(-e, -e + r); s.quadraticCurveTo(-e, -e, -e + r, -e);
@@ -28,11 +28,11 @@ export default function carreaux(THREE, scene, cam) {
     if (etat !== 'mur') { t = Math.min(1, t + dt / dur); for (let i = 0; i < N; i++) pose(i, t, etat); } else for (let i = 0; i < N; i++) pose(i, 1, 'flip'); for (let i = co * li; i < N; i++) { m4.makeScale(1e-5, 1e-5, 1e-5); if (etat !== 'pose' && etat !== 'leve') M.setMatrixAt(i, m4); } M.instanceMatrix.needsUpdate = true;
     if (t >= 1 && etat !== 'mur') { const f = fini, e = etat; fini = null; if (e === 'pose') { etat = 'sol'; bonds.fill(0); auSol(); } else if (e === 'tombe') { etat = 'rien'; M.visible = false; } else etat = 'mur'; f?.(); } }
   // ── Les fresques sont peintes par pitture.js, à la taille de l'écran, sur les mêmes rangées que les vrais carreaux
-  const peintre = pitture(A.g), fresque = (n, asp) => { const w = asp > 1 ? 1792 : 1024, hh = Math.min(2300, Math.round(w / asp)); if (A.c.width !== w || A.c.height !== hh) { A.c.width = w; A.c.height = hh; A.t.dispose(); } peintre(n, w, hh, co, -(li - co / cam.aspect) / 2); A.t.needsUpdate = true; };
-  const motif = boss => { const g = B.g, a = boss ? '#bf6f5c' : '#5377b0', b = boss ? '#5377b0' : '#d07a66', BL = '#efe0c6'; g.fillStyle = BL; g.fillRect(0, 0, 256, 256); for (const x of [0, 256]) for (const y of [0, 256]) for (const [R, c] of [[104, a], [88, BL], [76, a], [40, BL], [24, b]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); } g.save(); g.translate(128, 128); for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.fillStyle = i % 2 ? a : b; g.beginPath(); g.ellipse(0, -32, 11, 25, 0, 0, 7); g.fill(); } g.fillStyle = BL; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill(); g.restore(); B.t.needsUpdate = true; };
+  const peintre = pitture(A.g), fresque = (n, asp, boss) => { const w = asp > 1 ? 1792 : 1024, hh = Math.min(2300, Math.round(w / asp)); if (A.c.width !== w || A.c.height !== hh) { A.c.width = w; A.c.height = hh; A.t.dispose(); } peintre(n, w, hh, co, -(li - co / cam.aspect) / 2, boss); A.t.needsUpdate = true; };
+  let solBoss = false; const motif = boss => { solBoss = !!boss; carreau(B.g, 0, 0, 256, boss); B.t.needsUpdate = true; };
   motif(false);
   return { step, sol: sols.length,
-    couvrir: (n, rapide) => { grille(); fresque(n, cam.aspect); return jouer(etat === 'sol' ? 'leve' : 'flip', rapide ? .03 : etat === 'sol' ? 1 : .85); },
+    couvrir: (n, rapide) => { if (etat !== 'sol') motif(n === 'ninu'); grille(); fresque(n, cam.aspect, etat === 'sol' ? solBoss : undefined); return jouer(etat === 'sol' ? 'leve' : 'flip', rapide ? .03 : etat === 'sol' ? 1 : .85); },
     decouvrir: (auSolAussi, boss, rapide) => { if (auSolAussi) motif(boss); return jouer(auSolAussi ? 'pose' : 'tombe', rapide ? .03 : auSolAussi ? 1.35 : .9); },
     choc: (x, z, f) => { if (etat === 'sol') onde = { x, z, f, t: 0 }; }, bruit: f => { clac = f; }, get etat() { return etat; } };
 }

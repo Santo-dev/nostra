@@ -17,7 +17,7 @@
 #jeu .carte{--p:url(ui/carte_vert.webp);--b:31px 31px 40px;--s:93 93 120;--o:9px}#jeu .carte:nth-child(2),#jeu .gb,#jeu .vs .a{--p:url(ui/carte_corail.webp)}#jeu .carte:nth-child(3),#jeu .gb.b,#jeu .vs .z{--p:url(ui/carte_cobalt.webp)}#jeu .gb.v{--p:url(ui/carte_vert.webp)}#jeu .carte:disabled{--p:url(ui/carte_gris.webp)}
 #jeu .gb,#jeu .vs div{--b:31px 31px 40px;--s:93 93 120;--o:9px}
 #jeu .car{--p:url(ui/carreau.webp);--b:36px 36px 43px;--s:108 108 129;--o:9px}#jeu .car.ok{--p:url(ui/carreau_ok.webp)}#jeu .car.ko{--p:url(ui/carreau_ko.webp)}
-#jeu .nom,#jeu .etq{--p:url(ui/plaque_cobalt.webp);--b:19px 19px 23px;--s:57 57 69;--o:6px}#jeu .etq{--p:url(ui/plaque_vert.webp)}#jeu .etq.su{--p:url(ui/plaque_cobalt.webp)}#jeu .vs.mt .a{--p:url(ui/carte_cobalt.webp)}
+#jeu .nom,#jeu .etq{--p:url(ui/plaque_cobalt.webp);--b:19px 19px 23px;--s:57 57 69;--o:6px}#jeu .etq{--p:url(ui/plaque_vert.webp)}#jeu .etq.su{--p:url(ui/plaque_cobalt.webp)}#jeu .vs.mastru .a{--p:url(ui/carte_cobalt.webp)}
 /* barre du haut */
 #jeu .hud{position:absolute;z-index:6;left:0;right:0;top:max(10px,env(safe-area-inset-top,0px));padding:0 10px;display:flex;gap:7px;align-items:center}#jeu .hud .sp{flex:1}
 #jeu .jeton{height:50px;min-width:48px;padding:0 9px 6px;display:flex;align-items:center;justify-content:center;gap:3px;font-family:"Lilita One";font-size:19px;color:var(--cob)}#jeu .jeton .ic{width:33px;height:33px;flex:none;margin:-4px}#jeu .jeton .pic{width:25px;height:25px;margin:0}#jeu .jeton .nbs{padding-left:3px}
