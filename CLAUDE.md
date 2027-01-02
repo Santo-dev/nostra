@@ -13,10 +13,18 @@ Jeu 3D (three.js 0.180) pour apprendre le sicilien. Répondre en français. Le s
 - `sw.js` : jeu hors connexion. Changer `CACHE` quand un fichier de `vendor/`, `fonts/`, `icons/` ou `personnages/` change. Tout nouveau fichier doit être ajouté à `FILES`.
 - `tests/check.py` : à lancer avant chaque envoi (`pip install playwright && playwright install chromium`, puis `python3 tests/check.py`).
 
+## Les textes (lot D1, 1er janvier 2027) : à lire avant d'écrire la moindre phrase
+- **Aucune phrase dans le code.** `TX('clé')` : langue du joueur (`testi/fr.js`). `SC('clé')` : sicilien (`scn/agrigentu.js`). Une réplique a la même clé des deux côtés : `dis(n, SC('raona.place.1'), TX('raona.place.1'))`. Mode d'emploi complet, traduction comprise : `testi/LISEZMOI.md`. Outils : `parole.js`.
+- Nouvelle phrase : une ligne dans chaque fichier, puis l'appel. Les vraies enseignes et plaques de rue, en italien, restent dans le décor.
+- **Un texte se lit au moment de l'afficher**, jamais d'avance : dans une table fixe (habitants, panneaux, portes, adversaires), utiliser un accesseur, `get f() { return TX('…'); }`. Sinon il reste dans l'ancienne langue quand on en change.
+- Ne jamais comparer un texte affiché pour décider de quelque chose (`/pain/.test(texte)`) : ajouter un champ à côté.
+- Les textes cités plus bas dans ce guide (règles, dialogues, `SENS`, `ORDRES`, `W`…) sont maintenant dans ces fichiers ; `cahier.js` garde les mêmes noms et les relit.
+- `python3 tests/testi.py` (à lancer avant chaque envoi) : texte oublié dans le code, clé absente ou inutile, langues comparées au modèle, toute l'histoire jouée dans une langue inventée, changement de langue en pleine partie. `--vite` : sans navigateur, deux secondes.
+
 ## Chapitre 1 (ajouté le 26 décembre 2026)
 - `chapitre.js` : l'histoire. `ORDRE` et `ETAPES` (but affiché, endroit à rejoindre), scènes, zio Lino qui guide (`guider`), signes au-dessus des têtes, sauvegarde (`localStorage`, clé `nostra-ch1`), écran d'accueil. `N` et `A` : carrefours d'Aragona, pour la flèche et pour les déplacements. Balade libre : `E.libre`, tout est traduit, sans histoire.
 - `duel.js` : duels, cahier, fiches de mots, réglage de la radio, leçon du « ddr ». `plateau.js`, `carreaux.js`, `objets.js` : la 3D du duel. **Un seul moteur 3D** : le duel emprunte celui du jeu (`figer`, `photoMonde`, `reprendre` dans `game.js`). Le décor est une photo prise en direct (`SPOTS`, `decorDuel`).
-- `cahier.js` : les douze mots, le poème, les graphies acceptées. `voix.js` et `oreille.js` : la dictée, facultative (223 Mo dans `voix/m00` à `m08.wasm`).
+- `cahier.js` : les mots, le poème, les lettres, le contrôle de ce qui est écrit au clavier (les textes sont dans `testi/` et `scn/`). `voix.js` et `oreille.js` : la dictée, facultative (223 Mo dans `voix/m00` à `m08.wasm`).
 - `musique.js` : quel air à quel endroit (`LIEUX`), fondus, niveaux égalisés (`DB`). `airs.js`, `moteur.js` : les airs siciliens. `musiques.imposer(id)` pour une scène, `liberer()` ensuite. « Mi votu e mi rivotu » : seulement les moments émouvants.
 - `faience.css` : tout l'habillage. **Règle de Santo : tout est en faïence, avec Lilita One et Baloo 2 ; rien ne doit rappeler le style de ses artefacts.**
 - `CH` (`game.js`) : ce que l'histoire change au jeu. `CH.muet` = avant la radio, rien n'est traduit. `CH.scene` = scène en cours, commandes bloquées. `n.hors` = habitant absent, `n.va` = habitant conduit par l'histoire.
