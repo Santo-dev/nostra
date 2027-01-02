@@ -3,25 +3,12 @@ import { TX, SC } from './parole.js';
 // Et l'entrée de Via Francesco Crispi, élargie en placette pour qu'on la remarque en passant.
 export const FINE = 84.4, GEMMA = [-12, -2.9, 69.6, 80.2], SLARGO = [-9.6, -2.5, -39.2, -36]; // fin de la rue ; place du jumelage ; placette de Via Crispi
 
-// Un palmier : tronc à écailles et longues palmes qui retombent
-function palma(K) {
-  const { THREE, C, M4, Build, cyl, sph, rnd } = K, B = new Build();
-  for (let i = 0; i < 9; i++) { const y = i * .66; B.add(cyl(.2 - i * .006, .27 - i * .007, .7, 9, true), M4(Math.sin(i * .35) * .07, y + .33, 0), C(i % 2 ? '#a58560' : '#94744f'), p => .8 + (p.y - y) * .4); }
-  B.add(sph(.42, 9, 6), M4(.05, 6, 0, 0, 0, 0, 1, .85, 1), C('#8a6b45'));
-  for (let i = 0; i < 27; i++) { const up = i < 9 ? .95 : i < 19 ? .42 : -.12, L = i < 9 ? 2.1 : 2.75, n = 7, P = [], N = [], K2 = [], c = C(i < 9 ? '#8fb350' : i < 19 ? '#6f9a42' : '#5f8440'), a = i * 2.4 + rnd(.3), pt = t => [L * t * Math.cos(up * (1 - t * .7)), Math.sin(up) * L * t - t * t * L * .62];
-    for (let k = 0; k < n; k++) for (const s of [-1, 1]) { const t0 = .1 + k / n * .86, t1 = t0 + .13, tm = Math.min(1.02, t0 + .22), w = .62 * Math.sin(Math.min(1, t0 + .16) * 2.6) + .1, [x0, y0] = pt(t0), [x1, y1] = pt(t1), [x2, y2] = pt(tm); P.push(x0, y0, 0, x1, y1, 0, x2, y2 - .16, s * w); for (let q = 0; q < 3; q++) { N.push(-.2, 1, s * .25); const v = q === 2 ? 1.14 : .84; K2.push(c.r * v, c.g * v, c.b * v); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex([...Array(P.length / 3).keys()]); B.add(g, M4(.05, 6.15, 0, 0, a, 0), c, p => .82 + .06 * Math.max(0, p.y - 4)); }
-  for (let i = 0; i < 12; i++) B.add(sph(.075, 5, 4), M4(.05 + Math.cos(i * 1.3) * .34, 5.72 - (i % 3) * .12, Math.sin(i * 1.3) * .34), C('#d99a3c'));
-  return B.geo();
-}
-
 export function buildEntrata(K) {
   const { THREE, C, M4, rnd, pick, box, rod, frame, wp, wire, ash, rub, plast, prop, cloth, globe, metal, sph, cyl, caps, strip, canvasTex, circ, rec, foliage, matRound, matOlive, scene, plane, house, auto, bench, signs, patch, asphalt, doorW, louvre } = K;
   // ───────── Les palmiers : un de chaque côté à l'arrivée, puis tout le long de la rue
-  const G = palma(K), P = [[-3.72, 48.7], [3.75, 48.9], [3.72, 65.5], [-3.72, 65.7], [3.72, 71.5], [3.72, 77.5], [3.72, 83.3], [-3.72, 83.3]], far = [90, 96.5, 103, 110, 118].flatMap(z => [[-3.72, z], [3.72, z]]), Y = .14;
+  for (let i = 0; i < 27; i++) rnd(); /* le hasard de l'ancien palmier : les maisons qui suivent ne changent pas */ const P = [[-3.72, 48.7], [3.75, 48.9], [3.72, 65.5], [-3.72, 65.7], [3.72, 71.5], [3.72, 77.5], [3.72, 83.3], [-3.72, 83.3]], far = [90, 96.5, 103, 110, 118].flatMap(z => [[-3.72, z], [3.72, z]]), Y = .14;
   const vasi = [[-6.1, 71.1], [-6.1, 78.8]];
-  { const mt = patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .85 }), { fade: true, cima: true, wind: .012, windBase: 3 }), put = (l, sh) => { const m = new THREE.InstancedMesh(G, mt, l.length); l.forEach(([x, z, y, s = 1], i) => m.setMatrixAt(i, M4(x, y, z, 0, i * 1.9, 0, s * (.92 + (i * 37 % 17) / 100)))); m.castShadow = sh; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); };
-    put(P.slice(0, 2).map(p => [...p, Y]), true); put([...P.slice(2).map(p => [...p, Y]), ...vasi.map(p => [...p, .8, .86])], true); put(far.map(p => [...p, Y]), false); }
+  for (const [l, o] of [[P.slice(0, 2).map(p => [...p, Y]), {}], [[...P.slice(2).map(p => [...p, Y]), ...vasi.map(p => [...p, .8, .86])], {}], [far.map(p => [...p, Y]), { leger: true, ombre: false }]]) for (const m of K.MO.palmiers(l, o)) scene.add(m);
   for (const [x, z] of [...P, ...far]) { prop.add(new THREE.TorusGeometry(.5, .07, 5, 16).rotateX(Math.PI / 2), M4(x, Y + .03, z), C('#d9ccb0')); prop.add(new THREE.CircleGeometry(.48, 14).rotateX(-Math.PI / 2), M4(x, Y + .035, z), C('#7d6547')); } for (const [x, z] of P) circ(x, z, .34);
 
   // ───────── La rue continue : trottoirs, maisons, puis la campagne
@@ -68,17 +55,11 @@ export function buildEntrata(K) {
 
   // ───────── La rue est fermée : on prépare la fête de la saucisse
   const bar = (x, z, r) => { const a = frame(x, 0, z, r), c = '#c3c8cc'; for (const y of [.12, 1.08]) rod(metal, wp(a, -1, y, 0), wp(a, 1, y, 0), .024, c); for (let i = 0; i <= 10; i++) rod(metal, wp(a, -1 + i * .2, .12, 0), wp(a, -1 + i * .2, 1.08, 0), i % 10 ? .011 : .024, c); for (const s of [-.8, .8]) box(metal, a(s, .03, 0), .06, .05, .6, c, .01); };
-  for (let i = 0; i < 4; i++) bar(-3.15 + i * 2.1, FINE + .75 + (i % 2) * .06, (i % 2 - .5) * .05); 
   { const a = frame(0, 0, FINE + .66, Math.PI); box(prop, a(0, .72, .06), 1.9, .74, .04, '#f7efe0', .02); plane(canvasTex(1024, 400, (g, W, H) => { g.fillStyle = '#fbf3e0'; g.fillRect(0, 0, W, H); g.fillStyle = '#d8432f'; g.fillRect(0, 0, W, 34); g.fillStyle = '#3f9a5b'; g.fillRect(0, H - 34, W, 34); g.textAlign = 'center'; g.fillStyle = '#3a2a24'; g.font = '800 112px "Baloo 2",sans-serif'; g.fillText(SC('entrata.chiusa'), W / 2, 172); g.font = '600 66px "Baloo 2",sans-serif'; g.fillText(SC('entrata.festa'), W / 2, 288); }), 1.82, .7, a(0, .72, .085)); }
   signs.push({ x: 0, z: FINE + .3, y: 1.3, get w() { return TX('geste.lis'); }, get n() { return SC('panneau.entrata.2.nom'); }, get t() { return SC('panneau.entrata.2'); }, get f() { return TX('panneau.entrata.2.titre'); }, get d() { return TX('panneau.entrata.2'); }, cam: [[.6, 2.2, FINE - 3.4], [0, 1.3, FINE + 4]] });
   // arches de lumières (luminarie)
-  for (const [z, k] of [[88.4, 1], [99, .96]]) { for (const s of [-1, 1]) { rod(prop, [s * 4.05, 0, z], [s * 4.05, 6, z], .06, '#f4f1ea'); rod(prop, [s * 3.5, 0, z], [s * 3.5, 5.7, z], .045, '#f4f1ea'); for (let i = 0; i < 8; i++) { rod(prop, [s * 4.05, .5 + i * .68, z], [s * 3.5, .9 + i * .68, z], .022, '#f4f1ea', 5); globe.add(sph(.05, 6, 5), M4(s * 3.78, .75 + i * .68, z - .06), C(['#ffd36a', '#ff8a7a', '#8fe0a0'][i % 3])); } }
-    for (const [R, r] of [[4.05, .06], [3.5, .045]]) prop.add(new THREE.TorusGeometry(R, r, 5, 30, Math.PI), M4(0, 5.8, z, 0, 0, 0, 1, .52 * k, 1), C('#f4f1ea')); for (let i = 0; i <= 18; i++) { const a = i / 18 * Math.PI; globe.add(sph(.065, 6, 5), M4(Math.cos(a) * 3.78, 5.8 + Math.sin(a) * 3.78 * .52, z - .06), C(['#ffd36a', '#ff8a7a', '#8fe0a0'][i % 3])); }
-    for (let i = 0; i < 5; i++) { const x = -2 + i, R = i % 2 ? .34 : .44; prop.add(new THREE.TorusGeometry(R, .03, 5, 16), M4(x, 6.15 + (1 - Math.abs(x) / 3) * .6, z), C('#f4f1ea')); globe.add(sph(.07, 6, 5), M4(x, 6.15 + (1 - Math.abs(x) / 3) * .6, z - .05), C('#ffd36a')); } }
-  // camion-scène, chaises empilées, caisses, étal en cours de montage
-  { const b = (x, y, z, w, h, d, c, r = .04) => box(prop, M4(x, y, z), w, h, d, c, r); b(0, .95, 95.2, 6.2, .22, 3.6, '#7a5a40'); for (let i = 0; i < 14; i++) b(-2.9 + i * .445, 1.07, 95.2, .42, .04, 3.6, i % 2 ? '#a9825c' : '#b88f66', 0); for (const x of [-2.9, 0, 2.9]) for (const z of [93.6, 96.8]) rod(prop, [x, 0, z], [x, .9, z], .05, '#5a5f66'); b(0, .5, 93.42, 6.1, .84, .04, '#b23a34', 0); for (const x of [-3, 3]) for (const z of [93.7, 96.8]) rod(metal, [x, 1, z], [x, 4.3, z], .05, '#c3c8cc'); b(0, 2.7, 96.9, 6, 3.1, .06, '#2f3f6a', 0); for (const z of [93.7, 96.8]) rod(metal, [-3, 4.3, z], [3, 4.3, z], .05, '#c3c8cc'); for (let i = 0; i < 6; i++) { prop.add(cyl(.09, .12, .22, 9), M4(-2.4 + i * .96, 4.12, 93.7, .5), C('#26282c')); globe.add(sph(.07, 7, 5), M4(-2.4 + i * .96, 4.02, 93.62), C(['#ffd36a', '#ff8a7a', '#8fe0a0'][i % 3])); } for (const x of [-2.5, 2.5]) b(x, 1.7, 94.2, .62, 1.2, .5, '#232529');
-    for (const [x, z] of [[2.1, 86.6], [2.75, 86.7], [1.9, 87.5]]) for (let i = 0; i < 6; i++) { b(x, .42 + i * .1, z, .42, .035, .42, '#f4f4f0', .01); if (i === 5) b(x, 1.2, z + .2, .42, .42, .03, '#f4f4f0', .01); } for (const [x, z, h] of [[-3, 86.5, 0], [-2.3, 86.7, 0], [-2.7, 86.55, .42], [-1.6, 87.2, 0]]) { b(x, .21 + h, z, .62, .4, .42, '#c79a62', .01); if (h) for (let i = 0; i < 6; i++) prop.add(sph(.07, 6, 5), M4(x - .2 + i * .08, .66 + h * .6, z + (i % 2) * .12 - .06), C('#e8503c')); }
-    for (const x of [-3.9, -1.7]) for (const z of [89.4, 91.3]) rod(prop, [x, 0, z], [x, 2.35, z], .035, '#f4f1ea'); cloth.add(new THREE.ConeGeometry(1.75, .75, 4, 1, true), M4(-2.8, 2.7, 90.35, 0, Math.PI / 4), C('#d8432f')); for (let i = 0; i < 8; i++) box(cloth, M4(-3.85 + i * .3, 2.2, 89.36), .28, .3, .02, i % 2 ? '#ffffff' : '#d8432f', 0); b(-2.8, .85, 89.9, 2, .08, .7, '#b88f66', .01); for (let i = 0; i < 7; i++) prop.add(caps(.05, .2, 3, 6), M4(-3.5 + i * .22, .95, 89.85, 0, .5, Math.PI / 2), C('#b5523c')); }
+  for (const m of K.MO.luminarie([[88.4, 'porta'], [99.4, 'rosone']])) scene.add(m);
+  K.MO.festa({ prop, metal, cloth, globe }, FINE, { plane });
   // fanions entre les façades
   for (const [z, y] of [[79, 5.6], [85.6, 5.2], [91.8, 5.6]]) { const n = 15, p = i => [-4.4 + i * 8.8 / n, y - Math.sin(i / n * Math.PI) * .7, z]; for (let i = 0; i < n; i++) { rod(prop, p(i), p(i + 1), .008, '#6b5a48', 4); const [x, Yy] = p(i + .5), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.17, 0, 0, .17, 0, 0, 0, -.42, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setIndex([0, 2, 1]); cloth.add(g, M4(x, Yy - .02, z), C(['#3f9a5b', '#ffffff', '#d8432f', '#f3c03f'][i % 4])); } }
 }

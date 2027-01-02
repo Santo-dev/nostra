@@ -1,4 +1,4 @@
-"""On doit toujours pouvoir ressortir du bar Europa. Pas de recoin fermé, et depuis chaque chaise ou coin de la salle,
+"""On doit toujours pouvoir ressortir du bar Aurora. Pas de recoin fermé, et depuis chaque chaise ou coin de la salle,
 une manette poussée vers la porte telle qu'on la voit à l'écran mène dehors. python3 tests/bar.py"""
 import functools, http.server, pathlib, threading
 from playwright.sync_api import sync_playwright

@@ -13,6 +13,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     g = b.new_page(viewport={'width': 390, 'height': 844}); g.on('pageerror', lambda e: print('ERREUR', e)); g.add_init_script('window.__test=1;window.__direct=1;window.__bake=1')
     g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_selector('#stage.ready', timeout=300000)
+    g.evaluate("void nostra.GENS.makePerson({...nostra.hero.o,pack:null})")  # le héros sans sac à dos (chambre et avion de l'ouverture), que ce passage direct ne voit pas
     # Les doublons (Giusy est dans chaque van) ne sont rangés qu'une fois
     uniq = "(()=>{const w=nostra.GENS.wanted,s=new Set();for(let i=0;i<w.length;){const k=JSON.stringify(w[i]);s.has(k)?w.splice(i,1):(s.add(k),i++)}return w.length})()"
     n = g.evaluate(uniq); g.evaluate("nostra.start();nostra.go('raona')"); m = g.evaluate(uniq)
