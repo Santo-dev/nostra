@@ -22,7 +22,7 @@ JOUE = r"""(async()=>{const n=nostra,C=n.CHAP,L=[],D=C.D,log=x=>{if(L.at(-1)!==x
     const go=(x,z)=>{n.hero.pos.x=x;n.hero.pos.z=z};let occ=0,mode=0,k0=null;const S=id=>nostra.CHAP.RN.pages[id]&&nostra.CHAP.RN.pages[id].s,BON=['l5','l6','pitrinu','vastianu','nicuzza','mena','mena','carmela','turiddu','calo','tanu','rusidda','ciccina','lucas','pippinu','pitrinu','vastianu','nicuzza','mena','carmela'];const LIBRE=['pippina','carmelina','pippina','tanina','calorio','rusalia',1,1,'vicenza','pe','cicciu','pippina','carmelina','tanina','rusalia','nzulu','nzulu'];
     while(Date.now()-t0<260000){await PIL.w(25);const E=C.E,G=D.G,U=document.querySelector('#jeu .ui');log(E.etape+(C.CH.scene?'*':''));if(E.etape==='fin')break;
       if(E.etape+JSON.stringify(E.st)+(G?G.i:'')!==der){der=E.etape+JSON.stringify(E.st)+(G?G.i:'');vu=Date.now()} if(Date.now()-vu>14000){L.push('BLOQUÉ');break}
-      if(D.scene){ if(!G){const c=U.querySelector('[data-y]');if(c)c.click();continue} const q=U.querySelector('.att');
+      if(D.scene){ if(C.voc.ouvrir()){L.push('U VOCABBULARIU OUVERT EN PLEIN DUEL');break} if(!G){const c=U.querySelector('[data-y]');if(c)c.click();continue} const q=U.querySelector('.att');
         if(q){[...q.querySelectorAll('.carte:not([disabled])')].at(-1).click();continue}
         {const c=[...U.querySelectorAll('.rep .car:not([disabled])')].find(c=>c.dataset.a===D.W[G.k][G.m==='capisci'?3:0]);if(c&&!U.querySelector('.micro')){c.click();continue}}
         if(U.querySelector('.rad:not(.off) .int')){U.querySelector('.rad .int').click();continue}

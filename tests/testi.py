@@ -51,7 +51,7 @@ def chaines(s):
         i += 1
     return out
 # Ce qui a le droit de rester : les vraies enseignes et plaques de rue (elles sont en italien, dans la réalité aussi), et les messages pour les développeurs
-ENSEIGNES = {'Padre Pio', 'Via Francesco Crispi', 'Francesco Crispi', 'Via Vittoria Colonna', 'Via Indipendenza', 'Via Roma', 'Piazza Umberto I', 'Via Andrea Costa', 'Via Luciano Manara', 'LA LOUVIÈRE', 'AI MINATORI', 'partiti da Aragona', 'per le miniere del Belgio', 'Valle dei Templi', 'di Sicilia', 'A U R O R A', 'MUNICIPIO', 'SAGRA DELLA SALSICCIA', 'G E L A T E R I A   ·   W I N E   B A R', 'Aragona', 'Nonna', 'Raona', 'Via', 'Via Vittoria Colonna<br>Aragona<small>'}
+ENSEIGNES = {'pétra', 'àrbulu', 'àrvulu', 'tali’a', 'Padre Pio', 'Via Francesco Crispi', 'Francesco Crispi', 'Via Vittoria Colonna', 'Via Indipendenza', 'Via Roma', 'Piazza Umberto I', 'Via Andrea Costa', 'Via Luciano Manara', 'LA LOUVIÈRE', 'AI MINATORI', 'partiti da Aragona', 'per le miniere del Belgio', 'Valle dei Templi', 'di Sicilia', 'A U R O R A', 'SAGRA DELLA SALSICCIA', 'G E L A T E R I A   ·   W I N E   B A R', 'Aragona', 'Nonna', 'Raona', 'Via', 'Via Vittoria Colonna<br>Aragona<small>'} # et quatre mots anciens ou adresses de dictionnaire (paroli.js)
 DEV = {'oui choix', 'mots mazzu', 'blé', 'écart trop grand', 'plus de nouvelles', 'fichier incomplet', 'fichier '}
 FRANCAIS = r"[éèêëàâùûôîïçœ’…«»]|\b(le|la|les|une|des|du|est|tu|je|il|elle|ton|ta|tes|mon|ma|que|qui|pour|avec|dans|sur|sous|pas|et|vous|nous|cette|ce|ces|merci|bravo|bonjour|oui|encore|plus|mot|mots|jouer|parler|passer|retour|continuer|voix|cahier|langue)\b"
 def propre(t): # on retire les balises, les styles et le reste du code pour ne garder que ce qu'un joueur lirait

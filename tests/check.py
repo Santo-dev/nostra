@@ -23,7 +23,7 @@ with sync_playwright() as p:
     c.close()
     # Mode confort : éteint au départ, puis la vue ne doit jamais tourner seule, et le choix est retenu
     c = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True); g = c.new_page(); g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.__test=1;window.__direct=1')
-    g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000); assert not g.evaluate('nostra.CF.on'); g.click('#go'); g.click('#cf'); g.wait_for_timeout(700); g.screenshot(path='/tmp/nostra-confort.png')
+    g.goto(URL); g.wait_for_selector('#stage.ready', timeout=120000); assert not g.evaluate('nostra.CF.on'); g.click('#go'); g.click('#parb'); g.click('#cf'); g.wait_for_timeout(700); g.screenshot(path='/tmp/nostra-confort.png')
     turn = "(()=>{const n=nostra,A=()=>{const e=n.cam.matrixWorld.elements;return Math.atan2(e[8],e[10])};n.set({x:3,z:20,yaw:.5});for(let i=0;i<30;i++)n.step(1/60);const a=A();for(let i=0;i<120;i++){n.joy.x=.8;n.joy.y=-.6;n.step(1/60)}n.joy.x=n.joy.y=0;return Math.abs(A()-a)*57.3})()"
     r = g.evaluate(turn); g.reload(); g.wait_for_selector('#stage.ready', timeout=120000); keep = g.evaluate('nostra.CF.on'); print('mode confort : rotation', round(r, 2), 'retenu', keep)
     if r > .5 or not keep: errors.append('mode confort')

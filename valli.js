@@ -80,7 +80,7 @@ export default function valli(H, S, RN) {
     return revoir(n); }
 
   // Nonna Rosa ouvre la Vallée : les lettres cachées, les cinq cartes du jeu de Zu Ninu
-  const rosaSuite = async n => { await dis(n, SC('valli.rosasuite.1'), TX('valli.rosasuite.1')); await dis(n, SC('valli.rosasuite.2'), TX('valli.rosasuite.2')); await dis(n, SC('valli.rosasuite.3'), TX('valli.rosasuite.3')); await dis(n, SC('valli.rosasuite.4'), TX('valli.rosasuite.4')); H.fermer(); E.valli = 1; E.pages ??= {};
+  const rosaSuite = async n => { await dis(n, SC('valli.rosasuite.1'), TX('valli.rosasuite.1')); await dis(n, SC('valli.rosasuite.1_2'), TX('valli.rosasuite.1_2')); await dis(n, SC('valli.rosasuite.2'), TX('valli.rosasuite.2')); await dis(n, SC('valli.rosasuite.3'), TX('valli.rosasuite.3')); await dis(n, SC('valli.rosasuite.4'), TX('valli.rosasuite.4')); H.fermer(); E.valli = 1; E.pages ??= {};
     await D.carton('mots', TX('valli.rosasuite.5.titre'), `${TX('valli.cinq.avant')}${D.cinqHTML({})}${TX('valli.cinq.apres')}`, [[TX('valli.rosasuite.5.a'), 'v']]); await dis(n, SC('valli.rosasuite.6'), TX('valli.rosasuite.6'), [[SC('valli.rosasuite.6.a'), TX('valli.rosasuite.6.a')]]); };
 
   // ── Les pages : ce qu'on se dit après chacune

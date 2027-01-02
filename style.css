@@ -26,8 +26,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .top{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px;z-index:3}
 .ic{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;transition:transform .15s}.ic:active{transform:scale(.92)}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
-#time svg{display:none}#time[data-m=jour] .j,#time[data-m=soir] .s,#time[data-m=nuit] .n{display:block}
-#snd .off{display:none}#snd[data-on="0"] .off{display:block}#snd[data-on="0"] .on{display:none}
 #zone{position:absolute;left:0;right:0;top:calc(76px + env(safe-area-inset-top));text-align:center;color:#fff;opacity:0;pointer-events:none}
 #zone.go{animation:z 4.2s ease both}#zone.dedans.go{animation:zi .6s ease both}@keyframes zi{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes z{0%{opacity:0;transform:translateY(10px)}14%,76%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
@@ -57,7 +55,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 #note{position:absolute;left:16px;right:16px;bottom:calc(178px + env(safe-area-inset-bottom));margin:auto;max-width:340px;border-radius:24px;padding:13px 18px 14px;text-align:center;font-size:15px;opacity:0;visibility:hidden;transform:translateY(8px);transition:.4s;pointer-events:none;z-index:2}
 #note.in{opacity:1;visibility:visible;transform:none}#note b{display:block;font-weight:800;font-size:17px}#note span{color:var(--muted);font-weight:600}.talk #note{visibility:hidden}
 /* mode confort : points immobiles sur les deux bords, un repère fixe pour les yeux */
-#cf[aria-pressed=true]{color:#fff;background:linear-gradient(140deg,#6fa0ff,#2f62f0)}
+
 #dots{position:absolute;inset:24% 0 30%;display:none;grid-template-columns:auto auto;justify-content:space-between;align-content:space-between;padding:0 calc(9px + env(safe-area-inset-right)) 0 calc(9px + env(safe-area-inset-left));pointer-events:none;opacity:.5}
 .calm.play #dots{display:grid}.calm.talk #dots{opacity:.3!important}#dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid rgba(11,26,74,.55)}
 #hint .k{display:none}@media(hover:hover) and (pointer:fine){#hint .m{display:none}#hint .k{display:inline}}

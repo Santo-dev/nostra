@@ -102,7 +102,7 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 
 ## Aragona, lot 2 (27 décembre 2026)
 - `raona.js` : tout ce qui se passe à Aragona entre la radio et le départ. Étapes `visite` (Donna Vicenza, le vent emporte trois lettres), `place` (Zu Pè, la fontaine d'autrefois), `chiesa`, `cannila` (allumer un cierge), `foglia` (première lettre, au belvédère), `nzulu` (premier duel), puis `pars`. En plus, sans obligation : Pippina et le pain (`E.pip` 0 à 3), Carmilina, Tanina puis Caloriu (`E.bar` 0 à 2), Rusalia, deux lettres. `bonus()` alimente la ligne « En plus » sous le but et les signes du plan (`CH.marques`).
-- Cahier (`cahier.js`) : `LETTRES` (Gerlando et Concetta), le poème (`POEME`, 12 mots), puis la liste des mots. `K` = tous les mots. Une lettre se lit en entier dès que tous ses mots sont connus (`E.lues`). Une page ramassée : `E.pages`.
+- Cahier (`cahier.js`) : `LETTRES` (Gerlando et Concetta), le poème (`POEME`, 12 mots), les cartes ; les mots sont dans U Vocabbulariu (voir R3). `K` = tous les mots. Une lettre se lit en entier dès que tous ses mots sont connus (`E.lues`). Une page ramassée : `E.pages`.
 - **`{casa|maison}` dans une traduction** : si le mot est appris, la radio le laisse en sicilien. C'est la répétition principale hors duel. `E.vus` compte combien de fois chaque mot a été croisé ; les duels d'entraînement prennent les moins vus.
 - `demande(n, sicilien, français, réponses, mot)` : question à choix en sicilien, sans traduction. Une erreur fait rire, et on réessaie. `REV` : une question par habitant quand on revient le voir.
 - Duel de Nzulu : `RV.nzulu.jeu`. Pas de limite de mots, rien à perdre, les attaques s'ouvrent une par une (`REGLES`).
@@ -176,3 +176,13 @@ Avant de montrer une scène nouvelle ou refaite : `python3 tests/regard.py /tmp/
 - `hirondelle()` et `bateau()` dans `ouverture.js` : à réutiliser, plus de triangles blancs.
 - L'ordre des duels est imposé et le reste (Santo).
 - **Juge du son : réglage 5** (`sons.json`), en ligne depuis le 31 décembre 2026 à la demande de Santo. Moins sévère : l'ancien (réglage 3, commit `bf4808a`) refusait trop de vraies prononciations. Même format, même zone de doute (`DOUTE`).
+
+## R3 (2 janvier 2027)
+- **Sorties** : `sorti` (secondes depuis la sortie d'un bâtiment ou du taxi) et `elan` : 1,2 s au pas, puis une seconde d'accélération. Toute nouvelle sortie met `sorti = 0`.
+- **Manette et vue** : quand la vue change d'un coup (`garde`), la manette garde son sens ; dès que le doigt tourne d'une trentaine de degrés, ou que le héros bute, elle suit ce que l'on voit (`versC`). Sans cela on pousse contre un mur en changeant de pièce. `python3 tests/casa.py` : chaque pièce, chaque passage, les sorties, les pieds des habitants.
+- **Assis en robe** : `asseoir(p)` (`personnages.js`) plie la robe sur les cuisses ; `assise` dans `PEOPLE_A` = hauteur au-dessus du sol. Un habitant près d'un escalier se place au milieu d'une marche.
+- **Paramètres** (`#par`, `showPar`) : un seul bouton en haut, avec le plan à part (Santo). Tout nouveau réglage va dans ce panneau. Noms des airs : clés `musica.…`.
+- **Époque** : les lettres datent de 1938 environ (Santo, 2 janvier 2027 ; repère interne, jamais affiché). Les anciens ont connu Gerlando et Concetta adultes ou vieux, personne ne les a connus amoureux à vingt ans. Ne jamais écrire « cent ans ». Chaque récit dit comment on le sait. Aucun texte ne dit si Nonna est en vie ou non.
+- Exclamation : « Beddra Matri », jamais « Matri mia », et pas à tout bout de champ.
+- Dans un moment fort, au plus une phrase très simple (arrivée en avion).
+- **U Vocabbulariu** (`collezioni.js`, `collezioni.css`, `paroli.js`) : la collection des mots, à part du cahier, qui garde lettres, poème et cartes. Bouton `#pv`. Fermé pendant un duel. Textes : clés `voc.…`. L'entraînement compte dans `E.ripassu`, sans toucher à la difficulté des duels. Trois grandes photos en mémoire au plus. Photos prises dans le jeu : `python3 tools/paroli.py [mots]` après tout changement de décor, puis changer `CACHE`. Contrôle : `python3 tests/paroli.py`.

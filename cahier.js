@@ -49,8 +49,6 @@ export const motsDe = L => [...new Set(L.l.flatMap(([a]) => [...a.matchAll(/\{(\
 const ligne = ([a, b], st, nv, muet) => `<p lang="scn">${a.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, k, t) => `<span class="${st[k] ? 'su' : ''}">${t || W[k][0]}</span>`)}</p>${muet ? '' : `<p class="f">${b.replace(/\{(\w+):([^}]+)\}/g, (_, k, t) => st[k] ? `<span class="${nv.includes(k) ? 'nv' : 'su'}"${nv.includes(k) ? ` style="animation-delay:${.4 + nv.indexOf(k) * .3}s"` : ''}>${t}</span>` : '<span class="tr"></span>')}</p>`}`;
 export const lettreHTML = (L, st, nv = []) => `<div class="cahier lettre1">${L.l.map(([a, b]) => ligne([typoS(a), typo(b)], st, nv)).join('')}<div class="pied sign">${L.c}<span lang="scn">${L.de}</span></div></div>`;
 export const envolee = L => `<div class="cahier vide"><p>${TX('lettre.envolee')}</p><p class="f">${TX('lettre.cherche')}<br><b>${L.ou}</b></p></div>`;
-// La liste des mots appris : le français reste caché tant qu'on n'a pas entendu le mot
-export const lexique = st => `<div class="cahier lexique"><p class="tl" lang="scn">${SC('cahier.paroli')}</p><div class="lx">${K.map(k => `<div class="${st[k] ? '' : 'non'}"><b lang="scn">${st[k] ? W[k][0] : '· · ·'}</b><span>${st[k] ? W[k][1] : ''}</span></div>`).join('')}</div></div>`;
 // st : mots connus ; nv : mots tout neufs ; muet : la page avant la radio, sans aucune traduction
 export const page = (st, nv = [], muet = false) => '<div class="cahier">' + POEM.map(q => ligne(q, st, nv, muet)).join('') + `<div class="pied">${TEMPLE}<span lang="scn">${SC('cahier.girgenti')}</span></div></div>`;
 // Coupe de la bouche. À gauche les lèvres et les dents. Langue du « d » français (pointe contre les dents) ou du « ddr » (pointe recourbée vers le palais)

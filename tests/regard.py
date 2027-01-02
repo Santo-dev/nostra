@@ -46,7 +46,7 @@ RAONA = [ # les scènes d'Aragona (raona.js), jouées dans le vrai village
     (T(3) + "C.CH.scene=false;C.CH.cam=null;E.vent=true;E.pages={};go(35.6,-86.2,-.5);" + T(1), "une page lumineuse, par terre, sur une terrasse carrelée face à la campagne", "x"),
     ("go(-.9,-107.4,.1);" + T(1), "une page lumineuse dans une rue en escalier", "x"),
     ("go(-4.4,76.4,.8);" + T(1), "une page lumineuse sur une petite place, près de la statue d'un mineur", "x"),
-    (SV + "window.S=C.RN.monter();Object.assign(S,{mode:'boit',t:0});S.fM.visible=S.fR.visible=S.fC.visible=false;C.RN.cadre('place');" + T(1), "autrefois : une fontaine qui coule devant une église, une jeune femme boit, un jeune homme écrit sur une chaise, un enfant regarde", "x"),
+    (SV + "window.S=C.RN.monter();Object.assign(S,{mode:'boit',t:0});S.fM.visible=S.fR.visible=S.fC.visible=false;C.RN.cadre('place');" + T(1), "autrefois : une fontaine qui coule devant une église, une jeune femme boit, un jeune homme écrit sur une chaise", "x"),
     ("S.mode='ecrit';C.RN.cadre('ecrit');" + T(1), "un jeune homme à casquette écrit dans un cahier, assis", "x"),
     ("S.mode='boit';S.t=2.4;C.RN.cadre('boit');" + T(.3), "une jeune femme boit de l'eau dans ses mains", "x"),
     ("S.mode='fleur';S.fM.visible=true;S.gi.h=Math.PI+1.75;C.RN.cadre('deux');" + T(1), "il cache une fleur, elle se retourne", "x"),
